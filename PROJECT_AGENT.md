@@ -1,8 +1,8 @@
 # TravelCanary project notes
 
-This checkout is the canonical public application (`hypertrial/travelcanary`). Pad work shares the `travelcanary-vercel-engineering` workspace with the private `travelcanary-vercel` wrapper. Every Work or Plan item must begin with its repository name.
+This checkout is the canonical public application (`hypertrial/travelcanary`).
 
-The public repository owns all application code, deployment configuration, environment-variable documentation, Docker/systemd support, and generated public/demo data. The private wrapper owns only the exact `travelcanary/` gitlink, Pad metadata, wrapper verification, and concise private deployment notes. Never copy private deployment evidence, credentials, or operator state into this repository.
+The public repository owns all application code, deployment configuration, environment-variable documentation, Docker/systemd support, and generated public/demo data. The private wrapper owns only the exact `travelcanary/` gitlink, wrapper verification, and concise private deployment notes. Never copy private deployment evidence, credentials, or operator state into this repository.
 
 ## Invariants
 

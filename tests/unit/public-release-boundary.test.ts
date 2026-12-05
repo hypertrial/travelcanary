@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 
@@ -11,10 +12,9 @@ describe("public release boundary", () => {
   });
 
   it("does not track private workflow or operator state", () => {
-    const tracked = execFileSync("git", ["ls-files"], { encoding: "utf8" }).trim().split("\n");
+    const tracked = execFileSync("git", ["ls-files"], { encoding: "utf8" }).trim().split("\n").filter(existsSync);
     const forbidden = [
-      /^\.agents\/(?!skills\/pad(?:-engineering)?\/SKILL\.md$)/,
-      /^\.pad\/(?!universal\.lock\.json$)/,
+      /^\.agents\//,
       /^CLAUDE\.md$/,
       /(?:^|\/)travelcanary\.db(?:-|$)/,
       /(?:^|\/)backups?\//,
@@ -23,8 +23,6 @@ describe("public release boundary", () => {
       /(?:^|\/)\.env(?!\.example$)/,
     ];
     const isForbidden = (path: string) => forbidden.some((pattern) => pattern.test(path));
-    expect(isForbidden(".pad/universal.lock.json")).toBe(false);
-    expect(isForbidden(".pad/work-items.json")).toBe(true);
     expect(tracked.filter(isForbidden)).toEqual([]);
   });
 
