@@ -14,7 +14,7 @@ case "${1:-}" in
     ;;
   serve)
     if [ ! -f .next/BUILD_ID ]; then npm run build; fi
-    exec node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3000
+    exec node node_modules/next/dist/bin/next start -H 127.0.0.1 -p "${TRAVELCANARY_PORT:-3142}"
     ;;
   *)
     if [ ! -x .venv/bin/python ]; then echo "Run bin/travelcanary setup first." >&2; exit 1; fi

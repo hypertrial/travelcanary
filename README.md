@@ -13,7 +13,7 @@ bin/travelcanary status
 bin/travelcanary serve
 ```
 
-Open [the dashboard](http://127.0.0.1:3000) and use Ctrl+C to stop it. The existing study on this Mac has already been imported. In a new checkout, import available inputs or run a backfill before viewing results. Rebuild with `bin/travelcanary setup` after application code changes. Data changes only require a page refresh.
+Open [the dashboard](http://127.0.0.1:3142) and use Ctrl+C to stop it. If the port is busy, use `TRAVELCANARY_PORT=3143 bin/travelcanary serve`. The existing study on this Mac has already been imported. In a new checkout, import available inputs or run a backfill before viewing results. Rebuild with `bin/travelcanary setup` after application code changes. Data changes only require a page refresh.
 
 ## Update the evidence
 
