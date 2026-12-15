@@ -1,24 +1,5 @@
 # TravelCanary project notes
 
-This checkout is the canonical public application (`hypertrial/travelcanary`).
+This private application now follows PRODUCT_SPEC.md for local aviation v1. It explicitly supersedes legacy hazard catalog, wire, provider and hosting requirements. The previous release is preserved by legacy-hazards-v1. Do not change the wrapper, publish remotely, schedule background jobs, deploy, push or change visibility. Work on the local aviation branch.
 
-The public repository owns all application code, deployment configuration, environment-variable documentation, Docker/systemd support, and generated public/demo data. The private wrapper owns only the exact `travelcanary/` gitlink, wrapper verification, and concise private deployment notes. Never copy private deployment evidence, credentials, or operator state into this repository.
-
-## Invariants
-
-- Preserve the public/private data boundary in `docs/DATA_POLICY.md` and `PUBLIC_PROVENANCE.md`.
-- Never commit credentials, local databases, backups, raw upstream captures, or operator state.
-- Keep Snapshot V11 and Conditions V3 wire contracts backward compatible.
-- Catalog 3 is the only active catalog; V1–V15 state readers are migration-only.
-- Only `catalogs/3/publication/latest.json` is mutable. Immutable objects and manifests never change.
-- The web process reads only public publication storage. The collector alone writes private state and public generations.
-- Treat catalogs, mappings, demo objects, and `data/source-inventory.json` as reproducible artifacts.
-- Do not enable gated or blocked sources without completed evidence, bounded fixtures, and tests.
-
-## Verification
-
-- Development: `scripts/verify-fast`
-- Completion: `scripts/verify` from a clean exact-SHA checkout
-- Release: exact-SHA `npm run verify:production`, a green Vercel Preview, and production health/liveness
-
-Never push directly to `main`.
+Separate the manual writer from the read-only viewer. Never commit upstream captures, databases, generated publications, private state, credentials or build artifacts. Use bounded official sources and reviewed attribution. Persist only synthetic fixtures in Git. Use scripts/verify-fast for development and scripts/verify for clean-commit acceptance. Require independent review and verification. Keep model assumptions and data provenance visible.
