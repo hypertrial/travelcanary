@@ -5,6 +5,6 @@
   "description": "Bounded directory-glob adapter for the Next.js ESLint plugin",
   "main": "index.mjs",
   "dependencies": {
-    "glob": "13.0.6"
+    "glob": "15.0.5"
   }
 }

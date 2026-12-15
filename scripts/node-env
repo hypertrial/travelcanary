@@ -1,0 +1,2 @@
+# Sourced by the local CLI and verification gates.
+export PATH="$PWD/.tools/node/bin:$PATH"

@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+. scripts/node-env
+export NEXT_TELEMETRY_DISABLED=1
+sha=$(git rev-parse HEAD)
+test -z "$(git status --porcelain)" || { echo 'Commit all intended changes before verification.' >&2; exit 1; }
+echo "Verifying $sha"
+scripts/verify-fast
+.venv/bin/python -m scripts.baseline
+npm run check:audit
+npm run build
+npm run test:e2e
+test "$sha" = "$(git rev-parse HEAD)"
+test -z "$(git status --porcelain)"
+echo "Verified $sha"

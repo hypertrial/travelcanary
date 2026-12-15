@@ -1,83 +1,26 @@
-#!/usr/bin/env node
-import { spawnSync } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-import { fetchHealth } from "../scripts/fetch-health.mjs";
-import { parseRestoreArgs, stopRecoveryWriters } from "../scripts/restore-options.mjs";
-
-const repository = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const controlDirectory = join(repository, ".travelcanary");
-const installFile = join(controlDirectory, "install.json");
-const [command, ...args] = process.argv.slice(2);
-const restoreOptions = command === "restore" ? parseRestoreArgs(args) : null;
-
-function fail(message) { console.error(message); process.exit(1); }
-function run(program, programArgs, options = {}) {
-  const result = spawnSync(program, programArgs, { cwd: repository, env: options.env || process.env, input: options.input,
-    stdio: [options.input !== undefined ? "pipe" : options.capture ? "ignore" : "inherit", options.capture ? "pipe" : "inherit", "inherit"], maxBuffer: 64 * 1024 * 1024 });
-  if (result.error || result.status !== 0) throw new Error(result.error?.message || `${program} exited with status ${result.status}`);
-  return result.stdout;
-}
-function install() { try { return JSON.parse(readFileSync(installFile, "utf8")); } catch { return null; } }
-function writeInstall(value) {
-  mkdirSync(controlDirectory, { recursive: true, mode: 0o700 });
-  writeFileSync(installFile, `${JSON.stringify(value, null, 2)}\n`, { mode: 0o600 }); chmodSync(installFile, 0o600);
-}
-function portValue(value) {
-  const port = Number(value || 3000);
-  if (!Number.isInteger(port) || port < 1 || port > 65535) fail("Port must be an integer from 1 to 65535");
-  return port;
-}
-function compose(current, rest, options = {}) {
-  const plugin = spawnSync("docker", ["compose", "version"], { cwd: repository, env: options.env || process.env, stdio: "ignore" });
-  return plugin.status === 0
-    ? run("docker", ["compose", "--env-file", current.environmentFile, ...rest], options)
-    : run("docker-compose", ["--env-file", current.environmentFile, ...rest], options);
-}
-function inner(extraEnvironment = {}) {
-  if (!existsSync(join(repository, "node_modules", "tsx"))) fail("Application dependencies are missing; run npm ci or use Docker setup");
-  run(process.execPath, ["--import", "tsx", join(repository, "scripts", "travelcanary-cli.ts"), command, ...args], {
-    env: { ...process.env, ...extraEnvironment },
-  });
-}
-
-const runtimeIndex = args.indexOf("--runtime");
-if (command === "setup" && args[runtimeIndex + 1] === "native") fail("Native Linux requires the dedicated-user system services documented in docs/SELF_HOSTING.md; automated setup supports Docker only");
-if (command === "setup" && args[runtimeIndex + 1] === "docker") {
-  const portIndex = args.indexOf("--port"); const port = portValue(portIndex >= 0 ? args[portIndex + 1] : undefined);
-  const environmentFile = join(controlDirectory, "docker.env");
-  mkdirSync(controlDirectory, { recursive: true, mode: 0o700 });
-  writeFileSync(environmentFile, `TRAVELCANARY_PORT=${port}\n`, { mode: 0o600 }); chmodSync(environmentFile, 0o600);
-  compose({ environmentFile }, ["version"]);
-  compose({ environmentFile }, ["up", "--build", "-d"]);
-  writeInstall({ runtime: "docker", port, environmentFile });
-  console.log(`TravelCanary is starting at http://127.0.0.1:${port}`);
-} else {
-  const current = install();
-  const outsideDocker = current?.runtime === "docker" && !process.env.TRAVELCANARY_DATA_DIR;
-  if (outsideDocker && command === "status") {
-    try {
-      const response = await fetchHealth(current.port);
-      console.log(JSON.stringify(await response.json(), null, 2)); if (!response.ok) process.exitCode = 1;
-    } catch { fail(`TravelCanary is unavailable at http://127.0.0.1:${current.port}`); }
-  } else if (outsideDocker && command === "policy") {
-    compose(current, ["exec", "-T", "collector", "bin/travelcanary", "policy", args[0]]);
-  } else if (outsideDocker && command === "backup") {
-    const destination = resolve(args[0] || `travelcanary-backup-${new Date().toISOString().replaceAll(":", "-")}.db`);
-    if (existsSync(destination)) fail(`Refusing to overwrite ${destination}`);
-    const bytes = compose(current, ["exec", "-T", "collector", "bin/travelcanary", "backup", "-"], { capture: true });
-    writeFileSync(destination, bytes, { mode: 0o600 }); chmodSync(destination, 0o600); console.log(`Private backup created: ${destination}`);
-  } else if (outsideDocker && command === "restore") {
-    const bytes = readFileSync(resolve(restoreOptions.input));
-    if (restoreOptions.recover) {
-      stopRecoveryWriters((rest, options) => compose(current, rest, options), (rest, options) => run("docker", rest, options));
-      compose(current, ["run", "--rm", "--no-deps", "-T", "collector", "bin/travelcanary", "restore", "-", "--recover-corrupt", "--collector-stopped"], { input: bytes });
-      compose(current, ["up", "-d", "web", "collector"]);
-    } else {
-    compose(current, ["stop", "web", "collector"]);
-    try { compose(current, ["run", "--rm", "--no-deps", "-T", "collector", "bin/travelcanary", "restore", "-"], { input: bytes }); }
-    finally { compose(current, ["up", "-d"]); }
-    }
-  } else inner();
-}
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+export NEXT_TELEMETRY_DISABLED=1
+. scripts/node-env
+case "${1:-}" in
+  setup)
+    scripts/node-setup
+    npm ci --no-audit --no-fund --prefer-offline
+    uv sync --frozen
+    scripts/lean-toolchain
+    npm run build
+    .venv/bin/python -m aviation.cli doctor --offline
+    ;;
+  serve)
+    if [ ! -f .next/BUILD_ID ]; then npm run build; fi
+    exec node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3000
+    ;;
+  *)
+    if [ ! -x .venv/bin/python ]; then echo "Run bin/travelcanary setup first." >&2; exit 1; fi
+    case "${1:-}" in
+      prove|audit|import|backfill|refresh|replay) scripts/lean-toolchain ;;
+    esac
+    exec .venv/bin/python -m aviation.cli "$@"
+    ;;
+esac
