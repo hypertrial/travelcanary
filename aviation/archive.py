@@ -181,9 +181,13 @@ class Store:
             raise ValueError("Expected a bounded regular PDF, ZIP or pinned baseline CSV")
         if kind != "baseline":
             months(month or "", 1)
+            if not "2023-01" <= month < "2027-01":
+                raise ValueError("Unreviewed reporting rules")
             if origin not in {"download", "operator-reviewed"}:
                 raise ValueError("Verify the file against the official source, then import with --reviewed")
         else:
+            if month is not None or url:
+                raise ValueError("The baseline CSV supplies its own months and source URLs")
             origin = "baseline"
         size = path.stat().st_size
         sha = filehash(path)
@@ -293,12 +297,18 @@ class Store:
 
     def backfill(self, count, refresh=False):
         catalog = {**REGISTRY, **sources.discover()}
-        end = max(max(catalog), self.setting("end", min(REGISTRY)))
+        # Future policy changes must not move the visible window past reviewed releases.
+        reviewed = max(m for m in catalog if "2023-01" <= m < "2027-01")
+        previous = self.setting("end", reviewed)
+        end = max(reviewed, previous) if previous < "2027-01" else reviewed
         self.set("end", end)
         self.set("count", max(36, count))
         window = months(end, count)
         for m in reversed(window):
             for k in KINDS:
+                if m < "2023-01":
+                    self.record(m, k, "", "outside reviewed reporting rules")
+                    continue
                 urls = (
                     [catalog[m]]
                     if k == "report" and m in catalog

@@ -63,11 +63,13 @@ def test_flight_arithmetic_and_missing(tmp_path):
 
 def test_dual_decoders_reliability_tables(tmp_path, monkeypatch):
     names = ["ALASKA AIRLINES", "ALLEGIANT AIR", "AMERICAN AIRLINES", "DELTA AIR LINES", "SOUTHWEST AIRLINES"]
-    one = "TABLE 1A. REPORTING OPERATING CARRIER\nSEPTEMBER 2026\n" + "\n".join(
-        f"{n} 1 80.0 {i}" for i, n in enumerate(names, 1)
+    one = (
+        "TABLE 1A. REPORTING OPERATING CARRIER\nSEPTEMBER 2026\nCARRIER1 NUMBER OF AIRPORTS REPORTED PERCENT OF ON-TIME ARRIVALS RANK\n"
+        + "\n".join(f"{n} 1 80.0 {i}" for i, n in enumerate(names, 1))
     )
-    six = "TABLE 6A. REPORTING OPERATING CARRIER\nSEPTEMBER 2026\n" + "\n".join(
-        f"{n} 1 100 1 1.0 {i}" for i, n in enumerate(names, 1)
+    six = (
+        "TABLE 6A. REPORTING OPERATING CARRIER\nSEPTEMBER 2026\nCARRIER1 NUMBER OF AIRPORTS REPORTED FLIGHT OPERATIONS SCHEDULED FLIGHT OPERATIONS CANCELLED PERCENT OF OPERATIONS CANCELLED RANK\n"
+        + "\n".join(f"{n} 1 100 1 1.0 {i}" for i, n in enumerate(names, 1))
     )
     values = "100 80 80.00 1 1.00 1 1.00 4 4.00 4 4.00 4 4.00 3 3.00 3 3.00"
     seven = (

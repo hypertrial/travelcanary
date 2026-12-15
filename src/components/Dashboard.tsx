@@ -126,18 +126,10 @@ export default function Dashboard() {
     window.history.replaceState(null, "", "?" + params.toString());
   };
   const months = useMemo(
-    () =>
-      [
-        ...new Set(
-          (data?.coverage || [])
-            .map((c) => c.month)
-            .concat(history.map((r) => r.month)),
-        ),
-      ]
-        .sort()
-        .slice(-36),
-    [data, history],
+    () => (data?.coverage ?? []).map((c) => c.month).sort(),
+    [data],
   );
+  const chartWidth = months.length > 36 ? months.length * 32 : undefined;
   const chart = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const container = chart.current;
@@ -297,6 +289,7 @@ export default function Dashboard() {
                 <div className="chart-scroll" ref={chart}>
                   <div
                     className="chart"
+                    style={{ minWidth: chartWidth }}
                     role="group"
                     aria-label="Monthly differences in flight equivalents"
                   >
@@ -370,7 +363,10 @@ export default function Dashboard() {
                       );
                     })}
                   </div>
-                  <div className="chart-foot">
+                  <div
+                    className="chart-foot"
+                    style={{ minWidth: chartWidth && chartWidth + 10 }}
+                  >
                     <span>{months[0] && monthName(months[0])}</span>
                     <span>Flight month · dash means no observation</span>
                     <span>{months.at(-1) && monthName(months.at(-1)!)}</span>

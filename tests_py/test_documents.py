@@ -20,9 +20,17 @@ def make_pdf(path, rankings=True):
     pages = []
     if rankings:
         pages += [
-            ["TABLE 1A. REPORTING OPERATING CARRIER", "SEPTEMBER 2026"]
+            [
+                "TABLE 1A. REPORTING OPERATING CARRIER",
+                "SEPTEMBER 2026",
+                "CARRIER1 NUMBER OF AIRPORTS REPORTED PERCENT OF ON-TIME ARRIVALS RANK",
+            ]
             + [f"{name} 1 80.0 {i}" for i, name in enumerate(NAMES, 1)],
-            ["TABLE 6A. REPORTING OPERATING CARRIER", "SEPTEMBER 2026"]
+            [
+                "TABLE 6A. REPORTING OPERATING CARRIER",
+                "SEPTEMBER 2026",
+                "CARRIER1 NUMBER OF AIRPORTS REPORTED FLIGHT OPERATIONS SCHEDULED FLIGHT OPERATIONS CANCELLED PERCENT OF OPERATIONS CANCELLED RANK",
+            ]
             + [f"{name} 1 100 1 1.0 {i}" for i, name in enumerate(NAMES, 1)],
         ]
     pages += [
@@ -122,3 +130,22 @@ def test_missing_and_reordered_7a_headers_fail_closed(tmp_path):
     for content in [missing, reordered]:
         with pytest.raises(ValueError, match="headers"):
             reports._read_table(content, "2026-09")
+
+
+@pytest.mark.parametrize("table,field", [("1A", "on_time"), ("6A", "cancelled")])
+def test_unrecognized_ranking_headers_do_not_invalidate_7a(tmp_path, table, field):
+    import pdfplumber
+
+    pdf = make_pdf(tmp_path / "sample.pdf")
+    with pdfplumber.open(pdf) as document:
+        pages = [page.extract_text() for page in document.pages]
+    assert reports.parse(pdf, "2026-09")[0]["reliability"][field + "_source_status"] == "AVAILABLE"
+    index = 0 if table == "1A" else 1
+    original = pages[index]
+    for header in ("", "CARRIER1 RANK NUMBER OF AIRPORTS REPORTED"):
+        lines = original.splitlines()
+        lines[2] = header
+        pages[index] = "\n".join(lines)
+        rows = reports._read_all("\f".join(pages), "2026-09")
+        assert len(rows) == 5
+        assert all(r["reliability"][field + "_source_status"] == "UNAVAILABLE" for r in rows)

@@ -22,14 +22,14 @@ Run commands from the repository root. Use one writer at a time. The browser can
 | Command | Effect |
 | --- | --- |
 | `bin/travelcanary doctor` | Checks local tools and probes the latest two official endpoints. The offline variant skips the probes. |
-| `bin/travelcanary backfill --months 36` | Attempts missing releases and flight archives. Keeps a minimum 36-month study window even for a shorter retry. |
+| `bin/travelcanary backfill --months 36` | Attempts missing releases and flight archives. The chart covers the full study window, from the 36-month minimum through 120 months. Only January 2023 through December 2026 are eligible for acquisition. Earlier months in an extended window remain visible as gaps. |
 | `bin/travelcanary refresh` | Rediscovers releases and checks the latest 36 months for revisions. |
-| `bin/travelcanary import "/path/to/carrier-months.csv"` | Accepts only the SHA-256 pinned discovery extract. The local research copy is in `../../Travel verification/`. |
+| `bin/travelcanary import "/path/to/carrier-months.csv"` | Accepts only the SHA-256 pinned discovery extract. Its dates and URLs are fixed, so omit both overrides. The local research copy is in `../../Travel verification/`. |
 | `bin/travelcanary import "/path/to/report.pdf" --month 2026-10 --reviewed` | Imports a manually verified, unmodified DOT report. An optional `--url` records a reviewed official permalink. |
 | `bin/travelcanary import "/path/to/flights.zip" --month 2026-10 --reviewed` | Imports the corresponding original BTS Reporting Carrier On-Time Performance archive. |
 | `bin/travelcanary prove` | Builds the Lean theorems, checks the axiom allowlist and runs true and deliberately false controls. |
 | `bin/travelcanary audit` | Rereads available originals, solves each observation and generates a new local publication without fetching data. |
-| `bin/travelcanary replay /path/to/evidence.json` | Recomputes an individual result offline with the matching model version. Also accepts a directory of evidence JSON. |
+| `bin/travelcanary replay /path/to/evidence.json` | Recomputes an individual result offline with the matching model version. For a directory, include every carrier in each included month. Replay checks the reported comparison groups against those files. |
 | `bin/travelcanary status` | Shows the latest results, storage, replay ZIP location and last acquisition outcome for each study month. |
 
 **Use the flight month**, which can differ from a report's publication month. Only pass `--reviewed` after verifying the source and edition. A manual attestation is recorded separately from a direct download. Authenticity remains an operator responsibility. Failed requests remain visible. A baseline provides observations without establishing independent report coverage. Newer official reports take precedence over the baseline. Preserve missing values and inspect differences in the reporting population before interpreting flight-level results.
@@ -48,7 +48,7 @@ For Table 7A, subtract on-time, cancelled and diverted counts from scheduled ope
 
 A conclusive result requires agreement among exact Python fractions, Z3 over the reals and the [Lean interval checker](proofs/README.md). SAT means a fitting allocation exists. UNSAT rules out the specified assumptions together. The theorems cover mathematics. Source authentication, extraction and actual events are separate questions. TIMEOUT, UNKNOWN and checker errors withhold a new generation. Missing comparison tables and missing or mismatched flight populations stay separately labelled.
 
-The evidence also includes exact rates and possible rank ranges for on-time arrivals and cancellations. Tables 1A and 6A supply comparison claims when available. The flight path checks the 15-minute boundary, elapsed and delay identities, and completeness of cause minutes. It compares final rounding against rounding per flight or destination airport. Matching the counts is necessary for attribution comparisons and cannot by itself establish that two source populations contain identical flights.
+The evidence also includes exact rates and possible rank ranges for on-time arrivals and cancellations. Both readers must recognize the column order in Tables 1A and 6A. An unsupported layout withholds that comparison while preserving valid Table 7A observations. The flight path checks the 15-minute boundary, elapsed and delay identities, and completeness of cause minutes. It compares final rounding against rounding per flight or destination airport. Matching the counts is necessary for attribution comparisons and cannot by itself establish that two source populations contain identical flights.
 
 ## Discovery sample and limits
 

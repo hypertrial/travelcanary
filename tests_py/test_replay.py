@@ -92,3 +92,20 @@ def test_kit_peer_set_matches_its_records(tmp_path):
     write(path, verify.seal(item))
     with pytest.raises(ValueError, match="complete evidence"):
         verify.replay([path], complete=True)
+
+
+def test_directory_replay_requires_other_carriers(tmp_path, monkeypatch):
+    import sys
+
+    from aviation import cli
+
+    item = evidence()
+    del item["digest"]
+    item["peers"].append({**item["peers"][0], "carrier": "OTHER AIR"})
+    item["reliability"] = analysis.reliability(item["input"], item["peers"])
+    path = write(tmp_path / "carrier.json", verify.seal(item))
+    monkeypatch.setattr(sys, "argv", ["travelcanary", "replay", str(path)])
+    assert cli.main() == 0
+    monkeypatch.setattr(sys, "argv", ["travelcanary", "replay", str(tmp_path)])
+    with pytest.raises(ValueError, match="complete evidence"):
+        cli.main()

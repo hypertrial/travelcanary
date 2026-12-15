@@ -6,6 +6,7 @@ import re
 import shutil
 import subprocess
 import sys
+import zipfile
 from collections import Counter
 from pathlib import Path
 
@@ -114,7 +115,9 @@ def main():
         files = sorted(a.path.glob("*.json")) if a.path.is_dir() else [a.path]
         if not files:
             raise ValueError("No evidence records")
-        print(f"Replayed {verify.replay(files)} observation(s) with Z3, Lean and rational arithmetic.")
+        print(
+            f"Replayed {verify.replay(files, complete=a.path.is_dir())} observation(s) with Z3, Lean and rational arithmetic."
+        )
         return 0
     if a.command in ("setup", "serve"):
         raise ValueError("Run through bin/travelcanary")
@@ -156,6 +159,7 @@ if __name__ == "__main__":
         sys.exit(main())
     except (
         OSError,
+        zipfile.BadZipFile,
         ValueError,
         KeyError,
         subprocess.SubprocessError,

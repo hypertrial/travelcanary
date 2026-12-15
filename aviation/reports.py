@@ -75,11 +75,11 @@ HEADER_COLUMNS = (
 )
 
 
-def _positioned_header(lines: list[str], row: str) -> bool:
+def _positioned_header(lines: list[str], row: str, labels=HEADER_COLUMNS) -> bool:
     # Anchor columns to the first numeric row. Each header word must fall in a
     # single column and each column must match its reviewed label exactly.
     parts = list(re.finditer(r"(?<!\S)[\d,]+(?:\.\d+)?(?!\S)", row))
-    if len(parts) != len(HEADER_COLUMNS):
+    if len(parts) != len(labels):
         return False
     anchors = [(part.start() + part.end()) / 2 for part in parts]
     starts = [i for i, line in enumerate(lines) if re.search(r"\bCARRIER\d*\b", line)]
@@ -97,15 +97,13 @@ def _positioned_header(lines: list[str], row: str) -> bool:
                 if center < (anchors[0] + anchors[1]) / 2 and word.startswith("CARRIER"):
                     continue
                 index = min(range(len(anchors)), key=lambda i: abs(anchors[i] - center))
-                if word not in HEADER_COLUMNS[index]:
+                if word not in labels[index]:
                     valid = False
                     break
                 columns[index].append(word)
             if not valid:
                 break
-        if valid and all(
-            tuple(value) == expected for value, expected in zip(columns, HEADER_COLUMNS, strict=True)
-        ):
+        if valid and all(tuple(value) == expected for value, expected in zip(columns, labels, strict=True)):
             return True
     return False
 
@@ -189,8 +187,29 @@ def _read_reliability(text: str, month: str, table: str) -> dict[str, dict]:
         if table == "6A"
         else r"\s*([A-Z][A-Z .\-]+?)(?:\d)?\s+([\d,]+)\s+(\d+\.\d)\s+(\d+)\s*"
     )
+    labels = (
+        ["NUMBER OF AIRPORTS REPORTED", "PERCENT OF ON-TIME ARRIVALS", "RANK"]
+        if table == "1A"
+        else [
+            "NUMBER OF AIRPORTS REPORTED",
+            "FLIGHT OPERATIONS SCHEDULED",
+            "FLIGHT OPERATIONS CANCELLED",
+            "PERCENT OF OPERATIONS CANCELLED",
+            "RANK",
+        ]
+    )
+    lines = body.splitlines()
+    first = next((i for i, line in enumerate(lines) if re.fullmatch(pattern, line)), None)
+    if first is None:
+        raise ValueError(f"missing rows in table {table}")
+    header = [re.sub(r"AT ALL US AIRPORTS", "                  ", line.upper()) for line in lines[:first]]
+    flat = " ".join(" ".join(header).split())
+    ordered = re.search(r"\bCARRIER\d* " + " ".join(labels) + r"$", flat)
+    columns = [tuple(label.replace("-", " ").split()) for label in labels]
+    if not ordered and not _positioned_header(header, lines[first], columns):
+        raise ValueError(f"unrecognized table {table} headers")
     rows = {}
-    for line in body.splitlines():
+    for line in lines[first:]:
         match = re.fullmatch(pattern, line)
         if not match:
             continue
@@ -284,6 +303,16 @@ def parse(path: Path, month: str) -> list[dict]:
         if len(document.pages) > 200:
             raise ValueError("too many PDF pages")
         first = "\f".join(page.extract_text() or "" for page in document.pages)
+        pages = first.split("\f")
+        for index, text in enumerate(pages):
+            for table in ("1A", "6A"):
+                if f"TABLE {table}." in text.upper() and "REPORTING OPERATING CARRIER" in text.upper():
+                    try:
+                        _read_reliability(text, month, table)
+                    except ValueError as exc:
+                        if "headers" in str(exc):
+                            pages[index] = document.pages[index].extract_text(layout=True, x_density=4) or ""
+        first = "\f".join(pages)
         try:
             a = _read_all(first, month)
         except ValueError as exc:

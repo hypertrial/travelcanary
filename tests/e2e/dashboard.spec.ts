@@ -23,6 +23,33 @@ test.describe("published investigation", () => {
       route.fulfill({ json: publication }),
     );
   });
+  test("older observations remain selectable in an extended study", async ({
+    page,
+  }) => {
+    const extended = structuredClone(publication);
+    extended.coverage.unshift({
+      month: "2023-01",
+      report: "baseline",
+      flights: "missing",
+      note: "",
+    });
+    extended.rows.unshift({ ...publication.rows[0], month: "2023-01" });
+    for (let i = 1; i < 36; i++) {
+      extended.coverage.push({
+        month: new Date(Date.UTC(2023, i, 1)).toISOString().slice(0, 7),
+        report: "missing",
+        flights: "missing",
+        note: "",
+      });
+    }
+    await page.route("**/api/aviation/v1/latest", (route) =>
+      route.fulfill({ json: extended }),
+    );
+    await page.goto("/?carrier=ALPHA%20AIRLINES&month=2023-01");
+    await expect(
+      page.getByRole("button", { name: /Jan 2023, difference/ }),
+    ).toHaveAttribute("aria-pressed", "true");
+  });
   test("selects the leading finding, exposes evidence and coverage", async ({
     page,
   }) => {

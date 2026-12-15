@@ -139,3 +139,29 @@ def test_flight_only_archive_requires_intact_original(workspace, monkeypatch):
     store.original(sha).write_bytes(b"broken")
     with pytest.raises(ValueError, match="corrupt"):
         publish.inputs(store)
+
+
+def test_baseline_metadata_cannot_move_study_window(workspace):
+    store, path = workspace
+    csv = path.with_suffix(".csv")
+    csv.write_bytes(b"baseline")
+    with pytest.raises(ValueError, match="supplies its own"):
+        store.ingest(csv, "2099-12")
+    assert store.setting("end") is None
+
+
+def test_backfill_ignores_unreviewed_future_releases(workspace, monkeypatch):
+    store, _ = workspace
+    monkeypatch.setattr(archive.sources, "discover", lambda: {"2027-01": URL})
+    calls = []
+    monkeypatch.setattr(store, "acquire", lambda m, k, urls: calls.append((m, k)))
+    store.backfill(1)
+    assert store.setting("end") == max(archive.REGISTRY)
+    assert calls == [(max(archive.REGISTRY), k) for k in archive.KINDS]
+    calls.clear()
+    store.backfill(120)
+    assert min(m for m, _ in calls) == "2023-01"
+    assert (
+        store.db.execute("SELECT result FROM attempts WHERE month='2022-12'").fetchone()[0]
+        == "outside reviewed reporting rules"
+    )
