@@ -2,8 +2,6 @@ node_modules
 .cursor/
 next-env.d.ts
 .next/
-.next-c2/
-.next-c3/
 .cache/
 .eslintcache
 playwright-report/
@@ -16,5 +14,11 @@ travelcanary-backup-*.db
 !.env.example
 *.tsbuildinfo
 .DS_Store
-public/maplibre-gl-worker.mjs
-public/maplibre-gl-shared.mjs
+.tools/
+.venv/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+proofs/.lake/
+*.egg-info/
