@@ -64,6 +64,35 @@ Private state stays under ignored `.travelcanary/aviation/`. The worker archives
 
 The viewer reads only the public generation. `/api/healthz` indicates process availability. `/api/aviation/v1/health` verifies linked files and reports degraded coverage. `/api/aviation/v1/latest` returns the checked manifest. Asset routes accept digest-named JSON and ZIP files only.
 
+## Make commands
+
+We follow [Hypertrial Make v0.1.0](https://github.com/hypertrial/standards/blob/v0.1.0/standards/make.md).
+Run `make help` for this project's commands and prerequisites.
+
+| Command | Runs here |
+| --- | --- |
+| `make setup` | `bin/travelcanary setup`: Node 24.19 and Lean 4.35.0 under `.tools`, `npm ci`, `uv sync --frozen`, `npm run build`, `doctor --offline` |
+| `make build` | `npm run build` |
+| `make test` | `prove` first, because the Python tests call the Lean checker. Then `pytest` on `tests_py` and `npm test`. |
+| `make e2e` | `npm run test:e2e`, after a build. Playwright browsers must be installed once with `npx playwright install chromium webkit`. |
+| `make lint` | `npm run lint`, `ruff check` |
+| `make format` | `ruff format` on Python sources. No JavaScript formatter is configured. |
+| `make format-check` | `ruff format --check` on the same sources |
+| `make typecheck` | `npm run typecheck`. No Python type checker is configured. |
+| `make prove` | `scripts/lean-toolchain`: builds the Lean proofs and checks the theorem axioms |
+| `make baseline` | `python -m scripts.baseline`. Needs the private pinned CSV and fails without it. |
+| `make check` | format-check, lint, typecheck, test and prove |
+| `make verify` | prove and baseline. Requires a clean committed checkout. |
+| `make audit` | `npm run check:audit`, which needs npm registry access |
+| `make ci` | Clean-tree guard, build, check, verify, e2e and audit, each once |
+| `make clean` | Removes `.next`, `proofs/.lake`, `.cache/tsc`, test output, lint and test caches, `next-env.d.ts` and `__pycache__`. Keeps `.tools`, `.venv`, `node_modules` and `.travelcanary`. |
+
+`make verify` checks the Lean theorems and the pinned research extract. The theorems cover the encoded interval, rounding, aggregation and ranking mathematics. The checker agrees with them and uses only three standard axioms. The baseline reproduces the expected counts for the pinned extract. Neither check establishes source authenticity, PDF extraction, the flight population, causes or responsibility.
+
+`verify` and `ci` refuse uncommitted changes, as `scripts/verify` does. `scripts/verify` is unchanged and remains the project's own gate. `make ci` runs the same gates, with each shared check once.
+
+Not run by `make`: `bin/travelcanary` import, backfill, refresh, doctor probes and replay of an extracted kit. These need network access, official inputs or a kit that the repository does not contain. No Python type checker and no JavaScript formatter is configured. The e2e publication test skips when no local publication exists, and Playwright reports the skip.
+
 ## Development checks
 
 ```sh
