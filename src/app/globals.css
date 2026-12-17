@@ -454,10 +454,6 @@ footer > span {
   line-height: 1.7;
   max-width: 600px;
 }
-.empty-mark {
-  font-size: 34px;
-  color: var(--teal);
-}
 .empty code {
   display: inline-block;
   background: #fff;
@@ -830,9 +826,6 @@ footer > span {
   }
   .select-label {
     gap: 6px;
-  }
-  .empty-mark {
-    display: none;
   }
   .empty > div {
     min-width: 0;

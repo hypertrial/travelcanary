@@ -168,7 +168,6 @@ export default function Dashboard() {
           </section>
         ) : !data || rows.length === 0 ? (
           <section className="empty" aria-live="polite">
-            <div className="empty-mark">↗</div>
             <div>
               <p className="eyebrow">Your local workspace</p>
               <h2>Start with the source.</h2>
@@ -451,7 +450,7 @@ export default function Dashboard() {
                   coverage.
                 </p>
                 <a className="download" href={data.kit}>
-                  Download replay kit <span>↗</span>
+                  Download replay kit
                 </a>
               </div>
               <div className="coverage-list">
@@ -632,7 +631,7 @@ function Detail({ row }: { row: Row }) {
         <a href={row.evidence}>Download evidence</a>
         {row.url && (
           <a href={row.url} target="_blank" rel="noreferrer">
-            View source report ↗
+            View source report
           </a>
         )}
         <span>
