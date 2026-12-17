@@ -7,6 +7,7 @@ import {
   persist,
   assertUnpaused,
 } from "./hosted-state.mjs";
+import { checkDaily, remember } from "./hosted-discovery.mjs";
 import { promote } from "./hosted-promote.mjs";
 
 const mode = process.argv[2];
@@ -45,6 +46,7 @@ const workerEnv = Object.fromEntries(
     "TRAVELCANARY_DATA",
     "TRAVELCANARY_PUBLIC",
     "TRAVELCANARY_REVISION",
+    "TRAVELCANARY_FAST_DISCOVERY",
     "NEXT_TELEMETRY_DISABLED",
   ]
     .filter((k) => process.env[k] !== undefined)
@@ -57,8 +59,18 @@ const run = (...args) => {
   });
   if (p.status !== 0) throw Error("Worker command failed: " + args[0]);
 };
-try {
+const fast = process.env.TRAVELCANARY_FAST_DISCOVERY === "true";
+const probe = (input) => spawnSync(".venv/bin/python", ["-m", "aviation.probe", input ? "check" : "inventory"], {
+  input, env: workerEnv, timeout: 180000, maxBuffer: 256*1024,
+});
+async function work() {
   await assertUnpaused(control);
+  if (fast && mode === "discover" && await checkDaily({
+    store, control, token: publicToken, revision, probe: body=>probe(body).status===0,
+  })) {
+    console.log("Current edition unchanged after validated discovery");
+    return;
+  }
   const etag = await restore(store, dir, { bootstrap: mode === "bootstrap" });
   await assertUnpaused(control);
   run(mode === "bootstrap" ? "audit" : mode);
@@ -72,6 +84,13 @@ try {
     bootstrap: mode === "bootstrap",
   });
   console.log("Published verified edition " + id);
+  if (fast && mode !== "bootstrap") {
+    const inventory = probe();
+    if (inventory.status === 0) await remember(store, id, revision, inventory.stdout);
+  }
+}
+try {
+  await work();
 } finally {
   await store.release("worker/lock.json", lease.etag);
 }

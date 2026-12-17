@@ -292,7 +292,7 @@ class Store:
             dest = self.cache / (m + suffix)
             try:
                 self.reserve(2 * CAP[k])
-                sources.download(url, dest, CAP[k])
+                tag = sources.download(url, dest, CAP[k])
             except HTTPError as e:
                 result = f"HTTP {e.code}"
                 if e.code in (403, 429):
@@ -306,6 +306,7 @@ class Store:
                 continue
             try:
                 self.ingest(dest, m, url, origin="download")
+                self.set(f"validator:{m}:{k}", json.dumps([url, filehash(dest), tag]))
                 return "available"
             except Exception as exc:
                 result = "invalid (" + type(exc).__name__ + ")"
@@ -330,7 +331,19 @@ class Store:
             )
 
     def backfill(self, count, refresh=False, daily=False):
-        discovered = sources.discover()
+        if daily and os.environ.get("TRAVELCANARY_FAST_DISCOVERY") == "true":
+            sweep = self.setting("lastRevisionSweep")
+            if (
+                not sweep
+                or not 0 <= (datetime.now(UTC) - datetime.fromisoformat(sweep)).total_seconds() < 7 * 86400
+            ):
+                refresh = True
+                daily = False
+        discovered = (
+            sources.discover(strict=True)
+            if (daily or refresh) and os.environ.get("TRAVELCANARY_FAST_DISCOVERY") == "true"
+            else sources.discover()
+        )
         catalog = {**REGISTRY, **discovered}
         self.set("unsupported", ",".join(sorted(m for m in discovered if m >= "2027-01")))
         ok = max(discovered, default="") >= max(REGISTRY) and not self.setting("unsupported")

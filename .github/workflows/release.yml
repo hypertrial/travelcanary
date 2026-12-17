@@ -44,7 +44,7 @@ jobs:
         run: |
           case "$RELEASE_TAG" in v[0-9]*.[0-9]*.[0-9]*) ;; *) echo 'Expected a version tag' >&2; exit 1 ;; esac
           image="ghcr.io/$(printf '%s' "$REPOSITORY" | tr '[:upper:]' '[:lower:]')"
-          docker buildx build --platform linux/amd64,linux/arm64 --build-arg "TRAVELCANARY_REVISION=$GITHUB_SHA" --provenance=mode=max --sbom=true --metadata-file "$RUNNER_TEMP/metadata.json" --push -t "$image:$RELEASE_TAG" .
+          docker buildx build --platform linux/amd64,linux/arm64 --build-arg "TRAVELCANARY_REVISION=$GITHUB_SHA" --build-arg "TRAVELCANARY_REPOSITORY=$REPOSITORY" --provenance=mode=max --sbom=true --metadata-file "$RUNNER_TEMP/metadata.json" --push -t "$image:$RELEASE_TAG" .
           digest=$(jq -er '.["containerimage.digest"] | select(test("^sha256:[0-9a-f]{64}$"))' "$RUNNER_TEMP/metadata.json")
-          cosign sign --yes "$image@$digest"
-          cosign verify --certificate-identity "https://github.com/$REPOSITORY/.github/workflows/release.yml@refs/tags/$RELEASE_TAG" --certificate-oidc-issuer https://token.actions.githubusercontent.com "$image@$digest" >/dev/null
+          cosign sign --yes -a "revision=$GITHUB_SHA" -a "repository=$REPOSITORY" "$image@$digest"
+          cosign verify -a "revision=$GITHUB_SHA" -a "repository=$REPOSITORY" --certificate-identity "https://github.com/$REPOSITORY/.github/workflows/release.yml@refs/tags/$RELEASE_TAG" --certificate-oidc-issuer https://token.actions.githubusercontent.com "$image@$digest" >/dev/null

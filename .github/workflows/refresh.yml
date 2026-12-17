@@ -12,6 +12,7 @@ on:
         required: true
 permissions:
   contents: read
+  packages: read
 concurrency:
   group: aviation-writer
   cancel-in-progress: false
@@ -31,14 +32,27 @@ jobs:
         run: |
           test "${#APPROVED_SHA}" -eq 40
           test "$(git rev-parse HEAD)" = "$APPROVED_SHA"
-      - name: Build exact worker
-        run: docker build --target runtime -t travelcanary-worker .
+      - uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac
+        if: vars.TRAVELCANARY_WORKER_DIGEST != ''
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9
+        if: vars.TRAVELCANARY_WORKER_DIGEST != ''
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Resolve exact worker
+        env:
+          WORKER_DIGEST: ${{ vars.TRAVELCANARY_WORKER_DIGEST }}
+          WORKER_TAG: ${{ vars.TRAVELCANARY_WORKER_TAG }}
+          APPROVED_SHA: ${{ vars.TRAVELCANARY_APPROVED_SHA }}
+        run: scripts/resolve-worker.sh
       - name: Process and conditionally publish
         env:
+          TRAVELCANARY_FAST_DISCOVERY: ${{ vars.TRAVELCANARY_FAST_DISCOVERY }}
           MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || (github.event.schedule == '37 7 * * 0' && 'refresh' || 'discover') }}
           PUBLIC_BLOB_READ_WRITE_TOKEN: ${{ secrets.PUBLIC_BLOB_READ_WRITE_TOKEN }}
           PRIVATE_BLOB_READ_WRITE_TOKEN: ${{ secrets.PRIVATE_BLOB_READ_WRITE_TOKEN }}
           CONTROL_BLOB_READ_WRITE_TOKEN: ${{ secrets.CONTROL_BLOB_READ_WRITE_TOKEN }}
           TRAVELCANARY_REVISION: ${{ vars.TRAVELCANARY_APPROVED_SHA }}
         run: |
-          docker run --rm -e PUBLIC_BLOB_READ_WRITE_TOKEN -e PRIVATE_BLOB_READ_WRITE_TOKEN -e CONTROL_BLOB_READ_WRITE_TOKEN -e TRAVELCANARY_REVISION travelcanary-worker node scripts/hosted-run.mjs "$MODE"
+          docker run --rm -e TRAVELCANARY_FAST_DISCOVERY -e PUBLIC_BLOB_READ_WRITE_TOKEN -e PRIVATE_BLOB_READ_WRITE_TOKEN -e CONTROL_BLOB_READ_WRITE_TOKEN -e TRAVELCANARY_REVISION travelcanary-worker node scripts/hosted-run.mjs "$MODE"

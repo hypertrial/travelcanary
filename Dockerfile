@@ -3,7 +3,7 @@ FROM ghcr.io/astral-sh/uv:0.8.22@sha256:9874eb7afe5ca16c363fe80b294fe700e460df29
 FROM node:24.19-bookworm-slim@sha256:a9f5f7c91a432850b2a8a7797adf5eadb6c733ceed61167806cee7ea7fbc29df AS build
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1 UV_PYTHON_INSTALL_DIR=/opt/uv/python UV_PYTHON=3.12
-RUN apt-get update && apt-get install -y --no-install-recommends build-essential ca-certificates curl git poppler-utils zstd python3 && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential ca-certificates curl git jq poppler-utils zstd python3 && rm -rf /var/lib/apt/lists/*
 COPY --from=uv /uv /usr/local/bin/uv
 COPY package.json package-lock.json ./
 COPY tools/next-eslint-glob ./tools/next-eslint-glob
@@ -22,6 +22,8 @@ RUN scripts/verify-fast
 FROM node:24.19-bookworm-slim@sha256:a9f5f7c91a432850b2a8a7797adf5eadb6c733ceed61167806cee7ea7fbc29df AS runtime
 WORKDIR /app
 ARG TRAVELCANARY_REVISION=unversioned
+ARG TRAVELCANARY_REPOSITORY=local
+LABEL org.opencontainers.image.source="https://github.com/$TRAVELCANARY_REPOSITORY" org.opencontainers.image.revision="$TRAVELCANARY_REVISION"
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 TRAVELCANARY_DATA=/data TRAVELCANARY_PUBLIC=/data/public TRAVELCANARY_REVISION=$TRAVELCANARY_REVISION
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates git poppler-utils zstd && rm -rf /var/lib/apt/lists/* && mkdir -p /data/public && chown -R node:node /data
 COPY --from=build /opt/uv/python /opt/uv/python
