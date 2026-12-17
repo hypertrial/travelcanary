@@ -10,7 +10,7 @@ import zipfile
 from collections import Counter
 from pathlib import Path
 
-from . import reports, sources, verify
+from . import reports, sources, study, verify
 from .archive import CAP, DATA, LIMIT, REGISTRY, ROOT, Store, months
 from .publish import latest, publish
 
@@ -52,7 +52,11 @@ def summarize(publication):
         or any(c["report"] != "available" or c["flights"] != "available" for c in publication["coverage"])
     ):
         print("Historical study incomplete. Supplied extracts have independent coverage labels.")
-    print("Replay kit:", DATA / "public/aviation/v1/assets" / publication["kit"].split("/")[-1])
+    print(
+        "Replay kit:", DATA / "public" / publication["version"] / "assets" / publication["kit"].split("/")[-1]
+    )
+    if "mode" in publication:
+        print("Edition", publication["mode"], "• flagged records", len(publication["flights"]))
 
 
 def doctor(offline):
@@ -89,12 +93,17 @@ def main():
         prog="travelcanary", description="Manual aviation research worker and loopback viewer"
     )
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("status", "audit", "refresh", "prove", "setup", "serve"):
+    for name in ("status", "audit", "refresh", "discover", "qualify", "demo", "prove", "setup", "serve"):
         commands.add_parser(name)
     commands.add_parser("doctor").add_argument("--offline", action="store_true")
     commands.add_parser("backfill").add_argument(
         "--months", type=int, default=36, choices=range(1, 121), metavar="1..120"
     )
+    commands.add_parser("reproduce").add_argument("--study", choices=["launch-v1"], required=True)
+    query = commands.add_parser("search")
+    query.add_argument("--month", required=True)
+    for key in ("carrier", "origin", "destination", "date", "flight"):
+        query.add_argument("--" + key)
     imp = commands.add_parser("import")
     imp.add_argument("path", type=Path)
     imp.add_argument("--month")
@@ -122,11 +131,34 @@ def main():
     if a.command in ("setup", "serve"):
         raise ValueError("Run through bin/travelcanary")
     with Store() as store:
+        if a.command == "demo":
+            if (store.v2 / "latest.json").exists():
+                print("Existing edition retained.")
+            else:
+                summarize(publish(store, v2=True, demo=True))
+            return 0
+        if a.command == "qualify":
+            study.qualify(store, study.current(store))
+            return 0
+        if a.command == "search":
+            from .search import search
+
+            search(store, a)
+            return 0
+        if a.command == "reproduce":
+            from .reproduce import reproduce
+
+            reproduce(store)
+            return 0
         if a.command == "status":
             print(f"Research storage {store.used:,} of {LIMIT:,} bytes")
             if store.setting("last_inconclusive"):
                 print("Most recent withheld checker result:", store.setting("last_inconclusive"))
-            if (store.public / "latest.json").is_file():
+            if store.setting("unsupported"):
+                print("Withheld for rule review", store.setting("unsupported"))
+            if (store.v2 / "latest.json").is_file():
+                summarize(study.current(store))
+            elif (store.public / "latest.json").is_file():
                 summarize(latest(store))
             else:
                 print("No publication yet.")
@@ -147,10 +179,20 @@ def main():
                 store.ingest(a.path, month, a.url, origin="operator-reviewed" if a.reviewed else "manual"),
             )
             if month and month > store.setting("end", max(REGISTRY)):
-                store.set("end", month)
-        if a.command in ("backfill", "refresh"):
-            store.backfill(getattr(a, "months", 36), refresh=a.command == "refresh")
-        summarize(publish(store))
+                store.extend_window(month)
+        if a.command in ("backfill", "refresh", "discover"):
+            ok = store.backfill(
+                getattr(a, "months", 36), refresh=a.command == "refresh", daily=a.command == "discover"
+            )
+            if not ok and a.command != "backfill":
+                print("Source check incomplete. Previous publication retained.")
+                return 2
+        if not store.db.execute(
+            "SELECT 1 FROM editions WHERE kind in ('report','baseline') LIMIT 1"
+        ).fetchone():
+            print("No report observations available. Previous publication retained.")
+            return 0 if a.command == "import" else 2
+        summarize(publish(store, v2=True, reparse=a.command == "audit"))
     return 0
 
 

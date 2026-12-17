@@ -7,7 +7,13 @@ import { PublicationSchema } from "./contract";
 
 export const root = path.resolve(
   process.cwd(),
-  ".travelcanary/aviation/public/aviation/v1",
+  process.env.TRAVELCANARY_PUBLIC ??
+    (process.env.VERCEL_ENV === "preview" ? "preview-data" : undefined) ??
+    path.join(
+      process.env.TRAVELCANARY_DATA ?? ".travelcanary/aviation",
+      "public",
+    ),
+  "aviation/v1",
 );
 const keyPattern = /^[a-f0-9]{64}\.(json|zip)$/;
 const pointer = z
@@ -17,7 +23,7 @@ const pointer = z
   })
   .strict();
 
-async function file(name: string, limit: number, dir: string) {
+export async function file(name: string, limit: number, dir: string) {
   const p = path.join(dir, name);
   if ((await realpath(p)) !== p) throw new Error("Unsafe publication path");
   const fd = await open(

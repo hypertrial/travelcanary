@@ -34,6 +34,12 @@ export default function Dashboard() {
   const [month, setMonth] = useState("");
   const [sort, setSort] = useState("gap");
   useEffect(() => {
+    const restoreSelection = () => {
+      const params = new URLSearchParams(window.location.search);
+      setCarrier(params.get("carrier") || "");
+      setMonth(params.get("month") || "");
+    };
+    window.addEventListener("popstate", restoreSelection);
     fetch("/api/aviation/v1/latest")
       .then((r) => (r.ok ? r.json() : null))
       .then((publication) => {
@@ -44,6 +50,7 @@ export default function Dashboard() {
       })
       .catch(() => setData(null))
       .finally(() => setLoading(false));
+    return () => window.removeEventListener("popstate", restoreSelection);
   }, []);
   const rows = useMemo(() => data?.rows || [], [data]);
   const airlines = useMemo(
@@ -123,7 +130,7 @@ export default function Dashboard() {
     const params = new URLSearchParams();
     if (nextCarrier) params.set("carrier", nextCarrier);
     if (nextMonth) params.set("month", nextMonth);
-    window.history.replaceState(null, "", "?" + params.toString());
+    window.history.pushState(null, "", "?" + params.toString());
   };
   const months = useMemo(
     () => (data?.coverage ?? []).map((c) => c.month).sort(),
@@ -151,7 +158,9 @@ export default function Dashboard() {
       <header className="topbar">
         <Link className="brand" href="/">
           <Image src="/brand/logo-icon.png" alt="" width={31} height={31} />
-          <span>travelcanary</span>
+          <span>
+            travelcanary<small className="brand-by">by Hypertrial</small>
+          </span>
         </Link>
         <nav aria-label="Main navigation">
           <a href="#investigation">Investigation</a>
@@ -164,13 +173,13 @@ export default function Dashboard() {
       <div className="shell">
         {loading ? (
           <section className="empty" aria-live="polite">
-            <p>Loading the latest investigation…</p>
+            <h1 className="load-title">Loading the latest investigation…</h1>
           </section>
         ) : !data || rows.length === 0 ? (
           <section className="empty" aria-live="polite">
             <div>
               <p className="eyebrow">Your local workspace</p>
-              <h2>Start with the source.</h2>
+              <h1>Start with the source.</h1>
               {data && (
                 <p>
                   No observations in {data.coverage.length} study months. Run{" "}
@@ -195,8 +204,8 @@ export default function Dashboard() {
                     {leader?.count ? (
                       <>
                         {pretty(leader.name)} has {leader.count}{" "}
-                        {leader.count === 1 ? "month" : "months"} with delay totals
-                        outside the rounding limit.
+                        {leader.count === 1 ? "month" : "months"} with delay
+                        totals outside the rounding limit.
                       </>
                     ) : conclusive ? (
                       <>No contradictions among the conclusive count checks.</>
@@ -531,7 +540,9 @@ export default function Dashboard() {
         <footer>
           <Link className="brand" href="/">
             <Image src="/brand/logo-icon.png" alt="" width={31} height={31} />
-            <span>travelcanary</span>
+            <span>
+              travelcanary<small className="brand-by">by Hypertrial</small>
+            </span>
           </Link>
           <p>Independent research into the data behind travel.</p>
           <span>Local research edition</span>

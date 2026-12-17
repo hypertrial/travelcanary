@@ -10,3 +10,4 @@ scripts/lean-toolchain
 npm run lint
 npm run typecheck
 npm test
+node --test scripts/hosted*.test.mjs

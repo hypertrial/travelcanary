@@ -174,3 +174,50 @@ theorem feasible_iff_attainable (target : Nat) (bounds : List (Nat × Nat)) :
     exact attainable_bounds h
 
 end TravelCanary
+
+namespace TravelCanary
+
+-- These results are conditional on eligibility and preservation of reporting codes.
+theorem late_zero_conflict (delay : Nat) (causes : List Nat) (late : 15 ≤ delay)
+    (zeros : ∀ n ∈ causes, n = 0) : causes.sum ≠ delay := by
+  have sum_zero : causes.sum = 0 := by
+    induction causes with
+    | nil => rfl
+    | cons n ns ih =>
+      have h : n = 0 := zeros n (by simp)
+      have rest := ih (by intro x hx; exact zeros x (by simp [hx]))
+      simp [h, rest]
+  omega
+
+theorem return_status_conflict (landings cancelled : Nat)
+    (directive : landings = 9 → cancelled = 1)
+    (record : landings = 9) : cancelled ≠ 0 := by
+  have := directive record
+  omega
+
+-- June 2026 Table 6A. Each reported denominator and all peer counts are held fixed.
+-- The two neighbors in the published ordering switch places at seven.
+theorem southwest_ahead (k : Nat) :
+    (744 + k) * 72791 < 452 * 120933 ↔ k ≤ 6 := by omega
+
+theorem united_ahead (k : Nat) :
+    452 * 120933 < (744 + k) * 72791 ↔ 7 ≤ k := by omega
+
+-- All eleven other operating carriers in the order shown in Table 6A.
+def peers : List (Nat × Nat) :=
+  [(69, 12663), (452, 72791), (196, 29891), (1009, 90247),
+   (1035, 73673), (316, 20804), (382, 19104), (2281, 86464),
+   (993, 29207), (1105, 30929), (1437, 20871)]
+
+def rank (k : Nat) : Nat :=
+  1 + (peers.filter fun p => p.1 * 120933 < (744 + k) * p.2).length
+
+theorem all_scenarios :
+    ∀ k : Fin 20, rank k.val = if k.val < 7 then 2 else 3 := by decide
+
+-- Among these scenarios there is no tied rate involving Southwest.
+theorem no_ties :
+    ∀ k : Fin 20, peers.all (fun p => p.1 * 120933 != (744 + k.val) * p.2) = true := by decide
+
+
+end TravelCanary

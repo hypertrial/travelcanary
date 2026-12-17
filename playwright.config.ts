@@ -3,6 +3,17 @@ export default defineConfig({
   testDir: "tests/e2e",
   use: { baseURL: "http://127.0.0.1:3141", trace: "retain-on-failure" },
   projects: [
+    ...(process.platform === "linux" || process.env.TRAVELCANARY_FIREFOX === "1"
+      ? [
+          {
+            name: "firefox",
+            use: {
+              browserName: "firefox" as const,
+              viewport: { width: 1280, height: 800 },
+            },
+          },
+        ]
+      : []),
     {
       name: "chromium",
       use: { browserName: "chromium", viewport: { width: 1400, height: 960 } },

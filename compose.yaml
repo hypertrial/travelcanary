@@ -1,0 +1,39 @@
+services:
+  demo:
+    build: .
+    image: travelcanary:local
+    command: [".venv/bin/python", "-m", "aviation.cli", "demo"]
+    volumes:
+      - data:/data
+      - public:/data/public
+    restart: "no"
+  web:
+    image: travelcanary:local
+    depends_on:
+      demo:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:3142:3142"
+    volumes:
+      - public:/data/public:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+  worker:
+    image: travelcanary:local
+    profiles: ["worker"]
+    command: [".venv/bin/python", "-m", "aviation.cli", "status"]
+    volumes:
+      - data:/data
+      - public:/data/public
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  data:
+  public:

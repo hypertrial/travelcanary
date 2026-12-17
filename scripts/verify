@@ -7,7 +7,10 @@ sha=$(git rev-parse HEAD)
 test -z "$(git status --porcelain)" || { echo 'Commit all intended changes before verification.' >&2; exit 1; }
 echo "Verifying $sha"
 scripts/verify-fast
-.venv/bin/python -m scripts.baseline
+mkdir -p .cache
+TRAVELCANARY_DATA=$(mktemp -d "$PWD/.cache/ci-demo.XXXXXXXX")
+export TRAVELCANARY_DATA
+bin/travelcanary demo
 npm run check:audit
 npm run build
 npm run test:e2e

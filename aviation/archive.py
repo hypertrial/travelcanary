@@ -10,22 +10,24 @@ import os
 import re
 import shutil
 import sqlite3
+import sys
 import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
 from urllib.error import HTTPError
 
-from . import flights, reports, sources
+from . import flights, policy, reports, sources
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / ".travelcanary/aviation"
+DATA = Path(os.environ.get("TRAVELCANARY_DATA", ROOT / ".travelcanary/aviation")).absolute()
 REGISTRY = json.loads((ROOT / "aviation/releases.json").read_text())
+EXTRACT_SHA = "5873839bbb8c3bf72857bf9b8c61dd434781ba307a376a70c3525e3ae09f9813"
 BASE_SHA = "1685594efe8c2de0c765f2dc9f14f6222ad4947bcb3fbb60f67504c33a980986"
 LIMIT = 20 * 1024**3
 CAP = {"report": 50_000_000, "flights": 150_000_000, "baseline": 500_000}
 KINDS = ("report", "flights")
 FIELDS = ("scheduled", "on_time", "cancelled", "diverted")
-CAUSES = ("carrier_delay", "weather", "nas", "security", "late_aircraft")
+CAUSES = policy.FIVE
 
 
 def now():
@@ -39,6 +41,23 @@ def digest(data):
 def filehash(path):
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def parser_key(kind, sha):
+    """Reuse a parse only with the same interpreter, rules, locked dependencies and extractor."""
+    parser = {"flights": "flights.py", "report": "reports.py"}[kind]
+    components = [
+        sys.version,
+        filehash(ROOT / "aviation" / parser),
+        filehash(ROOT / "aviation" / "policy.py"),
+        filehash(ROOT / "uv.lock"),
+    ]
+    if kind == "report":
+        executable = shutil.which("pdftotext")
+        if not executable:
+            raise ValueError("Missing pdftotext for report verification")
+        components.append(filehash(Path(executable)))
+    return f"parsed:{kind}:{sha}:{digest(canonical(components))}"
 
 
 def canonical(value):
@@ -57,8 +76,7 @@ def months(end, count):
 def validate_input(row):
     month = row["month"]
     months(month, 1)
-    if month < "2023-01" or month >= "2027-01":
-        raise ValueError("Unreviewed reporting rules")
+    policy.accepted(month)
     if not re.fullmatch(r"[A-Z][A-Z .&'-]{1,89}", row["carrier"]):
         raise ValueError("Unexpected carrier identity")
     for key in (*FIELDS, *CAUSES):
@@ -74,7 +92,7 @@ def validate_input(row):
 
 
 def baseline(path):
-    if filehash(path) != BASE_SHA:
+    if filehash(path) not in {BASE_SHA, EXTRACT_SHA}:
         raise ValueError("Only the pinned research baseline is accepted as CSV")
     rows = {}
     with path.open(newline="") as f:
@@ -98,6 +116,7 @@ class Store:
         self.private = safe_dir(self.root / "private")
         self.cache = safe_dir(self.root / "cache")
         self.objects = safe_dir(self.private / "originals")
+        self.v2 = safe_dir(self.root / "public" / "aviation" / "v2")
         self.public = safe_dir(self.root / "public" / "aviation" / "v1")
         path = self.private / "state.sqlite3"
         if path.is_symlink() or (path.exists() and path.stat().st_nlink != 1):
@@ -181,8 +200,7 @@ class Store:
             raise ValueError("Expected a bounded regular PDF, ZIP or pinned baseline CSV")
         if kind != "baseline":
             months(month or "", 1)
-            if not "2023-01" <= month < "2027-01":
-                raise ValueError("Unreviewed reporting rules")
+            policy.accepted(month)
             if origin not in {"download", "operator-reviewed"}:
                 raise ValueError("Verify the file against the official source, then import with --reviewed")
         else:
@@ -261,6 +279,8 @@ class Store:
                         "INSERT INTO timeline(edition,url,observed,origin,reviewed_data) VALUES (?,?,?,?,?)",
                         (edition["id"], url, now(), origin, data if data != edition["normalized"] else None),
                     )
+            if kind in KINDS:
+                self.set(parser_key(kind, sha), digest(data.encode()))
             self.record(m, kind, url, "available")
         return sha
 
@@ -295,14 +315,34 @@ class Store:
         self.record(m, k, url, result)
         return result
 
-    def backfill(self, count, refresh=False):
-        catalog = {**REGISTRY, **sources.discover()}
+    def extend_window(self, end, requested=36):
+        """Keep the launch sample and older backfilled months as the calendar advances."""
+        previous = self.setting("end", max(REGISTRY))
+        start = min(min(REGISTRY), months(previous, int(self.setting("count", "36")))[0])
+        year, month = map(int, end.split("-"))
+        year0, month0 = map(int, start.split("-"))
+        span = 12 * (year - year0) + month - month0 + 1
+        count = min(120, max(requested, 36, span))
+        months(end, count)
+        with self.db:
+            self.db.executemany(
+                "INSERT OR REPLACE INTO settings VALUES (?,?)", [("end", end), ("count", count)]
+            )
+
+    def backfill(self, count, refresh=False, daily=False):
+        discovered = sources.discover()
+        catalog = {**REGISTRY, **discovered}
+        self.set("unsupported", ",".join(sorted(m for m in discovered if m >= "2027-01")))
+        ok = max(discovered, default="") >= max(REGISTRY) and not self.setting("unsupported")
         # Future policy changes must not move the visible window past reviewed releases.
         reviewed = max(m for m in catalog if "2023-01" <= m < "2027-01")
         previous = self.setting("end", reviewed)
         end = max(reviewed, previous) if previous < "2027-01" else reviewed
-        self.set("end", end)
-        self.set("count", max(36, count))
+        if daily or refresh:
+            ok = ok and max(discovered, default="") >= end
+            if ok:
+                self.set("lastDiscovery", now())
+        self.extend_window(end, count)
         window = months(end, count)
         for m in reversed(window):
             for k in KINDS:
@@ -317,7 +357,9 @@ class Store:
                     else []
                 )
                 old = self.editions(m, k)
-                if old and not refresh and old[0]["url"] in urls:
+                if daily and m != end and not old and k == "flights" and m < window[-min(12, len(window))]:
+                    continue
+                if old and not refresh and not (daily and m == end) and old[0]["url"] in urls:
                     try:
                         self.original(old[0]["sha"])
                     except (OSError, ValueError):
@@ -325,4 +367,10 @@ class Store:
                     else:
                         continue
                 result = self.acquire(m, k, urls)
+                ok &= result == "available"
                 print(m, k, result, flush=True)
+        if ok and (daily or refresh):
+            self.set("lastSuccess", now())
+            if refresh:
+                self.set("lastRevisionSweep", now())
+        return ok

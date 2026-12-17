@@ -14,7 +14,7 @@ const verdict = z.enum([
 const evidence = z
   .string()
   .regex(/^\/api\/aviation\/v1\/assets\/[a-f0-9]{64}\.json$/);
-const row = z
+export const row = z
   .object({
     month,
     carrier: z.string().min(2).max(90),
@@ -47,7 +47,7 @@ const row = z
       r.causeSum === r.causes.reduce((x, y) => x + y, 0) &&
       r.gap === r.impliedLate - r.causeSum,
   );
-const coverage = z
+export const coverage = z
   .object({
     month,
     report: z.enum(["available", "baseline", "missing", "invalid"]),

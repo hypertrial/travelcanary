@@ -1,0 +1,48 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Build and check synthetic fixtures
+        run: |
+          docker build --target build -t travelcanary:checks .
+          docker run --rm travelcanary:checks scripts/verify-fast
+      - name: Check container startup
+        run: |
+          docker compose up -d --build
+          docker compose ps -a
+          curl --fail --retry 15 --retry-connrefused --retry-delay 2 http://127.0.0.1:3142/api/healthz
+          docker compose down
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version-file: .nvmrc
+      - run: |
+          npm ci --no-audit --no-fund
+          npm run check:audit
+          npx playwright install --with-deps chromium firefox webkit
+          docker build -t travelcanary:demo .
+          mkdir -p .travelcanary/aviation
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/.travelcanary/aviation:/data" travelcanary:demo .venv/bin/python -m aviation.cli demo
+          npm run build
+          npm run test:e2e

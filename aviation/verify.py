@@ -9,9 +9,16 @@ from pathlib import Path
 
 import z3
 
-from .archive import CAUSES, FIELDS, ROOT, canonical, digest, validate_input
+from .archive import FIELDS, ROOT, canonical, digest, validate_input
+from .policy import accepted
 
 PROOF_NAMES = (
+    "late_zero_conflict",
+    "return_status_conflict",
+    "southwest_ahead",
+    "united_ahead",
+    "all_scenarios",
+    "no_ties",
     "feasibility",
     "feasible_iff_attainable",
     "timing_identity",
@@ -44,27 +51,29 @@ def interval_query(row, policy):
     """Exact integral endpoints after clearing the denominator. No quantization of inputs."""
     if policy not in POLICIES:
         raise ValueError("Unreviewed policy")
+    causes = accepted(row["month"]).causes
     n = row["scheduled"]
     if policy == "percentages":
         bounds = [
             (max(0, (2 * p - 1) * n), (2 * p + 1) * n)
-            for p in (int(row[k + "_pct"].replace(".", "")) for k in CAUSES)
+            for p in (int(row[k + "_pct"].replace(".", "")) for k in causes)
         ]
         scale = 20_000
     else:
         margin = 1 if policy == "counts" else 2
-        bounds = [(max(0, 2 * row[k] - margin), 2 * row[k] + margin) for k in CAUSES]
+        bounds = [(max(0, 2 * row[k] - margin), 2 * row[k] + margin) for k in causes]
         scale = 2
     return [late(row) * scale, *(v for pair in bounds for v in pair)]
 
 
 def exact(row, policy):
     """Independent rational endpoint computation, without SMT integer scaling."""
+    causes = accepted(row["month"]).causes
     if policy == "percentages":
-        centers = [Fraction(row[k + "_pct"]) * row["scheduled"] / 100 for k in CAUSES]
+        centers = [Fraction(row[k + "_pct"]) * row["scheduled"] / 100 for k in causes]
         error = Fraction(row["scheduled"], 20000)
     else:
-        centers = [Fraction(row[k]) for k in CAUSES]
+        centers = [Fraction(row[k]) for k in causes]
         error = Fraction(1, 2) if policy == "counts" else Fraction(1)
     possible = sum(max(0, c - error) for c in centers) <= late(row) <= sum(centers) + len(centers) * error
     return "SAT" if possible else "UNSAT"
@@ -97,9 +106,10 @@ def smt(row, policy):
     """Use original flight units and separate real cause variables."""
     solver = z3.SolverFor("QF_LRA")
     solver.set(timeout=5000)
-    causes = z3.Reals("airline weather nas security late_aircraft")
+    keys = accepted(row["month"]).causes
+    causes = z3.Reals(" ".join(keys))
     solver.add(sum(causes) == late(row))
-    for key, x in zip(CAUSES, causes, strict=True):
+    for key, x in zip(keys, causes, strict=True):
         solver.add(x >= 0)
         if policy == "percentages":
             difference = 100 * x - z3.RealVal(row[key + "_pct"]) * row["scheduled"]
@@ -164,6 +174,9 @@ def identity():
         "lean": "4.35.0",
         "theorems": list(PROOF_NAMES),
         "z3": z3.get_version_string(),
+        "ruleSource": filehash(ROOT / "aviation/policy.py"),
+        "flightSource": filehash(ROOT / "aviation/flights.py"),
+        "reportSource": filehash(ROOT / "aviation/reports.py"),
         "leanSource": filehash(ROOT / "proofs/TravelCanary.lean"),
         "modelSource": filehash(ROOT / "aviation/verify.py"),
         "analysisSource": filehash(ROOT / "aviation/analysis.py"),

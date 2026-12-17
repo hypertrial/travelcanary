@@ -6,7 +6,7 @@ next-env.d.ts
 .eslintcache
 playwright-report/
 test-results/
-coverage/
+/coverage/
 .vercel/
 .travelcanary/
 travelcanary-backup-*.db
@@ -22,3 +22,5 @@ travelcanary-backup-*.db
 .ruff_cache/
 proofs/.lake/
 *.egg-info/
+
+/preview-data/

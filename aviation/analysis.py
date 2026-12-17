@@ -59,7 +59,7 @@ def reconcile(row, observations):
     if not raw:
         return {"status": "UNKNOWN", "reason": "Operating carrier absent"}
     # Include only normalized, aggregated public evidence.
-    summary = {k: v for k, v in raw.items() if k != "airport_allocations"}
+    summary = {k: v for k, v in raw.items() if k not in {"airport_allocations", "flagged"}}
     mismatches = [k for k in FIELDS if raw[k] != row[k]]
     summary["populationDifferences"] = mismatches
     if mismatches or raw["unknown"]:
@@ -67,13 +67,17 @@ def reconcile(row, observations):
     failed = any(check["fail"] for check in raw["checks"].values())
     incomplete = any(check["unknown"] for check in raw["checks"].values())
     summary["flightIdentities"] = "UNSAT" if failed else "UNKNOWN" if incomplete else "SAT"
+    values = [F(raw["allocation"][k]) for k in FLIGHT_CAUSES]
+    summary["completeCaseCount"] = str(sum(values))
+    summary["completeCaseFitsCarrierRounding"] = all(
+        abs(x - row[k]) <= F(1, 2) for x, k in zip(values, CAUSES, strict=True)
+    )
     if raw["allocation_incomplete"] or raw["checks"].get("arrival_classification", {}).get("fail"):
         return {
             **summary,
             "status": "UNKNOWN",
             "reason": "Flight checks incomplete or contradictory. Attribution comparison withheld.",
         }
-    values = [F(raw["allocation"][k]) for k in FLIGHT_CAUSES]
     if sum(values) != late(row):
         return {**summary, "status": "UNKNOWN", "reason": "Allocation does not cover the implied population"}
     summary["fitsCarrierRounding"] = all(

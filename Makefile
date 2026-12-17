@@ -14,6 +14,7 @@ help:
 	@echo 'Prerequisites: Apple Silicon Mac, Git, Xcode command line tools, uv, Poppler pdftotext, zstd. setup installs Node 24.19 and Lean 4.35.0 under .tools.'
 	@echo 'Commands:'
 	@echo '  setup         bin/travelcanary setup: Node, npm ci, uv sync, Lean toolchain, npm run build, doctor --offline. Network needed the first time.'
+	@echo '  demo          Synthetic offline study and loopback viewer in isolated storage.'
 	@echo '  build         npm run build. Writes .next.'
 	@echo '  test          pytest tests_py and vitest unit tests. Offline; needs setup. Builds the Lean checker first, which the Python tests call.'
 	@echo '  e2e           Playwright tests on port 3141. Builds first. Needs browsers once: npx playwright install chromium webkit.'
@@ -24,11 +25,16 @@ help:
 	@echo '  prove         scripts/lean-toolchain: installs Lean 4.35.0 into .tools if absent (about 570 MB, checksum-pinned), builds proofs/.lake, checks theorem axioms. Offline after install.'
 	@echo '  baseline      scripts/baseline.py: reproduces the pinned research extract. Needs the private CSV (hash-pinned); fails without it.'
 	@echo '  check         format-check, lint, typecheck, test and prove.'
-	@echo '  verify        Declared claims: prove and baseline. Requires a clean committed checkout, as scripts/verify does.'
+	@echo '  verify        Checks the published theorems. Requires a clean committed checkout, as scripts/verify does.'
 	@echo '  audit         npm audit at high severity. Needs npm registry access.'
-	@echo '  ci            Clean-tree guard, build, check, verify, e2e and audit, each once. Local gate; no hosted CI, deploy or credentials.'
+	@echo '  ci            Clean-tree guard, build, check, verify, e2e and audit, each once. Local gate, no deploy or credentials.'
 	@echo '  clean         Removes .next, proofs/.lake, .cache/tsc, test output, lint and test caches, next-env.d.ts and __pycache__. Keeps .tools, .venv, node_modules and .travelcanary (private state).'
 	@echo 'Not run here: live backfill, refresh, import, doctor probes, replay of an external kit. See README.md.'
+
+.PHONY: demo
+demo:
+	TRAVELCANARY_DATA="$(CURDIR)/.travelcanary/demo" bin/travelcanary demo
+	TRAVELCANARY_DATA="$(CURDIR)/.travelcanary/demo" bin/travelcanary serve
 
 setup:
 	bin/travelcanary setup
@@ -39,6 +45,7 @@ build:
 test: prove
 	$(PY) -m pytest -q
 	$(NODE) npm test
+	$(NODE) node --test scripts/hosted*.test.mjs
 
 e2e: build
 	$(NODE) npm run test:e2e
@@ -69,7 +76,7 @@ require-clean:
 	@test -z "$$(git status --porcelain)" || { echo 'Commit all intended changes before verification.' >&2; exit 1; }
 	@echo "Verifying $(REVISION)"
 
-verify: require-clean prove baseline
+verify: require-clean prove
 	@test "$$(git rev-parse HEAD)" = "$(REVISION)" && test -z "$$(git status --porcelain)" || { echo 'The revision or tree changed during verification.' >&2; exit 1; }
 	@echo "Verified $(REVISION)"
 

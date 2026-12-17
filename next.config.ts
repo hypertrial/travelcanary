@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 const config: NextConfig = {
+  outputFileTracingIncludes: { "/*": ["./preview-data/aviation/v2/**/*"] },
   poweredByHeader: false,
   devIndicators: false,
   outputFileTracingExcludes: {

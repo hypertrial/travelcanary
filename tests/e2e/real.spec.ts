@@ -34,7 +34,7 @@ test("local publication, health and evidence agree", async ({
       row.causes.reduce((a, b) => a + b, 0),
   ).toBe(row.gap);
   await page.goto(
-    `/?carrier=${encodeURIComponent(row.carrier)}&month=${row.month}`,
+    `/legacy?carrier=${encodeURIComponent(row.carrier)}&month=${row.month}`,
   );
   await expect(
     page.getByRole("link", { name: "Download evidence" }),

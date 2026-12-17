@@ -11,7 +11,20 @@ import zipfile
 from pathlib import Path
 
 from . import analysis, verify
-from .archive import CAUSES, FIELDS, KINDS, REGISTRY, ROOT, canonical, digest, filehash, months, now, safe_dir
+from .archive import (
+    CAUSES,
+    FIELDS,
+    KINDS,
+    REGISTRY,
+    ROOT,
+    canonical,
+    digest,
+    filehash,
+    months,
+    now,
+    parser_key,
+    safe_dir,
+)
 
 API = "/api/aviation/v1/assets/"
 KIT_FILES = [
@@ -35,10 +48,16 @@ KIT_FILES = [
     "aviation/releases.json",
     "aviation/verify.py",
     "aviation/analysis.py",
+    "aviation/policy.py",
+    "aviation/publish.py",
+    "aviation/study.py",
 ]
 
 
 def revision():
+    pinned = os.environ.get("TRAVELCANARY_REVISION")
+    if pinned and re.fullmatch("[a-f0-9]{40}", pinned):
+        return pinned
     result = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True)
     if result.returncode:
         return "unversioned"
@@ -48,11 +67,10 @@ def revision():
     return result.stdout.strip() + ("-dirty" if state.stdout else "")
 
 
-def write_artifact(store, data, extension):
+def write_artifact(store, data, extension, *, v2=False):
     if len(data) > (128 if extension == "zip" else 8) * 1024**2:
         raise ValueError("Publication artifact exceeds replay size limit")
-    store.reserve(len(data))
-    folder = safe_dir(store.public / "assets")
+    folder = safe_dir((store.v2 if v2 else store.public) / "assets")
     name = digest(data) + "." + extension
     target = folder / name
     if target.exists() or target.is_symlink():
@@ -64,9 +82,10 @@ def write_artifact(store, data, extension):
         ):
             raise ValueError("Corrupt immutable asset")
     else:
+        store.reserve(len(data))
         atomic(target, data)
         store.used += len(data)
-    return API + name
+    return ("/api/aviation/v2/assets/" if v2 else API) + name
 
 
 def atomic(path, data):
@@ -88,7 +107,7 @@ def atomic(path, data):
         tmp.unlink(missing_ok=True)
 
 
-def kit(evidence, study, cover):
+def kit(evidence, study, cover, investigation=None):
     output = io.BytesIO()
     sums = {}
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as archive:
@@ -104,6 +123,8 @@ def kit(evidence, study, cover):
         for name in KIT_FILES:
             add(name, (ROOT / name).read_bytes())
         add("study.json", canonical(study))
+        if investigation is not None:
+            add("investigation.json", canonical(investigation))
         add("coverage.json", canonical(cover))
         add("README.md", (ROOT / "docs/replay.md").read_bytes())
         add("replay.py", (ROOT / "scripts/replay.py").read_bytes())
@@ -116,7 +137,7 @@ def kit(evidence, study, cover):
     return output.getvalue()
 
 
-def normalized(store, edition):
+def normalized(store, edition, *, reparse=True):
     from . import flights, reports
     from .archive import baseline
 
@@ -124,16 +145,22 @@ def normalized(store, edition):
     if edition["kind"] == "baseline":
         result = baseline(path)[edition["month"]]
     else:
+        key = parser_key(edition["kind"], edition["sha"])
+        checksum = digest(edition["normalized"].encode())
+        if not reparse and store.setting(key) == checksum:
+            return json.loads(edition["normalized"])
         parser = reports.parse if edition["kind"] == "report" else flights.parse
         result = parser(path, edition["month"])
     if canonical(result).decode() != edition["normalized"]:
         raise ValueError(
             "Normalized observations changed. Review the new extraction policy before publication."
         )
+    if edition["kind"] != "baseline":
+        store.set(key, checksum)
     return result
 
 
-def inputs(store):
+def inputs(store, *, flagged=None, reparse=True):
     coverage = []
     observations = []
     end = store.setting("end", max(REGISTRY))
@@ -161,8 +188,17 @@ def inputs(store):
                 store.original(flights[0]["sha"])
             continue
         r = active[0]
-        rows = normalized(store, r)
-        observations_for_flights = normalized(store, flights[0]) if flights else None
+        rows = normalized(store, r, reparse=reparse)
+        observations_for_flights = None
+        if flights:
+            edition = flights[0]
+            observations_for_flights = normalized(store, edition, reparse=reparse)
+            if flagged is not None:
+                if set(observations_for_flights) != {x["carrier"] for x in rows}:
+                    raise ValueError("Reporting carrier sets differ")
+                for group in observations_for_flights.values():
+                    for flight in group["flagged"]:
+                        flagged.append({**flight, "url": edition["url"], "sha256": edition["sha"]})
         for row in rows:
             carrier = row["carrier"]
             if r["kind"] == "report":
@@ -191,7 +227,7 @@ def inputs(store):
                     carrier: {
                         k: v
                         for k, v in observations_for_flights[carrier].items()
-                        if k != "airport_allocations"
+                        if k not in {"airport_allocations", "flagged"}
                     }
                 }
                 if carrier in observations_for_flights
@@ -211,9 +247,15 @@ def inputs(store):
     return coverage, observations
 
 
-def publish(store):
+def publish(store, *, v2=False, reparse=True, demo=False, stage=False):
     verify.controls()
-    coverage, observations = inputs(store)
+    flagged = []
+    if demo:
+        from .demo import samples
+
+        coverage, observations = samples(store, flagged)
+    else:
+        coverage, observations = inputs(store, flagged=flagged if v2 else None, reparse=reparse)
     answers = verify.evaluate([e["input"] for e in observations])
     proof = {**verify.identity(), "revision": revision()}
     evidence = []
@@ -235,7 +277,7 @@ def publish(store):
             }
         )
         evidence.append(record)
-        link = write_artifact(store, canonical(record), "json")
+        link = write_artifact(store, canonical(record), "json", v2=v2)
         causes = [raw[k] for k in CAUSES]
         expected = verify.late(raw)
         row = {k: raw[k] for k in ("month", "carrier", *FIELDS, "url", "page")}
@@ -257,7 +299,7 @@ def publish(store):
     if len({(row["month"], row["carrier"]) for row in rows}) != len(rows):
         raise ValueError("Duplicate evidence identity")
     report = analysis.study(rows)
-    bundle = write_artifact(store, kit(evidence, report, coverage), "zip")
+    bundle = None if v2 else write_artifact(store, kit(evidence, report, coverage), "zip")
     publication = {
         "version": "aviation/v1",
         "generatedAt": now(),
@@ -266,6 +308,10 @@ def publish(store):
         "coverage": coverage,
         "kit": bundle,
     }
+    if v2:
+        from .study import release
+
+        return release(store, publication, evidence, flagged, demo, stage)
     if len(canonical(publication)) > 15 * 1024**2:
         raise ValueError("Publication is too large")
     pointer = store.public / "latest.json"

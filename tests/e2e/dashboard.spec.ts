@@ -8,7 +8,7 @@ test("unavailable publication provides a useful empty state", async ({
   await page.route("**/api/aviation/v1/latest", (route) =>
     route.fulfill({ status: 503 }),
   );
-  await page.goto("/");
+  await page.goto("/legacy");
   await expect(
     page.getByRole("heading", { name: "Start with the source." }),
   ).toBeVisible();
@@ -45,7 +45,7 @@ test.describe("published investigation", () => {
     await page.route("**/api/aviation/v1/latest", (route) =>
       route.fulfill({ json: extended }),
     );
-    await page.goto("/?carrier=ALPHA%20AIRLINES&month=2023-01");
+    await page.goto("/legacy?carrier=ALPHA%20AIRLINES&month=2023-01");
     await expect(
       page.getByRole("button", { name: /Jan 2023, difference/ }),
     ).toHaveAttribute("aria-pressed", "true");
@@ -53,7 +53,7 @@ test.describe("published investigation", () => {
   test("selects the leading finding, exposes evidence and coverage", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/legacy");
     await expect(
       page.getByRole("heading", { name: /Bravo Airlines has 2 months/ }),
     ).toBeVisible();
@@ -77,7 +77,7 @@ test.describe("published investigation", () => {
   test("URL selections and keyboard-accessible chart retain the selected observation", async ({
     page,
   }) => {
-    await page.goto("/?carrier=BRAVO%20AIRLINES&month=2026-01");
+    await page.goto("/legacy?carrier=BRAVO%20AIRLINES&month=2026-01");
     const january = page.getByRole("button", {
       name: /Jan 2026, difference 8/,
     });
@@ -96,11 +96,15 @@ test.describe("published investigation", () => {
       page.getByRole("heading", { name: /Alpha Airlines.*Jan 2026/ }),
     ).toBeVisible();
     await expect(page).toHaveURL(/carrier=ALPHA\+AIRLINES/);
+    await page.goBack();
+    await expect(
+      page.getByRole("button", { name: /Feb 2026, difference 10/ }),
+    ).toHaveAttribute("aria-pressed", "true");
   });
   test("supports accessibility and avoids page-level horizontal overflow", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/legacy");
     await expect(page.getByText("Current investigation")).toBeVisible();
     const violations = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
@@ -120,7 +124,7 @@ test.describe("published investigation", () => {
     await page.route("**/api/aviation/v1/latest", (route) =>
       route.fulfill({ json: inconclusive }),
     );
-    await page.goto("/");
+    await page.goto("/legacy");
     await expect(
       page.getByText(
         "The available reports are compatible with the rounding model.",
