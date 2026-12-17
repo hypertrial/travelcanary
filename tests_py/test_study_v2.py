@@ -131,3 +131,28 @@ def test_changed_parser_rechecks_source_before_publishing(tmp_path, monkeypatch)
         monkeypatch.setattr(archive.reports, "parse", lambda *args: [{**row(), "page": 2}])
         with pytest.raises(ValueError, match="extraction policy"):
             publish.normalized(store, edition, reparse=False)
+
+
+def test_parser_identity_tracks_locked_dependencies_and_pdf_binary(tmp_path, monkeypatch):
+    (tmp_path / "aviation").mkdir()
+    for name in ("policy.py", "reports.py", "flights.py"):
+        (tmp_path / "aviation" / name).write_text(name)
+    lock = tmp_path / "uv.lock"
+    lock.write_text("first")
+    binary = tmp_path / "pdftotext"
+    binary.write_bytes(b"first")
+    monkeypatch.setattr(archive, "ROOT", tmp_path)
+    monkeypatch.setattr(archive.shutil, "which", lambda name: str(binary))
+    sha = "a" * 64
+    report = archive.parser_key("report", sha)
+    flight = archive.parser_key("flights", sha)
+    binary.write_bytes(b"upgrade")
+    assert archive.parser_key("report", sha) != report
+    assert archive.parser_key("flights", sha) == flight
+    upgraded = archive.parser_key("report", sha)
+    lock.write_text("second")
+    assert archive.parser_key("report", sha) != upgraded
+    assert archive.parser_key("flights", sha) != flight
+    monkeypatch.setattr(archive.shutil, "which", lambda name: None)
+    with pytest.raises(ValueError, match="Missing pdftotext"):
+        archive.parser_key("report", sha)

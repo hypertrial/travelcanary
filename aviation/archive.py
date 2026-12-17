@@ -10,6 +10,7 @@ import os
 import re
 import shutil
 import sqlite3
+import sys
 import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
@@ -43,14 +44,20 @@ def filehash(path):
 
 
 def parser_key(kind, sha):
-    return (
-        "parsed:"
-        + kind
-        + ":"
-        + sha
-        + ":"
-        + filehash(ROOT / "aviation" / ({"flights": "flights", "report": "reports"}[kind] + ".py"))
-    )
+    """Reuse a parse only with the same interpreter, rules, locked dependencies and extractor."""
+    parser = {"flights": "flights.py", "report": "reports.py"}[kind]
+    components = [
+        sys.version,
+        filehash(ROOT / "aviation" / parser),
+        filehash(ROOT / "aviation" / "policy.py"),
+        filehash(ROOT / "uv.lock"),
+    ]
+    if kind == "report":
+        executable = shutil.which("pdftotext")
+        if not executable:
+            raise ValueError("Missing pdftotext for report verification")
+        components.append(filehash(Path(executable)))
+    return f"parsed:{kind}:{sha}:{digest(canonical(components))}"
 
 
 def canonical(value):
