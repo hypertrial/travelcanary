@@ -26,7 +26,11 @@ export default async function Home({
             {edition ? (
               <Link href="/">View the Current Edition</Link>
             ) : (
-              <a href="/">Try Again</a>
+              <form action="/" method="get">
+                <button type="submit" className="primary-link">
+                  Try Again
+                </button>
+              </form>
             )}
           </div>
         </section>

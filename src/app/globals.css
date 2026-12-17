@@ -114,7 +114,7 @@ h3 {
 .section-head h2,
 .coverage h2,
 .methodology h2,
-.empty h2 {
+.empty h1 {
   font-size: clamp(31px, 3.5vw, 46px);
   line-height: 1.12;
   margin: 0 0 17px;
@@ -1630,4 +1630,14 @@ summary:focus-visible {
   .study-v2 footer p {
     width: 100%;
   }
+}
+
+.empty .load-title {
+  font: inherit;
+  letter-spacing: normal;
+  margin: 0;
+}
+.empty .primary-link {
+  border: none;
+  cursor: pointer;
 }

@@ -173,13 +173,13 @@ export default function Dashboard() {
       <div className="shell">
         {loading ? (
           <section className="empty" aria-live="polite">
-            <p>Loading the latest investigation…</p>
+            <h1 className="load-title">Loading the latest investigation…</h1>
           </section>
         ) : !data || rows.length === 0 ? (
           <section className="empty" aria-live="polite">
             <div>
               <p className="eyebrow">Your local workspace</p>
-              <h2>Start with the source.</h2>
+              <h1>Start with the source.</h1>
               {data && (
                 <p>
                   No observations in {data.coverage.length} study months. Run{" "}
