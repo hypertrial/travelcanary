@@ -164,10 +164,15 @@ async function fetchBytes(origin: string, key: string, limit: number) {
   }
   return Buffer.concat(chunks);
 }
+// Limit memory to one immutable JSON asset per process. The origin is part of
+// the key so preview and production stores cannot share cached contents.
+let cachedJson: { origin: string; key: string; bytes: Buffer } | undefined;
 export async function readAsset(key: string, dir = directory) {
   if (!/^[a-f0-9]{64}\.(json|zip)$/.test(key)) throw Error("Invalid asset key");
   const origin = blobOrigin();
   if (!origin) return asset(key, dir);
+  if (key.endsWith(".json") && cachedJson?.origin === origin && cachedJson.key === key)
+    return Buffer.from(cachedJson.bytes);
   const bytes = await fetchBytes(
     origin,
     "assets/" + key,
@@ -175,6 +180,7 @@ export async function readAsset(key: string, dir = directory) {
   );
   if (createHash("sha256").update(bytes).digest("hex") !== key.slice(0, 64))
     throw Error("Digest mismatch");
+  if (key.endsWith(".json")) cachedJson = { origin, key, bytes: Buffer.from(bytes) };
   return bytes;
 }
 export async function readV2(
@@ -226,4 +232,18 @@ export async function readV2(
   )
     throw Error("Inconsistent study");
   return { ...data, edition: id };
+}
+
+export async function lastDiscovery(study: Study) {
+  const origin = blobOrigin();
+  if (!origin || study.mode !== "official") return null;
+  try {
+    const b = await fetchBytes(origin, "source-check.json", 2048);
+    const record = z.strictObject({ version: z.literal(1), edition: hash,
+      revision: z.string().regex(/^[0-9a-f]{40}$/), checkedAt: z.iso.datetime() }).parse(JSON.parse(b.toString()));
+    if (record.edition === study.edition && record.revision === study.revision &&
+        Date.parse(record.checkedAt) <= Date.now() &&
+        Date.parse(record.checkedAt) >= Date.parse(study.generatedAt)) return record.checkedAt;
+  } catch { /* Older publications have no separate source check. */ }
+  return null;
 }

@@ -43,7 +43,7 @@ def _get(url: str, limit: int) -> bytes:
         return body
 
 
-def download(url: str, dest: Path, max_bytes: int) -> None:
+def download(url: str, dest: Path, max_bytes: int) -> str | None:
     if max_bytes < 1:
         raise ValueError("invalid size limit")
     parsed = urlparse(url)
@@ -69,6 +69,10 @@ def download(url: str, dest: Path, max_bytes: int) -> None:
             out.flush()
             os.fsync(out.fileno())
         os.replace(tmp, dest)
+        # Bind the validator to the actual byte response, never a later HEAD.
+        if response.geturl() == url and response.status == 200:
+            return response.headers.get("ETag")
+        return None
     finally:
         if os.path.exists(tmp):
             os.unlink(tmp)
@@ -93,7 +97,7 @@ def flight_urls(month: str) -> list[str]:
     return [current, current.replace("1987_present", "(1987_present)")]
 
 
-def discover() -> dict[str, str]:
+def discover(*, strict=False) -> dict[str, str]:
     """Find reports through official annual listings and detail pages.
 
     Discovery is deliberately conservative: only detail titles that name the
@@ -127,6 +131,8 @@ def discover() -> dict[str, str]:
             try:
                 source += _get(annual_url, MAX_INDEX).decode("utf-8", "replace")
             except (OSError, ValueError) as exc:
+                if strict:
+                    raise
                 LOG.info("Annual index unavailable: %s", type(exc).__name__)
         for href, title in re.findall(
             r'<a\s+[^>]*href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', source, re.IGNORECASE | re.DOTALL
@@ -140,6 +146,8 @@ def discover() -> dict[str, str]:
             try:
                 detail = _get(page, MAX_INDEX).decode("utf-8", "replace")
             except (OSError, ValueError) as exc:
+                if strict:
+                    raise
                 LOG.info("Report index unavailable: %s", type(exc).__name__)
                 continue
             plain = html.unescape(re.sub("<[^>]+>", " ", detail))

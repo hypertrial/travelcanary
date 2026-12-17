@@ -19,3 +19,25 @@ From a stopped, reviewed local worker, seed only the private database and origin
 Set the `aviation-bootstrap` GitHub environment to require the owner for manual bootstrap. Use `aviation-worker` for routine checks. Configure `PRIVATE_BLOB_READ_WRITE_TOKEN`, `CONTROL_BLOB_READ_WRITE_TOKEN` and `PUBLIC_BLOB_READ_WRITE_TOKEN` as environment secrets. Set `TRAVELCANARY_APPROVED_SHA` to the exact reviewed main commit. Set `TRAVELCANARY_MANUAL_ENABLED` to `true` for manual runs and `TRAVELCANARY_SCHEDULE_ENABLED` to `true` only after preview verification and approval. The workflow verifies its checkout against that SHA, serializes GitHub runs, and also takes the private store lock. Scheduled discovery runs daily and revision refresh runs Sunday. Manual bootstrap is a protected environment operation. Configure `SPEND_WEBHOOK_SECRET`, `SPEND_BUDGET_ID`, `SPEND_TEAM_ID`, and the isolated control token on the production app to enable spend control. Budget configuration and the webhook are external setup operations.
 
 The worker restores and verifies the state, runs the selected command, persists the new private state, runs `qualify`, and only then promotes the immutable public artifacts. A changed historic claim requires the protected bootstrap operation. If any step fails, the public pointer stays unchanged. The module only uploads the current manifest, linked evidence, and replay kit. All other local assets, including synthetic generations, remain private.
+
+## Routine CI scope
+
+Trusted pushes and owner pull requests that change only Markdown at the repository root or in `docs/` run the hosted scope and whitespace check. All other, mixed, empty, or indeterminate diffs run full synthetic and browser verification. Manual runs always run the full suite. This classification uses the complete Git diff and treats renames as deletion and addition. Local completion verification is still required.
+
+## Synthetic browser evidence in CI
+
+The synthetic verification job generates the browser fixture from the same tested runtime image. It uploads only digest-addressed public demo assets and a manifest bound to the workflow commit, run and attempt. The browser job validates that manifest, each content digest, the demo mode, synthetic sources and empty source URLs before starting the site. Artifact retention is one day. The browser job waits for synthetic verification, so elapsed feedback may increase even when runner minutes decrease. Compare hosted runs before treating this as a confirmed saving.
+
+### Pinned worker reuse
+
+Only configure a newly signed release. Set TRAVELCANARY_WORKER_DIGEST to its
+sha256 index digest and TRAVELCANARY_WORKER_TAG to the matching vX.Y.Z in
+the protected worker environment. The release identity, signed repository
+and revision, provenance and selected image revision must match the approved
+checkout before any Blob credentials reach the image. Partial configuration
+or verification failure stops the run. During a confirmed registry outage an
+operator can deliberately clear both settings to build the approved SHA from
+source. Never use that fallback to bypass a signature or identity failure.
+Restore both settings after recovery. Leave scheduling disabled during staging.
+
+See [daily discovery](discovery.md) for the optional conditional check and its rollout requirements.

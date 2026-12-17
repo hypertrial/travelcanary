@@ -1,4 +1,4 @@
-import { readV2 } from "@/lib/v2";
+import { lastDiscovery, readV2 } from "@/lib/v2";
 import { offline } from "@/lib/reader";
 export const dynamic = "force-dynamic";
 export async function GET() {
@@ -9,11 +9,12 @@ export async function GET() {
       edition,
       revision,
       generatedAt,
-      lastSuccess,
+      lastSuccess: lastVerifiedSourceCheck,
       coverage,
       rows,
       mode,
     } = study;
+    const lastSuccess = (await lastDiscovery(study)) ?? lastVerifiedSourceCheck;
     const age = lastSuccess
       ? (Date.now() - Date.parse(lastSuccess)) / 3600000
       : Infinity;
@@ -45,6 +46,7 @@ export async function GET() {
         revision,
         generatedAt,
         lastSuccess,
+        lastVerifiedSourceCheck,
         latestMonth: coverage.at(-1)?.month,
         reports,
         matched,
