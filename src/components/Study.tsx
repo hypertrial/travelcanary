@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Study } from "@/lib/v2";
@@ -55,14 +55,20 @@ export default function StudyView({
       setLoadingExplorer(false);
     }
   }
+  const searchInput = useRef<HTMLInputElement>(null);
+  const airlineSelect = useRef<HTMLSelectElement>(null);
   const [query, setQuery] = useState("");
   const [carrier, setCarrier] = useState("");
   const [month, setMonth] = useState("");
   const [rule, setRule] = useState("");
   const [reclassified, setReclassified] = useState(0);
+  const [flightsOpen, setFlightsOpen] = useState(false);
+  const [monthsOpen, setMonthsOpen] = useState(false);
   useEffect(() => {
     const restore = () => {
       const params = new URLSearchParams(window.location.search);
+      if (params.has("q") || params.has("rule")) setFlightsOpen(true);
+      if (params.has("carrier") || params.has("month")) setMonthsOpen(true);
       setQuery(params.get("q") || "");
       setCarrier(params.get("carrier") || "");
       setMonth(params.get("month") || "");
@@ -78,7 +84,10 @@ export default function StudyView({
     const params = new URLSearchParams(window.location.search);
     if (value) params.set(key, value);
     else params.delete(key);
-    window.history.pushState(null, "", `?${params.toString()}`);
+    const url = new URL(window.location.href);
+    url.search = params.toString();
+    url.hash = "explore";
+    window.history.replaceState(null, "", url);
   }
   const flights = useMemo(
     () =>
@@ -110,6 +119,34 @@ export default function StudyView({
       (!carrier || row.carrier === carrier) && (!month || row.month === month),
   );
   const feature = study.feature;
+  const trendCarrier =
+    carrier ||
+    explorer?.rows.find((r) => r.code === feature?.flight.carrier)?.carrier;
+  const pending = loadError ? (
+    <div role="alert">
+      Explorer data could not be loaded.{" "}
+      <button
+        onClick={(event) => {
+          event.currentTarget
+            .closest("details")
+            ?.querySelector("summary")
+            ?.focus();
+          void loadExplorer();
+        }}
+      >
+        Try Again
+      </button>
+    </div>
+  ) : (
+    <p role="status">Loading explorer…</p>
+  );
+  function changePage(kind: "flights" | "months", page: number) {
+    if (kind === "flights") setFlightPage(page);
+    else setRowPage(page);
+    const result = document.getElementById(kind + "-results");
+    result?.focus({ preventScroll: true });
+    result?.scrollIntoView({ block: "start" });
+  }
   return (
     <main>
       <header className="topbar">
@@ -292,7 +329,7 @@ export default function StudyView({
                 </p>
                 {feature.flight.url && (
                   <>
-                    <a href={feature.flight.url}>View Official Source</a> ·{" "}
+                    <a href={feature.flight.url}>Download BTS Archive</a> ·{" "}
                   </>
                 )}
                 <a
@@ -328,7 +365,7 @@ export default function StudyView({
                     }
                   />
                 </label>
-                <p>
+                <p aria-live="polite">
                   If {reclassified} were counted as cancellations, Southwest
                   would rank{" "}
                   <strong>
@@ -375,7 +412,9 @@ export default function StudyView({
                 A contradiction is conditional on the model and source
                 interpretation.
               </p>
-              <a href="/methodology">Read the Methodology</a>
+              <a href={`/methodology?edition=${study.edition}`}>
+                Read the Methodology
+              </a>
             </div>
           </details>
         </section>
@@ -389,7 +428,9 @@ export default function StudyView({
           </div>
           <details
             className="v2-panel"
+            open={flightsOpen}
             onToggle={(event) => {
+              setFlightsOpen(event.currentTarget.open);
               if (event.currentTarget.open) void loadExplorer();
             }}
           >
@@ -398,109 +439,142 @@ export default function StudyView({
               <span>{fmt.format(flightCount)} records</span>
             </summary>
             <div className="v2-body">
-              <label className="v2-label">
-                Date, Airline, Flight, or Route
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(event) => {
-                    setQuery(event.target.value);
-                    setFlightPage(0);
-                    updateFilter("q", event.target.value);
-                  }}
-                  placeholder="e.g. WN 247 or LAS"
-                />
-              </label>
-              <label className="v2-label">
-                Rule
-                <select
-                  value={rule}
-                  onChange={(event) => {
-                    setRule(event.target.value);
-                    setFlightPage(0);
-                    updateFilter("rule", event.target.value);
-                  }}
-                >
-                  <option value="">All Rules</option>
-                  {[
-                    ...new Set(
-                      (explorer?.flights ?? []).flatMap(
-                        (flight) => flight.issues,
-                      ),
-                    ),
-                  ]
-                    .sort()
-                    .map((issue) => (
-                      <option key={issue} value={issue}>
-                        {issue.replaceAll("_", " ")}
-                      </option>
-                    ))}
-                </select>
-              </label>
-              <p>{fmt.format(flights.length)} matching records</p>
-              <div className="table-scroll">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Date</th>
-                      <th>Flight</th>
-                      <th>Route</th>
-                      <th>Delay</th>
-                      <th>Evidence</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {flights
-                      .slice(flightPage * 50, (flightPage + 1) * 50)
-                      .map((flight) => (
-                        <tr key={flight.recordId}>
-                          <td>{flight.date}</td>
-                          <td>
-                            {flight.carrier}{" "}
-                            {flight.flight || "· Number missing"}
-                          </td>
-                          <td>
-                            {flight.origin} → {flight.destination}
-                          </td>
-                          <td>
-                            {flight.arrivalDelay
-                              ? `${flight.arrivalDelay} min`
-                              : "Unavailable"}
-                          </td>
-                          <td>
-                            <a
-                              href={`/flights/${flight.date}/${flight.carrier}/${flight.flight || "unreported"}/${flight.recordId}?edition=${study.edition}`}
-                            >
-                              View Record
-                            </a>
-                          </td>
-                        </tr>
-                      ))}
-                  </tbody>
-                </table>
-              </div>
-              {flights.length > 50 && (
-                <p>
-                  <button
-                    disabled={flightPage === 0}
-                    onClick={() => setFlightPage(flightPage - 1)}
+              {!explorer ? (
+                pending
+              ) : (
+                <>
+                  <label className="v2-label">
+                    Date, Airline, Flight, or Route
+                    <input
+                      ref={searchInput}
+                      type="search"
+                      value={query}
+                      onChange={(event) => {
+                        setQuery(event.target.value);
+                        setFlightPage(0);
+                        updateFilter("q", event.target.value);
+                      }}
+                      placeholder="e.g. WN 247 or LAS"
+                    />
+                  </label>
+                  <label className="v2-label">
+                    Rule
+                    <select
+                      value={rule}
+                      onChange={(event) => {
+                        setRule(event.target.value);
+                        setFlightPage(0);
+                        updateFilter("rule", event.target.value);
+                      }}
+                    >
+                      <option value="">All Rules</option>
+                      {[
+                        ...new Set(
+                          (explorer?.flights ?? []).flatMap(
+                            (flight) => flight.issues,
+                          ),
+                        ),
+                      ]
+                        .sort()
+                        .map((issue) => (
+                          <option key={issue} value={issue}>
+                            {issue.replaceAll("_", " ")}
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                  <p
+                    className="result-count"
+                    id="flights-results"
+                    tabIndex={-1}
+                    role="status"
                   >
-                    Previous
-                  </button>{" "}
-                  Page {flightPage + 1} of {Math.ceil(flights.length / 50)}{" "}
-                  <button
-                    disabled={(flightPage + 1) * 50 >= flights.length}
-                    onClick={() => setFlightPage(flightPage + 1)}
-                  >
-                    Next
-                  </button>
-                </p>
+                    {fmt.format(flights.length)} matching records
+                  </p>
+                  {flights.length === 0 ? (
+                    <p>
+                      Try another date, flight or route.{" "}
+                      <button
+                        onClick={() => {
+                          searchInput.current?.focus();
+                          setQuery("");
+                          setRule("");
+                          updateFilter("q", "");
+                          updateFilter("rule", "");
+                        }}
+                      >
+                        Clear Filters
+                      </button>
+                    </p>
+                  ) : (
+                    <div className="table-scroll responsive-table flights-table">
+                      <table>
+                        <thead>
+                          <tr>
+                            <th>Date</th>
+                            <th>Flight</th>
+                            <th>Route</th>
+                            <th>Delay</th>
+                            <th>Evidence</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {flights
+                            .slice(flightPage * 50, (flightPage + 1) * 50)
+                            .map((flight) => (
+                              <tr key={flight.recordId}>
+                                <td data-label="Date">{flight.date}</td>
+                                <td data-label="Flight">
+                                  {flight.carrier}{" "}
+                                  {flight.flight || "· Number missing"}
+                                </td>
+                                <td data-label="Route">
+                                  {flight.origin} → {flight.destination}
+                                </td>
+                                <td data-label="Delay">
+                                  {flight.arrivalDelay
+                                    ? `${flight.arrivalDelay} min`
+                                    : "Unavailable"}
+                                </td>
+                                <td data-label="Evidence">
+                                  <a
+                                    href={`/flights/${flight.date}/${flight.carrier}/${flight.flight || "unreported"}/${flight.recordId}?edition=${study.edition}`}
+                                  >
+                                    View Record
+                                  </a>
+                                </td>
+                              </tr>
+                            ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                  {flights.length > 50 && (
+                    <p>
+                      <button
+                        disabled={flightPage === 0}
+                        onClick={() => changePage("flights", flightPage - 1)}
+                      >
+                        Previous
+                      </button>{" "}
+                      Page {flightPage + 1} of {Math.ceil(flights.length / 50)}{" "}
+                      <button
+                        disabled={(flightPage + 1) * 50 >= flights.length}
+                        onClick={() => changePage("flights", flightPage + 1)}
+                      >
+                        Next
+                      </button>
+                    </p>
+                  )}
+                </>
               )}
             </div>
           </details>
           <details
             className="v2-panel"
+            open={monthsOpen}
             onToggle={(event) => {
+              setMonthsOpen(event.currentTarget.open);
               if (event.currentTarget.open) void loadExplorer();
             }}
           >
@@ -509,144 +583,176 @@ export default function StudyView({
               <span>{fmt.format(rowCount)} observations</span>
             </summary>
             <div className="v2-body">
-              <div className="v2-filters">
-                <label className="v2-label">
-                  Airline
-                  <select
-                    value={carrier}
-                    onChange={(event) => {
-                      setCarrier(event.target.value);
-                      setRowPage(0);
-                      updateFilter("carrier", event.target.value);
-                    }}
-                  >
-                    <option value="">All Airlines</option>
-                    {[
-                      ...new Set(
-                        (explorer?.rows ?? []).map((row) => row.carrier),
-                      ),
-                    ]
-                      .sort()
-                      .map((name) => (
-                        <option key={name}>{name}</option>
-                      ))}
-                  </select>
-                </label>
-                <label className="v2-label">
-                  Month
-                  <select
-                    value={month}
-                    onChange={(event) => {
-                      setMonth(event.target.value);
-                      setRowPage(0);
-                      updateFilter("month", event.target.value);
-                    }}
-                  >
-                    <option value="">All Months</option>
-                    {[
-                      ...new Set(
-                        (explorer?.rows ?? []).map((row) => row.month),
-                      ),
-                    ]
-                      .sort()
-                      .reverse()
-                      .map((value) => (
-                        <option key={value}>{value}</option>
-                      ))}
-                  </select>
-                </label>
-              </div>
-              <div className="trend" aria-label="Monthly count gaps">
-                <h3>Monthly Count Gaps</h3>
-                <p>
-                  Implied late arrivals minus displayed cause totals. Missing
-                  months appear as a dash.
-                </p>
-                <div className="trend-scroll">
-                  {study.coverage.slice(-36).map((c) => {
-                    const item = (explorer?.rows ?? []).find(
-                      (r) =>
-                        r.month === c.month &&
-                        r.carrier ===
-                          (carrier ||
-                            (feature?.flight.carrier &&
-                              explorer?.rows.find(
-                                (row) => row.code === feature.flight.carrier,
-                              )?.carrier)),
-                    );
-                    return (
-                      <div
-                        className="trend-cell"
-                        key={c.month}
-                        title={`${c.month}: ${item ? item.gap : "unavailable"}`}
+              {!explorer ? (
+                pending
+              ) : (
+                <>
+                  <div className="v2-filters">
+                    <label className="v2-label">
+                      Airline
+                      <select
+                        ref={airlineSelect}
+                        value={carrier}
+                        onChange={(event) => {
+                          setCarrier(event.target.value);
+                          setRowPage(0);
+                          updateFilter("carrier", event.target.value);
+                        }}
                       >
-                        <strong>{item?.gap ?? "—"}</strong>
-                        <span>{c.month.slice(2)}</span>
+                        <option value="">All Airlines</option>
+                        {[
+                          ...new Set(
+                            (explorer?.rows ?? []).map((row) => row.carrier),
+                          ),
+                        ]
+                          .sort()
+                          .map((name) => (
+                            <option key={name}>{name}</option>
+                          ))}
+                      </select>
+                    </label>
+                    <label className="v2-label">
+                      Month
+                      <select
+                        value={month}
+                        onChange={(event) => {
+                          setMonth(event.target.value);
+                          setRowPage(0);
+                          updateFilter("month", event.target.value);
+                        }}
+                      >
+                        <option value="">All Months</option>
+                        {[
+                          ...new Set(
+                            (explorer?.rows ?? []).map((row) => row.month),
+                          ),
+                        ]
+                          .sort()
+                          .reverse()
+                          .map((value) => (
+                            <option key={value}>{value}</option>
+                          ))}
+                      </select>
+                    </label>
+                  </div>
+                  {trendCarrier && (
+                    <div className="trend">
+                      <h3>Monthly Count Gaps · {trendCarrier}</h3>
+                      <p>
+                        Implied late arrivals minus displayed cause totals.
+                        Missing months appear as a dash.
+                      </p>
+                      <div
+                        className="trend-scroll"
+                        role="region"
+                        tabIndex={0}
+                        aria-label="Monthly Count Gaps"
+                      >
+                        {study.coverage.slice(-36).map((c) => {
+                          const item = (explorer?.rows ?? []).find(
+                            (r) =>
+                              r.month === c.month && r.carrier === trendCarrier,
+                          );
+                          return (
+                            <div
+                              className="trend-cell"
+                              key={c.month}
+                              title={`${c.month}: ${item ? item.gap : "unavailable"}`}
+                            >
+                              <strong>{item?.gap ?? "—"}</strong>
+                              <span>{c.month.slice(2)}</span>
+                            </div>
+                          );
+                        })}
                       </div>
-                    );
-                  })}
-                </div>
-              </div>
-              <div className="table-scroll">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Month</th>
-                      <th>Airline</th>
-                      <th>Scheduled</th>
-                      <th>Gap</th>
-                      <th>Count Check</th>
-                      <th>Evidence</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.slice(rowPage * 50, (rowPage + 1) * 50).map((row) => (
-                      <tr key={`${row.month}-${row.carrier}`}>
-                        <td>{row.month}</td>
-                        <td>
-                          <a
-                            href={`/airlines/${row.code}/${row.month}?edition=${study.edition}`}
-                          >
-                            {row.carrier}
-                          </a>
-                        </td>
-                        <td>{fmt.format(row.scheduled)}</td>
-                        <td>{row.gap}</td>
-                        <td>{row.checks.counts}</td>
-                        <td>
-                          <a href={row.evidence}>View</a>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              {rows.length > 50 && (
-                <p>
-                  <button
-                    disabled={rowPage === 0}
-                    onClick={() => setRowPage(rowPage - 1)}
+                    </div>
+                  )}
+                  <p
+                    className="result-count"
+                    id="months-results"
+                    tabIndex={-1}
+                    role="status"
                   >
-                    Previous
-                  </button>{" "}
-                  Page {rowPage + 1} of {Math.ceil(rows.length / 50)}{" "}
-                  <button
-                    disabled={(rowPage + 1) * 50 >= rows.length}
-                    onClick={() => setRowPage(rowPage + 1)}
-                  >
-                    Next
-                  </button>
-                </p>
+                    {fmt.format(rows.length)} matching airline months
+                  </p>
+                  {rows.length === 0 ? (
+                    <p>
+                      No observations for this selection.{" "}
+                      <button
+                        onClick={() => {
+                          airlineSelect.current?.focus();
+                          setCarrier("");
+                          setMonth("");
+                          updateFilter("carrier", "");
+                          updateFilter("month", "");
+                        }}
+                      >
+                        Clear Filters
+                      </button>
+                    </p>
+                  ) : (
+                    <div className="table-scroll responsive-table months-table">
+                      <table>
+                        <thead>
+                          <tr>
+                            <th>Month</th>
+                            <th>Airline</th>
+                            <th>Scheduled</th>
+                            <th>Gap</th>
+                            <th>Count Check</th>
+                            <th>Evidence</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {rows
+                            .slice(rowPage * 50, (rowPage + 1) * 50)
+                            .map((row) => (
+                              <tr key={`${row.month}-${row.carrier}`}>
+                                <td data-label="Month">{row.month}</td>
+                                <td data-label="Airline">
+                                  <a
+                                    href={`/airlines/${row.code}/${row.month}?edition=${study.edition}`}
+                                  >
+                                    {row.carrier}
+                                  </a>
+                                </td>
+                                <td data-label="Scheduled">
+                                  {fmt.format(row.scheduled)}
+                                </td>
+                                <td data-label="Gap">{row.gap}</td>
+                                <td data-label="Count Check">
+                                  {row.checks.counts}
+                                </td>
+                                <td data-label="Evidence">
+                                  <a href={row.evidence}>Download JSON</a>
+                                </td>
+                              </tr>
+                            ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                  {rows.length > 50 && (
+                    <p>
+                      <button
+                        disabled={rowPage === 0}
+                        onClick={() => changePage("months", rowPage - 1)}
+                      >
+                        Previous
+                      </button>{" "}
+                      Page {rowPage + 1} of {Math.ceil(rows.length / 50)}{" "}
+                      <button
+                        disabled={(rowPage + 1) * 50 >= rows.length}
+                        onClick={() => changePage("months", rowPage + 1)}
+                      >
+                        Next
+                      </button>
+                    </p>
+                  )}
+                </>
               )}
             </div>
           </details>
-          {loadingExplorer && <p role="status">Loading explorer…</p>}
-          {loadError && (
-            <p role="alert">
-              Explorer data could not be loaded. Close and reopen a panel to
-              retry.
-            </p>
-          )}
         </section>
         <section id="coverage" className="coverage">
           <div>
@@ -680,7 +786,9 @@ export default function StudyView({
                   <li key={c.month}>
                     <b>{c.month}</b>
                     <span>
-                      Report {c.report} · Flights {c.flights} {c.note}
+                      Report{" "}
+                      {c.report === "baseline" ? "transcribed" : c.report} ·
+                      Flights {c.flights} {c.note}
                     </span>
                   </li>
                 ))}

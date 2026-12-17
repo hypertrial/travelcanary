@@ -1434,3 +1434,200 @@ summary:focus-visible {
 .story-shell .hero-v2 p {
   line-height: 1.65;
 }
+
+/* Readable evidence pages and keyboard navigation */
+.info-shell {
+  max-width: 1024px;
+  padding-block: clamp(16px, 4vw, 52px);
+}
+.info-shell .hero-v2 {
+  padding: clamp(18px, 4vw, 48px);
+  overflow-wrap: anywhere;
+}
+.info-shell .hero-v2 h1 {
+  font-size: clamp(32px, 4.5vw, 54px);
+  text-wrap: balance;
+}
+.info-shell .hero-v2 p:not(.mode-banner, .eyebrow) {
+  line-height: 1.7;
+  color: #c2d0d5;
+  max-width: 68ch;
+}
+.info-shell .hero-v2 h2 {
+  margin: 36px 0 12px;
+}
+.info-shell .hero-v2 a,
+.story-shell a,
+.empty a {
+  color: var(--teal);
+  text-underline-offset: 4px;
+}
+.info-shell .mode-banner {
+  margin-bottom: 28px;
+}
+.hero-feature h1,
+.story-intro h1,
+.story-shell .hero-v2 h1 {
+  text-wrap: balance;
+}
+.hero-metrics small {
+  letter-spacing: normal;
+}
+.v2-body .v2-label {
+  min-width: 0;
+  max-width: 100%;
+}
+.v2-label select,
+.v2-label input {
+  max-width: 100%;
+  min-width: 0;
+  font-size: 16px;
+}
+.v2-label input::placeholder {
+  color: var(--muted);
+}
+.v2-label input[type="range"] {
+  padding: 0;
+  accent-color: var(--teal);
+  min-height: 44px;
+}
+.v2-label + .v2-label:not(.v2-filters > *) {
+  margin-top: 18px;
+}
+.v2-body button {
+  min-height: 44px;
+}
+.v2-body button:enabled:hover,
+.v2-panel summary:hover {
+  background: #1b3541;
+}
+.v2-body :is(input, .trend-scroll):focus-visible,
+.result-count:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+}
+.result-count {
+  margin: 24px 0 8px;
+  color: var(--muted);
+  font-size: 14px;
+  scroll-margin-top: 24px;
+}
+.responsive-table td {
+  font-variant-numeric: tabular-nums;
+}
+.responsive-table tr:hover {
+  background: #152e39;
+}
+.trend-cell {
+  flex-shrink: 0;
+}
+#explore .v2-body {
+  line-height: 1.5;
+}
+.study-v2 footer {
+  flex-wrap: wrap;
+  gap: 16px 24px;
+}
+.study-v2 footer > span {
+  margin-left: 0;
+}
+.study-v2 footer p {
+  margin-right: auto;
+}
+.study-v2 footer a,
+.topbar nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+}
+@media (max-width: 760px) {
+  .v2-panel summary,
+  .v2-body {
+    padding: 16px;
+  }
+  .v2-label :is(input, select),
+  .v2-filters .v2-label {
+    width: 100%;
+  }
+  .v2-body dd {
+    margin-left: 12px;
+  }
+  .responsive-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .responsive-table table,
+  .responsive-table tbody {
+    display: block;
+  }
+  .responsive-table tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+    padding: 16px 0;
+    border-top: 1px solid var(--line);
+  }
+  .responsive-table td {
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .responsive-table td::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 3px;
+  }
+  .months-table td:nth-child(2),
+  .coverage-table td:last-child {
+    grid-column: 1/-1;
+  }
+  .months-table td:first-child {
+    grid-column: 1/-1;
+  }
+  .responsive-table:not(.coverage-table) td:last-child {
+    grid-column: 1/-1;
+  }
+  .responsive-table:not(.coverage-table) td:last-child::before {
+    display: none;
+  }
+  .responsive-table td a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+  }
+  .responsive-table td:last-child a {
+    min-height: 44px;
+    padding: 0 14px;
+    background: #1c3744;
+    text-decoration: none;
+    font-weight: 650;
+  }
+  .story-shell .hero-v2 {
+    padding: 18px 14px;
+  }
+  .story-shell .hero-v2 :is(th, td) {
+    padding: 12px 4px;
+    font-size: 12px;
+    overflow-wrap: normal;
+  }
+  .story-shell .hero-v2 :is(th, td):not(:first-child) {
+    text-align: right;
+  }
+  .story-shell .hero-metrics {
+    gap: 16px;
+  }
+  .story-shell .evidence-card dl > div {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .study-v2 footer p {
+    width: 100%;
+  }
+}

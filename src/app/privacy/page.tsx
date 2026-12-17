@@ -2,7 +2,7 @@ import Link from "next/link";
 import { readV2 } from "@/lib/v2";
 import { EditionNotice } from "@/components/Evidence";
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Privacy | TravelCanary" };
+export const metadata = { title: "Privacy" };
 export default async function Privacy({
   searchParams,
 }: {
@@ -11,9 +11,12 @@ export default async function Privacy({
   const { edition } = await searchParams;
   const study = await readV2(edition).catch(() => null);
   return (
-    <main className="shell">
+    <main className="shell info-shell">
       <section className="hero-v2">
-        <Link href={edition ? `/?edition=${encodeURIComponent(edition)}` : "/"}>
+        <Link
+          className="story-back"
+          href={edition ? `/?edition=${encodeURIComponent(edition)}` : "/"}
+        >
           ← TravelCanary
         </Link>
         {study && <EditionNotice mode={study.mode} />}

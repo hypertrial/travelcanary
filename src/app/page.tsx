@@ -23,6 +23,11 @@ export default async function Home({
               The publication could not be validated or loaded. Please try again
               later.
             </p>
+            {edition ? (
+              <Link href="/">View the Current Edition</Link>
+            ) : (
+              <a href="/">Try Again</a>
+            )}
           </div>
         </section>
       </main>

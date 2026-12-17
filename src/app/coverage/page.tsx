@@ -2,7 +2,7 @@ import Link from "next/link";
 import { EditionNotice } from "@/components/Evidence";
 import { readV2 } from "@/lib/v2";
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Coverage | TravelCanary" };
+export const metadata = { title: "Coverage" };
 export default async function Coverage({
   searchParams,
 }: {
@@ -11,16 +11,19 @@ export default async function Coverage({
   const { edition } = await searchParams;
   const study = await readV2(edition).catch(() => null);
   return (
-    <main className="shell">
+    <main className="shell info-shell">
       <section className="hero-v2">
-        <Link href={edition ? `/?edition=${encodeURIComponent(edition)}` : "/"}>
+        <Link
+          className="story-back"
+          href={edition ? `/?edition=${encodeURIComponent(edition)}` : "/"}
+        >
           ← TravelCanary
         </Link>
         {study && <EditionNotice mode={study.mode} />}
         <p className="eyebrow">Source Coverage</p>
         <h1>Reports and Flight Archives</h1>
         {study ? (
-          <div className="table-scroll">
+          <div className="table-scroll responsive-table coverage-table">
             <table>
               <thead>
                 <tr>
@@ -33,10 +36,12 @@ export default async function Coverage({
               <tbody>
                 {study.coverage.map((c) => (
                   <tr key={c.month}>
-                    <td>{c.month}</td>
-                    <td>{c.report}</td>
-                    <td>{c.flights}</td>
-                    <td>{c.note}</td>
+                    <td data-label="Month">{c.month}</td>
+                    <td data-label="Report">
+                      {c.report === "baseline" ? "Transcribed" : c.report}
+                    </td>
+                    <td data-label="Flights">{c.flights}</td>
+                    <td data-label="Note">{c.note || "—"}</td>
                   </tr>
                 ))}
               </tbody>

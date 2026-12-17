@@ -97,3 +97,42 @@ test("the suggested flight search works and the crossover distinguishes the rate
     );
   }
 });
+
+test("explorer recovers from a failed request and restores a shared filter", async ({
+  page,
+  request,
+}) => {
+  const res = await request.get("/api/aviation/v2/latest");
+  test.skip(!res.ok(), "No v2 publication is available");
+  await page.route(
+    "**/api/aviation/v2/latest?*",
+    (route) => route.fulfill({ status: 503, body: "Unavailable" }),
+    { times: 1 },
+  );
+  await page.goto("/");
+  await page.getByText("Search Flagged Flights").click();
+  await expect(
+    page.getByRole("alert").filter({ hasText: "Explorer data" }),
+  ).toBeVisible();
+  await expect(page.getByText("0 matching records")).toHaveCount(0);
+  await page.getByRole("button", { name: "Try Again" }).click();
+  await expect(page.locator("#explore summary").first()).toBeFocused();
+  const query = page.getByRole("searchbox");
+  await expect(query).toBeVisible();
+  const depth = await page.evaluate(() => history.length);
+  await query.pressSequentially("zzzzz");
+  await expect(page.getByText("0 matching records")).toBeVisible();
+  expect(await page.evaluate(() => history.length)).toEqual(depth);
+  await page.reload();
+  await expect(query).toHaveValue("zzzzz");
+  await page.getByRole("button", { name: "Clear Filters" }).click();
+  await expect(query).toHaveValue("");
+  await expect(query).toBeFocused();
+  await page.getByText("Compare Airline Months").click();
+  await expect(
+    page.getByRole("region", { name: "Monthly Count Gaps" }),
+  ).toHaveAttribute("tabindex", "0");
+  expect(
+    (await new AxeBuilder({ page }).include("#explore").analyze()).violations,
+  ).toEqual([]);
+});
