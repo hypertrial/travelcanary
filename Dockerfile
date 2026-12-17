@@ -16,6 +16,9 @@ COPY . .
 RUN scripts/lean-toolchain && npm run build
 RUN mkdir /runtime && cp -a .next .venv node_modules public aviation proofs scripts bin docs src LICENSE .python-version PRODUCT_SPEC.md pyproject.toml uv.lock package.json next.config.ts tsconfig.json /runtime/
 
+FROM build AS checks
+RUN scripts/verify-fast
+
 FROM node:24.19-bookworm-slim@sha256:a9f5f7c91a432850b2a8a7797adf5eadb6c733ceed61167806cee7ea7fbc29df AS runtime
 WORKDIR /app
 ARG TRAVELCANARY_REVISION=unversioned

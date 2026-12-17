@@ -18,9 +18,8 @@ jobs:
         with:
           persist-credentials: false
       - name: Build and check synthetic fixtures
-        run: |
-          docker build --target build -t travelcanary:checks .
-          docker run --rm travelcanary:checks scripts/verify-fast
+        # Keep the Lean toolchain in BuildKit cache only. Compose loads the runtime image.
+        run: docker build --target checks --output=type=cacheonly --progress=plain .
       - name: Check container startup
         run: |
           docker compose up -d --build
