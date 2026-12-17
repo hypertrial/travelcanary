@@ -89,31 +89,31 @@ export default function StudyView({
     url.hash = "explore";
     window.history.replaceState(null, "", url);
   }
-  const flights = useMemo(
-    () =>
-      (explorer?.flights ?? []).filter((flight) => {
-        const airline =
-          explorer?.rows.find((row) => row.code === flight.carrier)?.carrier ||
-          "";
-        const text =
-          `${flight.date} ${flight.carrier} ${airline} ${flight.flight} ${flight.origin} ${flight.destination}`.toLowerCase();
+  const flights = useMemo(() => {
+    if (!explorer) return [];
+    const names = new Map(explorer.rows.map((row) => [row.code, row.carrier]));
+    const tokens = query
+      .trim()
+      .toUpperCase()
+      .split(/[\s→/]+/);
+    return explorer.flights.filter((flight) => {
+      if (rule && !flight.issues.includes(rule)) return false;
+      const { carrier, flight: number, date, origin, destination } = flight;
+      const airline = names.get(carrier)?.toUpperCase() ?? "";
+      return tokens.every((token) => {
+        if (/^\d+$/.test(token)) return token === number;
+        if (/^[A-Z0-9]{2}\d+$/.test(token)) return token === carrier + number;
+        if (names.has(token)) return token === carrier;
         return (
-          query
-            .trim()
-            .toLowerCase()
-            .split(/[\s→/]+/)
-            .every(
-              (token) =>
-                text.includes(token) ||
-                token === (flight.carrier + flight.flight).toLowerCase() ||
-                token ===
-                  (flight.origin + "-" + flight.destination).toLowerCase(),
-            ) &&
-          (!rule || flight.issues.includes(rule))
+          date.includes(token) ||
+          airline.includes(token) ||
+          origin.includes(token) ||
+          destination.includes(token) ||
+          token === origin + "-" + destination
         );
-      }),
-    [explorer, query, rule],
-  );
+      });
+    });
+  }, [explorer, query, rule]);
   const rows = (explorer?.rows ?? []).filter(
     (row) =>
       (!carrier || row.carrier === carrier) && (!month || row.month === month),

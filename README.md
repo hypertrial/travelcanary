@@ -48,7 +48,11 @@ Only attest with --reviewed after checking provenance and edition. Two checksum-
 
 [Hypertrial Make](https://github.com/hypertrial/standards/blob/v0.1.0/standards/make.md) commands are listed by `make help`. Use `make build`, `make format-check`, `make lint`, `make typecheck`, `make test`, `make prove`, `make check`, `make audit`, and `make e2e` as needed. Install Playwright browsers with `. scripts/node-env && npx playwright install chromium webkit firefox`. The optional `make baseline` needs the separately supplied historical CSV. The clean checkout gate `scripts/verify` uses synthetic data and requires registry access for npm audit. Run `scripts/verify-fast` during development. Production gate checks run separately.
 
+A new import or a discovery gap extends the evidence window by calendar month, retaining the original study within the 120-month limit. A shorter backfill limits acquisition without discarding earlier comparisons.
+
 ## Reader and releases
+
+In Explore Flights, search flagged records by ISO date, route, airline or flight number. Both WN 247 and WN247 match the exact flight number. Combine a date and a flight to narrow results. The URL retains the filters for sharing. Local CLI search also covers unflagged flights.
 
 The v2 API provides [health](http://127.0.0.1:3142/api/aviation/v2/health), latest, revisions and digest-addressed assets under /api/aviation/v2. A citation with an edition digest remains bound to its source version. /api/healthz reports process availability only.
 

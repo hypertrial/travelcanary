@@ -104,6 +104,21 @@ test("routine update uses the previously observed pointer ETag", async () => {
   };
   await promote({ directory: dir, token: "x", api });
   assert.equal(writes.at(-1)[2].ifMatch, "previous-etag");
+  writes.length = 0;
+  for (const bootstrap of [true, false]) {
+    for (const etag of [undefined, "", " ", "*"]) {
+      await assert.rejects(
+        promote({
+          directory: dir,
+          token: "x",
+          bootstrap,
+          api: { ...api, get: async () => result(pointer, etag) },
+        }),
+        /ETag/,
+      );
+    }
+  }
+  assert.equal(writes.length, 0);
 });
 test("changes to cited ranks and individual flights need review, new populations do not", () => {
   const old = makeStudy();

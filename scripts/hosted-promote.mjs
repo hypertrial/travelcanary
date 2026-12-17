@@ -154,7 +154,10 @@ export async function promote({
   });
   if (!current && !bootstrap)
     throw Error("Bootstrap requires separate approval");
+  const etag = current?.blob?.etag;
   if (current) {
+    if (typeof etag !== "string" || !etag.trim() || etag.trim() === "*")
+      throw Error("Missing or invalid publication ETag");
     const oldPointer = parsePointer(await bytes(current, 1024));
     const oldData = await bytes(
       await api.get(root + "assets/" + oldPointer.asset + ".json", {
@@ -207,7 +210,7 @@ export async function promote({
   await api.put(root + "latest.json", pointer, {
     ...options,
     allowOverwrite: Boolean(current),
-    ...(current ? { ifMatch: current.blob.etag } : {}),
+    ...(current ? { ifMatch: etag } : {}),
     cacheControlMaxAge: 60,
   });
   return ref.asset;

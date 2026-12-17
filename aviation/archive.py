@@ -315,6 +315,20 @@ class Store:
         self.record(m, k, url, result)
         return result
 
+    def extend_window(self, end, requested=36):
+        """Keep the launch sample and older backfilled months as the calendar advances."""
+        previous = self.setting("end", max(REGISTRY))
+        start = min(min(REGISTRY), months(previous, int(self.setting("count", "36")))[0])
+        year, month = map(int, end.split("-"))
+        year0, month0 = map(int, start.split("-"))
+        span = 12 * (year - year0) + month - month0 + 1
+        count = min(120, max(requested, 36, span))
+        months(end, count)
+        with self.db:
+            self.db.executemany(
+                "INSERT OR REPLACE INTO settings VALUES (?,?)", [("end", end), ("count", count)]
+            )
+
     def backfill(self, count, refresh=False, daily=False):
         discovered = sources.discover()
         catalog = {**REGISTRY, **discovered}
@@ -328,16 +342,7 @@ class Store:
             ok = ok and max(discovered, default="") >= end
             if ok:
                 self.set("lastDiscovery", now())
-        self.set("end", end)
-        self.set(
-            "count",
-            max(
-                36,
-                count,
-                int(self.setting("count", "36")),
-                len([m for m in catalog if min(REGISTRY) <= m <= end]),
-            ),
-        )
+        self.extend_window(end, count)
         window = months(end, count)
         for m in reversed(window):
             for k in KINDS:

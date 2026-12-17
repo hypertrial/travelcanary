@@ -179,7 +179,7 @@ def main():
                 store.ingest(a.path, month, a.url, origin="operator-reviewed" if a.reviewed else "manual"),
             )
             if month and month > store.setting("end", max(REGISTRY)):
-                store.set("end", month)
+                store.extend_window(month)
         if a.command in ("backfill", "refresh", "discover"):
             ok = store.backfill(
                 getattr(a, "months", 36), refresh=a.command == "refresh", daily=a.command == "discover"

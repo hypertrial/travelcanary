@@ -165,3 +165,19 @@ def test_backfill_ignores_unreviewed_future_releases(workspace, monkeypatch):
         store.db.execute("SELECT result FROM attempts WHERE month='2022-12'").fetchone()[0]
         == "outside reviewed reporting rules"
     )
+
+
+def test_later_import_and_discovery_gaps_keep_launch_months(workspace, monkeypatch):
+    store, _ = workspace
+    store.extend_window("2026-11")
+    coverage, _ = publish.inputs(store)
+    assert [r["month"] for r in coverage] == archive.months("2026-11", 37)
+    # An earlier installation may have advanced the end without extending the count.
+    store.set("count", 36)
+    monkeypatch.setattr(archive.sources, "discover", lambda: {"2026-12": URL})
+    monkeypatch.setattr(store, "acquire", lambda *args: "available")
+    store.backfill(1)
+    coverage, _ = publish.inputs(store)
+    assert [r["month"] for r in coverage] == archive.months("2026-12", 38)
+    store.backfill(1)
+    assert int(store.setting("count")) == 38

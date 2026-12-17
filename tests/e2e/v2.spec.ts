@@ -87,6 +87,18 @@ test("the suggested flight search works and the crossover distinguishes the rate
   await expect(
     page.getByRole("cell", { name: "WN 247", exact: true }).first(),
   ).toBeVisible();
+  const expected = study.flights.filter(
+    (row: { carrier: string; flight: string }) =>
+      row.carrier === "WN" && row.flight === "247",
+  ).length;
+  for (const value of ["WN 247", "wn247"]) {
+    await page.getByRole("searchbox").fill(value);
+    await expect(
+      page.getByText(expected.toLocaleString("en-US") + " matching records", {
+        exact: true,
+      }),
+    ).toBeVisible();
+  }
   if (study.feature.scenario) {
     await page.getByText("Explore Cancellation Sensitivity").click();
     await page
