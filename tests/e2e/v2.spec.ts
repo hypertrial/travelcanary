@@ -52,6 +52,20 @@ test("the suggested flight search works and the crossover distinguishes the rate
     !study.feature,
     "This edition has no supported flight investigation",
   );
+  for (const width of [320, 390, 768]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const url of ["/", "/findings/southwest-delay-attribution"]) {
+      await page.goto(url);
+      await page.evaluate(() => document.fonts.ready);
+      await expect(
+        page.getByRole("heading", { name: "Where Did the Delay Go?" }),
+      ).toBeVisible();
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+        url,
+      ).toBeLessThanOrEqual(width);
+    }
+  }
   await page.goto("/");
   await page.getByText("Search Flagged Flights").click();
   await page.getByLabel("Date, Airline, Flight, or Route").fill("WN 247");

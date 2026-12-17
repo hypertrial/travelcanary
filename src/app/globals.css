@@ -870,6 +870,14 @@ h3,
 .topbar {
   background: #0b1a24;
 }
+@media (max-width: 920px) {
+  .topbar .local {
+    display: none;
+  }
+  .topbar nav {
+    margin-right: 0;
+  }
+}
 .brand {
   letter-spacing: -0.035em;
 }
@@ -1200,6 +1208,7 @@ summary:focus-visible {
   align-items: baseline;
   font-size: 13px;
 }
+.source-box span,
 .source-box code {
   overflow-wrap: anywhere;
 }
@@ -1375,6 +1384,38 @@ summary:focus-visible {
   }
   .route-card {
     max-width: 100%;
+  }
+}
+@media (max-width: 520px) {
+  .study-v2 {
+    padding-top: 16px;
+  }
+  .mode-banner {
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+  .hero-feature {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px 16px;
+  }
+  .hero-feature .hero-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 14px 0;
+    margin-top: 14px;
+  }
+  .hero-feature .hero-metrics strong {
+    font-size: clamp(32px, 10vw, 42px);
+  }
+  .hero-feature .hero-metrics small {
+    font-size: 16px;
+  }
+  .hero-feature .hero-lede {
+    font-size: 16px;
+  }
+  .hero-flight {
+    margin-top: 16px;
   }
 }
 
