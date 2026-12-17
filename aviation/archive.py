@@ -351,12 +351,17 @@ class Store:
         reviewed = max(m for m in catalog if "2023-01" <= m < "2027-01")
         previous = self.setting("end", reviewed)
         end = max(reviewed, previous) if previous < "2027-01" else reviewed
+        self.extend_window(end, count)
+        active_window = months(end, int(self.setting("count", "36")))
+        window = months(end, count)
+        if (daily or refresh) and os.environ.get("TRAVELCANARY_FAST_DISCOVERY") == "true":
+            window = [m for m in active_window if m >= "2023-01"]
         if daily or refresh:
             ok = ok and max(discovered, default="") >= end
+            if os.environ.get("TRAVELCANARY_FAST_DISCOVERY") == "true":
+                ok = ok and all(m in discovered for m in active_window if m >= "2023-01")
             if ok:
                 self.set("lastDiscovery", now())
-        self.extend_window(end, count)
-        window = months(end, count)
         for m in reversed(window):
             for k in KINDS:
                 if m < "2023-01":

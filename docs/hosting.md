@@ -22,7 +22,7 @@ The worker restores and verifies the state, runs the selected command, persists 
 
 ## Routine CI scope
 
-Trusted pushes and owner pull requests that change only Markdown at the repository root or in `docs/` run the hosted scope and whitespace check. All other, mixed, empty, or indeterminate diffs run full synthetic and browser verification. Manual runs always run the full suite. This classification uses the complete Git diff and treats renames as deletion and addition. Local completion verification is still required.
+Pushes and same-repository pull requests authored and triggered by `mattfaltyn` with OWNER or MEMBER association that change only Markdown at the repository root or in `docs/` run the hosted scope and whitespace check. All other, mixed, empty, or indeterminate diffs run full synthetic and browser verification. Manual runs always run the full suite. This classification uses the complete Git diff and treats renames as deletion and addition. Local completion verification is still required.
 
 ## Synthetic browser evidence in CI
 
@@ -41,3 +41,5 @@ source. Never use that fallback to bypass a signature or identity failure.
 Restore both settings after recovery. Leave scheduling disabled during staging.
 
 See [daily discovery](discovery.md) for the optional conditional check and its rollout requirements.
+
+When conditional discovery is enabled, strict report discovery rejects ambiguous PDF links and conflicting URLs for a month. Daily and revision checks require discovery of every reviewed month in the active window and process that full window, including months retained beyond the requested count. The public source-check timestamp uses UTC whole seconds for monitor compatibility.
