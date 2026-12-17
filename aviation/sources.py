@@ -159,6 +159,14 @@ def discover(*, strict=False) -> dict[str, str]:
                 for x in re.findall(r'href=["\']([^"\']+\.pdf(?:\?[^"\']*)?)["\']', detail, re.IGNORECASE)
                 if "atcr" in x.lower()
             }
-            if match and len(pdfs) == 1:
-                found[f"{match.group(2)}-{months[match.group(1).lower()]:02d}"] = pdfs.pop()
+            if match:
+                month = f"{match.group(2)}-{months[match.group(1).lower()]:02d}"
+                if len(pdfs) != 1:
+                    if strict:
+                        raise ValueError(f"Ambiguous report PDFs for {month}")
+                    continue
+                pdf = pdfs.pop()
+                if strict and month in found and found[month] != pdf:
+                    raise ValueError(f"Conflicting report URLs for {month}")
+                found[month] = pdf
     return found

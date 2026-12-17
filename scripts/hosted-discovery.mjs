@@ -35,7 +35,7 @@ export async function checkDaily({store, control, token, revision, probe, api={g
   if (current?.etag !== before.etag || current.asset !== before.asset ||
       baseline !== await stateKey(store,before.asset,revision)) throw Error("Publication moved during discovery");
   await assertUnpaused(control);
-  const record = {version:1,edition:before.asset,revision,checkedAt:new Date().toISOString()};
+  const record = {version:1,edition:before.asset,revision,checkedAt:new Date().toISOString().replace(/\.\d{3}Z$/, "Z")};
   await api.put(key, JSON.stringify(record), {token,access:"public",addRandomSuffix:false,
     allowOverwrite:Boolean(old),...(old?{ifMatch:old.etag}:{}),cacheControlMaxAge:60});
   return true;
