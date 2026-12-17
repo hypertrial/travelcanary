@@ -1,0 +1,32 @@
+import Link from "next/link";
+import { readV2 } from "@/lib/v2";
+import { EditionNotice } from "@/components/Evidence";
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Privacy | TravelCanary" };
+export default async function Privacy({
+  searchParams,
+}: {
+  searchParams: Promise<{ edition?: string }>;
+}) {
+  const { edition } = await searchParams;
+  const study = await readV2(edition).catch(() => null);
+  return (
+    <main className="shell">
+      <section className="hero-v2">
+        <Link href={edition ? `/?edition=${encodeURIComponent(edition)}` : "/"}>
+          ← TravelCanary
+        </Link>
+        {study && <EditionNotice mode={study.mode} />}
+        <p className="eyebrow">Privacy</p>
+        <h1>Privacy</h1>
+        <p className="hero-lede">
+          Search filters in this interface run in your browser.
+        </p>
+        <p>
+          The hosting provider may process routine network requests. The
+          evidence comes from public aviation records.
+        </p>
+      </section>
+    </main>
+  );
+}

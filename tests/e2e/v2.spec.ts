@@ -1,0 +1,70 @@
+import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+test("verified edition supports exploration and permanent evidence", async ({
+  page,
+  request,
+}) => {
+  const response = await request.get("/api/aviation/v2/latest");
+  test.skip(!response.ok(), "No v2 publication is available");
+  const study = await response.json();
+  await page.goto(`/?edition=${study.edition}`);
+  await expect(
+    page.getByRole("heading", {
+      name: study.feature ? "Where Did the Delay Go?" : "Follow the Evidence.",
+    }),
+  ).toBeVisible();
+  await page.getByText("Search Flagged Flights").click();
+  await expect(
+    page.getByText(
+      `${study.flights.length.toLocaleString("en-US")} matching records`,
+    ),
+  ).toBeVisible();
+  if (study.flights.length) {
+    const flight = study.flights[0];
+    await page.getByLabel("Date, Airline, Flight, or Route").fill(flight.date);
+    await expect(page).toHaveURL(/q=/);
+    await expect(
+      page.getByRole("link", { name: "View Record" }).first(),
+    ).toBeVisible();
+    await page.getByRole("link", { name: "View Record" }).first().click();
+    await expect(
+      page.getByRole("heading", { name: `${flight.carrier} ${flight.flight}` }),
+    ).toBeVisible();
+  }
+  await page.goto(`/?edition=${study.edition}`);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBeTruthy();
+});
+
+test("the suggested flight search works and the crossover distinguishes the rates", async ({
+  page,
+  request,
+}) => {
+  const res = await request.get("/api/aviation/v2/latest");
+  test.skip(!res.ok(), "v2 is absent");
+  const study = await res.json();
+  test.skip(
+    !study.feature,
+    "This edition has no supported flight investigation",
+  );
+  await page.goto("/");
+  await page.getByText("Search Flagged Flights").click();
+  await page.getByLabel("Date, Airline, Flight, or Route").fill("WN 247");
+  await expect(
+    page.getByRole("cell", { name: "WN 247", exact: true }).first(),
+  ).toBeVisible();
+  if (study.feature.scenario) {
+    await page.getByText("Explore Cancellation Sensitivity").click();
+    await page
+      .getByRole("slider")
+      .fill(String(study.feature.scenario.threshold));
+    await expect(page.getByText(/Southwest would rank/)).toContainText(
+      "United would rank #2",
+    );
+  }
+});

@@ -1,0 +1,49 @@
+#!/bin/sh
+set -eu
+root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+case "$(uname -s):$(uname -m)" in
+  Darwin:arm64) platform=darwin_aarch64; checksum=c0c6f34f35ba1dcc5c4a5fd106fefab9eb5e8469712624dd2c868d51b63177c2 ;;
+  Linux:x86_64) platform=linux; checksum=7289597a44543246c9227b8cae501767e095ce17f6d448b95fc4a8dc97268f6d ;;
+  Linux:aarch64|Linux:arm64) platform=linux_aarch64; checksum=c8f0f8a3920e839718b1343e6781fd80a3e9b1024fbcd7078eb30f54e806b028 ;;
+  *) printf '%s\n' 'Unsupported Lean platform.' >&2; exit 1 ;;
+esac
+toolchain="$root/.tools/lean/lean-4.35.0-$platform"
+if [ ! -x "$toolchain/bin/lean" ]; then
+  mkdir -p "$root/.tools/lean"
+  archive="$root/.tools/lean/lean-4.35.0.tar.zst.part"
+  trap 'rm -f "$archive"' EXIT HUP INT TERM
+  curl --fail --location --retry 3 --connect-timeout 15 --max-time 900 \
+    "https://github.com/leanprover/lean4/releases/download/v4.35.0/lean-4.35.0-$platform.tar.zst" \
+    -o "$archive"
+  if command -v sha256sum >/dev/null 2>&1; then
+    printf '%s  %s\n' "$checksum" "$archive" | sha256sum -c -
+  else
+    printf '%s  %s\n' "$checksum" "$archive" | shasum -a 256 -c -
+  fi
+  zstd -dc "$archive" | tar -xf - -C "$root/.tools/lean"
+  rm -f "$archive"
+  trap - EXIT HUP INT TERM
+fi
+export PATH="$toolchain/bin:$PATH"
+if [ "${1:-}" = "--install-only" ]; then
+  exit 0
+fi
+cd "$root/proofs"
+version=$(lean --version)
+case "$version" in 'Lean (version 4.35.0,'*) ;; *) printf '%s\n' "Unexpected Lean version: $version" >&2; exit 1 ;; esac
+lake build
+output=$(printf '%s\n' 'import TravelCanary' '#print axioms TravelCanary.feasibility' '#print axioms TravelCanary.feasible_iff_attainable' '#print axioms TravelCanary.aggregate_lower' '#print axioms TravelCanary.aggregate_upper' '#print axioms TravelCanary.population_conservation' '#print axioms TravelCanary.allocation_conservation' '#print axioms TravelCanary.rounding_bound' '#print axioms TravelCanary.rounding_bound_reverse' '#print axioms TravelCanary.flight_delay_identity' '#print axioms TravelCanary.fractional_ranking' '#print axioms TravelCanary.fractional_ranking_le' '#print axioms TravelCanary.timing_identity' '#print axioms TravelCanary.late_zero_conflict' '#print axioms TravelCanary.return_status_conflict' '#print axioms TravelCanary.southwest_ahead' '#print axioms TravelCanary.united_ahead' '#print axioms TravelCanary.all_scenarios' '#print axioms TravelCanary.no_ties' | LEAN_PATH=.lake/build/lib/lean lean --stdin)
+printf '%s\n' "$output"
+printf '%s\n' "$output" | python3 -c '
+import re, sys
+lines = sys.stdin.read().splitlines()
+if len(lines) != 18:
+    raise SystemExit("Expected eighteen theorem axiom reports")
+for line in lines:
+    match = re.fullmatch(r"\x27TravelCanary\.[A-Za-z_]+\x27 (?:does not depend on any axioms|depends on axioms: \[(.*)\])", line)
+    if not match:
+        raise SystemExit("Unexpected axiom output: " + line)
+    axioms = {x.strip() for x in (match.group(1) or "").split(",") if x.strip()}
+    if not axioms <= {"propext", "Quot.sound", "Classical.choice"}:
+        raise SystemExit("Unapproved axiom: " + line)
+'

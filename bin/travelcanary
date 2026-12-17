@@ -1,0 +1,27 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+export NEXT_TELEMETRY_DISABLED=1
+. scripts/node-env
+case "${1:-}" in
+  setup)
+    scripts/node-setup
+    npm ci --no-audit --no-fund --prefer-offline
+    uv sync --frozen
+    scripts/lean-toolchain
+    npm run build
+    .venv/bin/python -m aviation.cli doctor --offline
+    ;;
+  serve)
+    if [ ! -f .next/BUILD_ID ]; then npm run build; fi
+    exec node node_modules/next/dist/bin/next start -H 127.0.0.1 -p "${TRAVELCANARY_PORT:-3142}"
+    ;;
+  *)
+    if [ ! -x .venv/bin/python ]; then echo "Run bin/travelcanary setup first." >&2; exit 1; fi
+    case "${1:-}" in
+      prove|audit|import|backfill|refresh|discover|replay|demo|qualify|reproduce)
+        if [ ! -x proofs/.lake/build/bin/canary ] || [ "${1:-}" = prove ] || [ proofs/TravelCanary.lean -nt proofs/.lake/build/bin/canary ] || [ proofs/Main.lean -nt proofs/.lake/build/bin/canary ]; then scripts/lean-toolchain; fi ;;
+    esac
+    exec .venv/bin/python -m aviation.cli "$@"
+    ;;
+esac

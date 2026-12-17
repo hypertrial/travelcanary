@@ -1,0 +1,44 @@
+name: Aviation refresh
+on:
+  schedule:
+    - cron: '17 6 * * *'
+    - cron: '37 7 * * 0'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Approved manual operation
+        type: choice
+        options: [discover, refresh, bootstrap]
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: aviation-writer
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.TRAVELCANARY_SCHEDULE_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && vars.TRAVELCANARY_MANUAL_ENABLED == 'true'))
+    runs-on: ubuntu-latest
+    environment: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'bootstrap' && 'aviation-bootstrap' || 'aviation-worker' }}
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Verify approved revision
+        env:
+          APPROVED_SHA: ${{ vars.TRAVELCANARY_APPROVED_SHA }}
+        run: |
+          test "${#APPROVED_SHA}" -eq 40
+          test "$(git rev-parse HEAD)" = "$APPROVED_SHA"
+      - name: Build exact worker
+        run: docker build --target runtime -t travelcanary-worker .
+      - name: Process and conditionally publish
+        env:
+          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || (github.event.schedule == '37 7 * * 0' && 'refresh' || 'discover') }}
+          PUBLIC_BLOB_READ_WRITE_TOKEN: ${{ secrets.PUBLIC_BLOB_READ_WRITE_TOKEN }}
+          PRIVATE_BLOB_READ_WRITE_TOKEN: ${{ secrets.PRIVATE_BLOB_READ_WRITE_TOKEN }}
+          CONTROL_BLOB_READ_WRITE_TOKEN: ${{ secrets.CONTROL_BLOB_READ_WRITE_TOKEN }}
+          TRAVELCANARY_REVISION: ${{ vars.TRAVELCANARY_APPROVED_SHA }}
+        run: |
+          docker run --rm -e PUBLIC_BLOB_READ_WRITE_TOKEN -e PRIVATE_BLOB_READ_WRITE_TOKEN -e CONTROL_BLOB_READ_WRITE_TOKEN -e TRAVELCANARY_REVISION travelcanary-worker node scripts/hosted-run.mjs "$MODE"
