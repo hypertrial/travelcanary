@@ -15,9 +15,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
-      - run: |
-          docker build --target build -t travelcanary:checks .
-          docker run --rm travelcanary:checks scripts/verify-fast
+      - run: docker build --target checks --output=type=cacheonly --progress=plain .
   publish:
     needs: verify
     runs-on: ubuntu-latest
