@@ -12,41 +12,45 @@ const month = z.string().regex(/^20\d\d-(0[1-9]|1[0-2])$/);
 const link = z
   .string()
   .regex(/^\/api\/aviation\/v2\/assets\/[a-f0-9]{64}\.json$/);
-const flight = z.strictObject({
-  recordId: hash,
-  csvRow: count,
-  date: z.iso.date(),
-  carrier: code,
-  flight: z.string().regex(/^\d{1,6}$/),
-  origin: z.string().regex(/^[A-Z]{3}$/),
-  destination: z.string().regex(/^[A-Z]{3}$/),
-  scheduledDeparture: field,
-  arrivalDelay: field,
-  causeMinutes: z.strictObject({
-    CarrierDelay: field,
-    WeatherDelay: field,
-    NASDelay: field,
-    SecurityDelay: field,
-    LateAircraftDelay: field,
-  }),
-  divAirportLandings: field.nullable(),
-  sourceFields: z.strictObject({
-    ArrTime: field,
-    WheelsOn: field,
-    Div1Airport: field,
-    Div1WheelsOn: field,
-    Div1WheelsOff: field,
-  }),
-  issues: z
-    .array(z.string().regex(/^[a-z0-9_]{1,80}$/))
-    .min(1)
-    .max(16),
-  url: z
-    .string()
-    .regex(/^https:\/\/(?:www\.)?(?:transtats\.)?bts\.gov\/[\w./%()+~-]+$/)
-    .or(z.literal("")),
-  sha256: hash,
-});
+const flight = z
+  .strictObject({
+    recordId: hash,
+    csvRow: count,
+    date: z.iso.date(),
+    carrier: code,
+    flight: z.string().regex(/^\d{0,6}$/),
+    origin: z.string().regex(/^[A-Z]{3}$/),
+    destination: z.string().regex(/^[A-Z]{3}$/),
+    scheduledDeparture: field,
+    arrivalDelay: field,
+    causeMinutes: z.strictObject({
+      CarrierDelay: field,
+      WeatherDelay: field,
+      NASDelay: field,
+      SecurityDelay: field,
+      LateAircraftDelay: field,
+    }),
+    divAirportLandings: field.nullable(),
+    sourceFields: z.strictObject({
+      ArrTime: field,
+      WheelsOn: field,
+      Div1Airport: field,
+      Div1WheelsOn: field,
+      Div1WheelsOff: field,
+    }),
+    issues: z
+      .array(z.string().regex(/^[a-z0-9_]{1,80}$/))
+      .min(1)
+      .max(16),
+    url: z
+      .string()
+      .regex(/^https:\/\/(?:www\.)?(?:transtats\.)?bts\.gov\/[\w./%()+~-]+$/)
+      .or(z.literal("")),
+    sha256: hash,
+  })
+  .refine(
+    (f) => (f.flight === "") === f.issues.includes("flight_number_missing"),
+  );
 const monthly = z
   .strictObject({
     ...row.shape,

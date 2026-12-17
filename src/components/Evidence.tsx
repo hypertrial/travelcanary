@@ -19,6 +19,8 @@ const fieldNames: Record<string, string> = {
   LateAircraftDelay: "Late Aircraft",
 };
 const issueNames: Record<string, string> = {
+  flight_number_missing:
+    "The source leaves the flight number blank. The archive row, date, route and scheduled departure identify this record.",
   arrival_classification:
     "Arrival-delay classification does not agree with the recorded threshold.",
   delay_identity:
@@ -104,7 +106,9 @@ export function FlightEvidence({ flight }: { flight: Flagged }) {
             )}
           </strong>
           <p>
-            Minutes after scheduled arrival, as reported in the flight record.
+            {flight.arrivalDelay.startsWith("-")
+              ? "Negative minutes indicate an early arrival."
+              : "Minutes after scheduled arrival, as reported in the flight record."}
           </p>
         </div>
         <div className="evidence-card">

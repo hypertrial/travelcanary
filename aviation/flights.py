@@ -172,8 +172,16 @@ def parse(path: Path, month: str) -> dict[str, dict]:
                         "CRSDepTime",
                     )
                 )
-                if not all(identity) or any(len(part) > 32 for part in identity):
+                # Keep a blank source number distinct from any numbered flight.
+                # The remaining fields must be present and the tuple must still be unique.
+                if any(
+                    not part and i != 2 or len(part) > 32 or "\0" in part for i, part in enumerate(identity)
+                ):
                     raise ValueError("missing or oversized flight identity")
+                if identity[2] and (
+                    not identity[2].isascii() or not identity[2].isdigit() or len(identity[2]) > 6
+                ):
+                    raise ValueError("invalid flight number")
                 digest = hashlib.sha256("\0".join(identity).encode("utf-8")).digest()
                 if digest in seen:
                     raise ValueError("duplicate flight identity")
@@ -183,6 +191,10 @@ def parse(path: Path, month: str) -> dict[str, dict]:
                     raise ValueError("unreviewed reporting carrier")
                 r = out[carrier]
                 r["scheduled"] += 1
+                issues = []
+                if not identity[2]:
+                    issues.append("flight_number_missing")
+                    r["checks"]["flight_number"]["unknown"] += 1
                 cancel, divert = number(row["Cancelled"]), number(row["Diverted"])
                 if cancel not in (0, 1) or divert not in (0, 1) or (cancel and divert):
                     r["unknown"] += 1
@@ -191,16 +203,23 @@ def parse(path: Path, month: str) -> dict[str, dict]:
                         row,
                         count,
                         digest,
-                        ["status_unknown"],
+                        [*issues, "status_unknown"],
                         number(row["ArrDelay"]),
                         number(row.get("DivAirportLandings", "")),
                     )
                     continue
-                if cancel:
-                    r["cancelled"] += 1
-                    continue
-                if divert:
-                    r["diverted"] += 1
+                if cancel or divert:
+                    r["cancelled" if cancel else "diverted"] += 1
+                    if issues:
+                        _flag(
+                            r,
+                            row,
+                            count,
+                            digest,
+                            issues,
+                            number(row["ArrDelay"]),
+                            number(row.get("DivAirportLandings", "")),
+                        )
                     continue
                 arrival, flag = number(row["ArrDelay"]), number(row["ArrDel15"])
                 if arrival is None or flag not in (0, 1):
@@ -210,7 +229,7 @@ def parse(path: Path, month: str) -> dict[str, dict]:
                         row,
                         count,
                         digest,
-                        ["arrival_missing"],
+                        [*issues, "arrival_missing"],
                         arrival,
                         number(row.get("DivAirportLandings", "")),
                     )
@@ -234,7 +253,6 @@ def parse(path: Path, month: str) -> dict[str, dict]:
                     "elapsed_identity",
                     None if None in (actual, air, taxiout, taxiin) else air + taxiout + taxiin == actual,
                 )
-                issues = []
                 if int(arrival >= 15) != flag:
                     issues.append("arrival_classification")
                 if None in (dep, actual, scheduled):

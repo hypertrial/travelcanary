@@ -68,6 +68,21 @@ test("the suggested flight search works and the crossover distinguishes the rate
   }
   await page.goto("/");
   await page.getByText("Search Flagged Flights").click();
+  if (study.flights.some((f: { flight: string }) => f.flight === "")) {
+    await page
+      .getByRole("combobox", { name: "Rule", exact: true })
+      .selectOption("flight_number_missing");
+    await page.getByRole("link", { name: "View Record" }).first().click();
+    await expect(page).toHaveURL(/\/unreported\/[a-f0-9]{64}\?edition=/);
+    await expect(
+      page.getByRole("heading", { name: /Flight number missing/ }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/The source leaves the flight number blank/),
+    ).toBeVisible();
+    await page.goto("/");
+    await page.getByText("Search Flagged Flights").click();
+  }
   await page.getByLabel("Date, Airline, Flight, or Route").fill("WN 247");
   await expect(
     page.getByRole("cell", { name: "WN 247", exact: true }).first(),

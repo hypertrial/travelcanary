@@ -456,15 +456,20 @@ export default function StudyView({
                         <tr key={flight.recordId}>
                           <td>{flight.date}</td>
                           <td>
-                            {flight.carrier} {flight.flight}
+                            {flight.carrier}{" "}
+                            {flight.flight || "· Number missing"}
                           </td>
                           <td>
                             {flight.origin} → {flight.destination}
                           </td>
-                          <td>{flight.arrivalDelay} min</td>
+                          <td>
+                            {flight.arrivalDelay
+                              ? `${flight.arrivalDelay} min`
+                              : "Unavailable"}
+                          </td>
                           <td>
                             <a
-                              href={`/flights/${flight.date}/${flight.carrier}/${flight.flight}/${flight.recordId}?edition=${study.edition}`}
+                              href={`/flights/${flight.date}/${flight.carrier}/${flight.flight || "unreported"}/${flight.recordId}?edition=${study.edition}`}
                             >
                               View Record
                             </a>

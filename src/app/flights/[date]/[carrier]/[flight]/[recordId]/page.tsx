@@ -22,7 +22,7 @@ export default async function FlightPage({
       f.recordId === key.recordId &&
       f.date === key.date &&
       f.carrier === key.carrier &&
-      f.flight === key.flight,
+      (f.flight || "unreported") === key.flight,
   );
   return (
     <main className="shell story-shell">
@@ -42,14 +42,18 @@ export default async function FlightPage({
           <header className="story-intro">
             <p className="eyebrow">Flagged Flight Record</p>
             <h1>
-              {flight.carrier} {flight.flight}
+              {flight.carrier} {flight.flight || "· Flight number missing"}
             </h1>
             <p className="hero-lede">
               {flight.date} · {flight.origin} → {flight.destination}
             </p>
             <p>
               {flight.arrivalDelay
-                ? `This record reports a ${flight.arrivalDelay}-minute arrival delay.`
+                ? flight.arrivalDelay.startsWith("-")
+                  ? `This record reports an arrival ${flight.arrivalDelay.slice(1)} minutes early.`
+                  : flight.arrivalDelay === "0"
+                    ? "This record reports an on-time arrival."
+                    : `This record reports a ${flight.arrivalDelay}-minute arrival delay.`
                 : "The arrival delay is not recorded."}{" "}
               The checks below compare fields in the source record and do not
               assign responsibility.
