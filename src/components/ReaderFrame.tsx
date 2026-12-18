@@ -21,13 +21,13 @@ export function Masthead({ edition, home }: Edition & { home?: boolean }) {
           alt=""
         />
         <span>
-          TravelCanary<small>by Hypertrial</small>
+          TravelCanary<small>by Hypertrial Labs</small>
         </span>
       </Link>
       <nav aria-label="Main Navigation">
         <a href={"/about" + pin}>About</a>
         <a href={github}>
-          GitHub <span aria-hidden="true">↗</span>
+          GitHub
         </a>
       </nav>
     </header>
@@ -44,7 +44,7 @@ export function ReaderFooter({ edition }: Edition) {
         <a href={github}>GitHub</a>
         <a href={"/privacy" + pin}>Privacy</a>
       </nav>
-      <a href="https://www.hypertrial.ai/">TravelCanary by Hypertrial</a>
+      <a href="https://www.hypertrial.ai/">TravelCanary by Hypertrial Labs</a>
     </footer>
   );
 }

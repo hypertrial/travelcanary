@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 export const generateMetadata = information(
   "/about",
   "About",
-  "Meet TravelCanary, Hypertrial’s independent study of U.S. aviation statistics.",
+  "Meet TravelCanary, Hypertrial Labs’ independent study of U.S. aviation statistics.",
 );
 export default async function About({
   searchParams,
@@ -21,7 +21,7 @@ export default async function About({
         <p className="eyebrow">About</p>
         <h1>TravelCanary</h1>
         <p className="hero-lede">
-          Independent research into the data behind travel, by Hypertrial.
+          Independent research into the data behind travel, by Hypertrial Labs.
         </p>
         <p>
           TravelCanary makes calculations and their supporting evidence

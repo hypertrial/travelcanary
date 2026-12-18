@@ -197,7 +197,7 @@ export default function StudyView({
             <p className="caveat">
               All {fmt.format(f.zero)} also carry return code 9. A return or
               diversion could affect reporting requirements.{" "}
-              <a href={directive40}>Read the Rules ↗</a>
+              <a href={directive40}>Read the Rules</a>
             </p>
           </aside>
         </section>

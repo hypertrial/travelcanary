@@ -18,7 +18,7 @@ export async function GET() {
       }}
     >
       <div style={{ fontSize: 42, color: "#ffda60" }}>
-        TravelCanary by Hypertrial
+        TravelCanary by Hypertrial Labs
       </div>
       <div style={{ fontSize: 84 }}>Where Did the Delay Go?</div>
       <div style={{ fontSize: 36, color: "#a4bac8" }}>

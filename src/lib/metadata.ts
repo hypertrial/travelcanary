@@ -38,7 +38,7 @@ export function information(path: string, title: string, description: string) {
             url: "/social",
             width: 1200,
             height: 630,
-            alt: "TravelCanary by Hypertrial",
+            alt: "TravelCanary by Hypertrial Labs",
           },
         ],
       },

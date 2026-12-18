@@ -62,7 +62,7 @@ export default async function Home({
                 description:
                   "Cross-checks of US airline reports and flight records",
                 url: "https://travelcanary.org/",
-                creator: { "@type": "Organization", name: "Hypertrial" },
+                creator: { "@type": "Organization", name: "Hypertrial Labs" },
                 dateModified: study.generatedAt,
                 version: study.edition,
               }),
