@@ -11,6 +11,41 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Require a recent verified worker check
+        env:
+          ORIGIN: ${{ vars.TRAVELCANARY_MONITOR_BLOB_ORIGIN }}
+          APPROVED_SHA: ${{ vars.TRAVELCANARY_APPROVED_SHA }}
+        shell: bash
         run: |
+          if [[ -n "$ORIGIN" ]]; then
+            [[ "$ORIGIN" =~ ^https://[a-z0-9-]+\.public\.blob\.vercel-storage\.com$ ]]
+            [[ "$APPROVED_SHA" =~ ^[a-f0-9]{40}$ ]]
+            base="$ORIGIN/aviation/v2"
+            fetch() { curl -fsS --retry 2 --max-time 30 --max-filesize 8388608 "$base/$1"; }
+            digest=$(fetch latest.json | jq -er 'select(.version == "aviation/v2") | .asset')
+            [[ "$digest" =~ ^[a-f0-9]{64}$ ]]
+            fetch "assets/$digest.json" > manifest.json
+            echo "$digest  manifest.json" | sha256sum -c -
+            jq -e --arg sha "$APPROVED_SHA" '
+              .mode == "official" and .revision == $sha and
+              (.coverage | length >= 36) and
+              (.coverage[-36:] | all(.report == "available")) and
+              (.coverage[-12:] | all(.flights == "available")) and
+              (.lastSuccess | fromdateiso8601 | (now - .) as $age | $age >= 0 and $age < 129600)
+            ' manifest.json
+            status=$(curl -sS --retry 2 --max-time 30 --max-filesize 8192 -o gap.json -w '%{http_code}' "$base/source-gap.json")
+            case "$status" in
+              404) ;;
+              200)
+                jq -e --arg edition "$digest" --slurpfile study manifest.json '
+                  .version == 1 and (.edition | test("^[a-f0-9]{64}$")) and
+                  (.edition != $edition or
+                    ((.failedAt | test("^[0-9-]+T[0-9:]+[.][0-9]{3}Z$")) and
+                      .failedAt <= ($study[0].lastSuccess | sub("Z$"; ".000Z"))))
+                ' gap.json
+                ;;
+              *) exit 1 ;;
+            esac
+            exit 0
+          fi
           curl --fail --max-time 30 --retry 2 -sS https://travelcanary.org/api/aviation/v2/health |
             jq -e '.mode == "official" and .status == "ok" and .reports >= 36 and .matched >= 12 and (now - (.lastSuccess | fromdateiso8601) < 129600)'

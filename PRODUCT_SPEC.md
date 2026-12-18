@@ -61,3 +61,7 @@ Keep the featured flight and date readable while fonts load at 320 CSS pixels. R
 ### Reproduction order
 
 Publish flagged flights in month order, then canonical carrier name order, retaining CSV order within a carrier. Fresh extraction and the validated cache must produce identical ordered records. Check both paths and compare their complete release identities without relaxing the digest.
+
+### Source monitoring before domain cutover
+
+While the status site retains the domain, monitor the public Blob edition directly without credentials. Require an approved revision, a matching manifest digest, official coverage, and a successful source check within 36 hours. A failed or stale publication must fail monitoring. After cutover clear the temporary origin to resume the domain health check. Test live success and rejection of damaged or stale data.
