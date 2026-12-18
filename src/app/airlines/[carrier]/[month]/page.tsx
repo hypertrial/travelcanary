@@ -146,7 +146,7 @@ export default async function AirlinePage({
             {row.url && (
               <>
                 {" "}
-                · <a href={row.url}>Read the Source Report ↗</a>
+                · <a href={row.url}>Read the Source Report</a>
               </>
             )}
           </>

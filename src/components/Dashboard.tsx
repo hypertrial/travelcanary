@@ -159,7 +159,7 @@ export default function Dashboard() {
         <Link className="brand" href="/">
           <Image src="/brand/logo-icon.png" alt="" width={31} height={31} />
           <span>
-            travelcanary<small className="brand-by">by Hypertrial</small>
+            travelcanary<small className="brand-by">by Hypertrial Labs</small>
           </span>
         </Link>
         {rows.length > 0 && (
@@ -543,7 +543,7 @@ export default function Dashboard() {
           <Link className="brand" href="/">
             <Image src="/brand/logo-icon.png" alt="" width={31} height={31} />
             <span>
-              travelcanary<small className="brand-by">by Hypertrial</small>
+              travelcanary<small className="brand-by">by Hypertrial Labs</small>
             </span>
           </Link>
           <p>Independent research into the data behind travel.</p>

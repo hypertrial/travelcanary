@@ -267,7 +267,7 @@ export function FlightEvidence({
           </p>
         )}
         {f.date.startsWith("2026-") && (
-          <a href={directive40}>BTS Technical Directive No. 40 ↗</a>
+          <a href={directive40}>BTS Technical Directive No. 40</a>
         )}
       </section>
       <section>
