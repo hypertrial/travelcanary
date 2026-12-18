@@ -46,7 +46,18 @@ export async function POST(request: Request) {
     !Number.isFinite(event.payload?.thresholdPercent)
   )
     return new Response(null, { status: 400 });
-  if (event.payload.thresholdPercent >= 75)
+  const threshold = event.payload.thresholdPercent;
+  if (threshold >= 50)
+    console.warn(
+      threshold >= 100
+        ? "TravelCanary budget reached. Preserve suspension."
+        : threshold >= 90
+          ? "TravelCanary budget at 90%. Investigate usage before recovery."
+          : threshold >= 75
+            ? "TravelCanary paused at 75% of budget."
+            : "TravelCanary reached 50% of budget.",
+    );
+  if (threshold >= 75)
     await put("worker/spend.json", JSON.stringify({ paused: true }), {
       access: "private",
       token,

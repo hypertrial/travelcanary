@@ -43,3 +43,17 @@ Restore both settings after recovery. Leave scheduling disabled during staging.
 See [daily discovery](discovery.md) for the optional conditional check and its rollout requirements.
 
 When conditional discovery is enabled, strict report discovery rejects ambiguous PDF links and conflicting URLs for a month. Daily and revision checks require discovery of every reviewed month in the active window and process that full window, including months retained beyond the requested count. The public source-check timestamp uses UTC whole seconds for monitor compatibility.
+
+## Cutover and recovery
+
+Keep scheduling, fast discovery, public indexing and domain reassignment disabled until the relevant approvals in the [release gate](release-gate.md). Use the ordinary full worker first. A failed hosted source check may write a short edition-bound availability notice. It carries no raw error logs or source URLs. A newer successful check or a new edition supersedes that notice. Protect private source state separately from the public asset store and the spend control.
+
+Before any activation, record the current domain assignments, DNS, rollback deployment ID, public pointer bytes and ETag. Verify the reviewed aviation commit in the private wrapper. Keep the historical repository private and the former hazards service disconnected. Test a protected deployment with the verified edition. Observe daily and weekly runs before moving the domain with owner approval. Check HTTPS, redirects, internal evidence links, the Hypertrial Projects and Resources links, and the independent TitanSkies site. Enable TRAVELCANARY_INDEXABLE only for the approved production deployment. Research, synthetic, pinned and filter URLs remain noindex.
+
+For recovery suspend writers first. Validate the archived manifest, evidence, replay kit and correction history. Restore the approved prior deployment or conditionally restore its pointer against the now-current ETag, without removing any immutable objects. Check the public health, root comparison, archived links, downloads and offline replay before resuming. Stop if another writer changed the pointer. Exercise the procedure on isolated stores before launch.
+
+## Cost and reliability review
+
+Plan for under US$5 incremental metered use, a $4 discretionary alert and at most 250 private Actions minutes a month. A full restore of roughly 1.07 GB per run can transfer about 36 GB over 34 runs. Measure transfer, Blob operations and storage, Actions minutes, Vercel compute and bandwidth separately. The targets have no measured production guarantee. The signed webhook logs a warning at 50%, pauses at 75%, requests investigation at 90% and preserves suspension at 100%. Earlier events cannot lift a pause. Review the actual usage and pending work before manual recovery.
+
+At seven days check successful source checks, coverage, missed runs, verification errors, website availability, browser accessibility, evidence downloads, replay, Actions use and unexpected deployments. At thirty days reconcile actual costs and examine new publications, revisions, interrupted refresh recovery, reproducibility and realistic performance. Use provider operations data, synthetic probes and voluntary usability sessions. Keep tracking disabled.

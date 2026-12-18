@@ -55,4 +55,7 @@ def reproduce(store):
         )
     study = publish(store, v2=True, stage=True, reparse=True)
     regression(study)
+    from .independent import crosscheck
+
+    crosscheck(store, study)
     qualify(store, study)

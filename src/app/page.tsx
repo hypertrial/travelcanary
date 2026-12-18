@@ -1,18 +1,29 @@
+import {
+  information,
+  summaryForPage as readSummary,
+  approved,
+} from "@/lib/metadata";
 import Link from "next/link";
-import Dashboard from "@/components/Dashboard";
+
 import StudyView from "@/components/Study";
-import { readV2 } from "@/lib/v2";
+import { checkStatus } from "@/lib/v2";
 
 export const dynamic = "force-dynamic";
+export const generateMetadata = information(
+  "/",
+  "Where Did the Delay Go?",
+  "Compare a flight’s recorded arrival delay with the minutes assigned to five causes. Examine the source fields and explore monthly patterns.",
+);
 export default async function Home({
   searchParams,
 }: {
   searchParams: Promise<{ edition?: string }>;
 }) {
-  const { edition } = await searchParams;
+  const query = await searchParams;
+  const { edition } = query;
   let study;
   try {
-    study = await readV2(edition);
+    study = await readSummary(edition);
   } catch {
     return (
       <main className="shell">
@@ -39,11 +50,31 @@ export default async function Home({
   }
   if (study)
     return (
-      <StudyView
-        study={{ ...study, rows: [], flights: [] }}
-        rowCount={study.rows.length}
-        flightCount={study.flights.length}
-      />
+      <>
+        {!Object.keys(query).length && approved(study) && (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "Dataset",
+                name: "TravelCanary aviation study",
+                description:
+                  "Cross-checks of US airline reports and flight records",
+                url: "https://travelcanary.org/",
+                creator: { "@type": "Organization", name: "Hypertrial" },
+                dateModified: study.generatedAt,
+                version: study.edition,
+              }),
+            }}
+          />
+        )}
+        <StudyView
+          study={study}
+          archived={!!edition}
+          status={await checkStatus(study, !!edition)}
+        />
+      </>
     );
   if (edition)
     return (
@@ -57,5 +88,19 @@ export default async function Home({
         </section>
       </main>
     );
-  return <Dashboard />;
+  return (
+    <main className="shell">
+      <section className="empty">
+        <div>
+          <h1>No Aviation Edition Yet</h1>
+          <p>
+            Run <code>make demo</code> to explore synthetic records or{" "}
+            <code>bin/travelcanary backfill --months 36</code> for a research
+            study.
+          </p>
+          <Link href="/legacy">View Earlier Local Publications</Link>
+        </div>
+      </section>
+    </main>
+  );
 }

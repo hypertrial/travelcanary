@@ -43,6 +43,30 @@ describe("spend webhook", () => {
     ).toBe(401);
     expect(put).toHaveBeenCalledOnce();
   });
+  it("never clears a pause when an earlier warning arrives late", async () => {
+    for (const thresholdPercent of [90, 100, 50]) {
+      const body = JSON.stringify({
+        type: "budget.reached",
+        payload: { budgetId: "budget", teamId: "team", thresholdPercent },
+      });
+      await POST(
+        new Request("https://example.test", {
+          method: "POST",
+          body,
+          headers: {
+            "x-vercel-signature": createHmac("sha1", "secret")
+              .update(body)
+              .digest("hex"),
+          },
+        }),
+      );
+    }
+    expect(put).toHaveBeenCalledTimes(2);
+    for (const [key, body] of put.mock.calls) {
+      expect(key).toBe("worker/spend.json");
+      expect(JSON.parse(body)).toEqual({ paused: true });
+    }
+  });
   it("rejects an oversized stream even when content-length is absent", async () => {
     const stream = new ReadableStream({
       start(c) {

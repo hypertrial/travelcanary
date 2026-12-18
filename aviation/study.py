@@ -1,9 +1,11 @@
 """Produce a dated public investigation from checked observations. Never infer actual flight status."""
 
+import io
 import json
 import os
 import re
 import subprocess
+import zipfile
 from fractions import Fraction
 from statistics import median
 
@@ -60,7 +62,10 @@ def finding(rows, flags):
     if len(featured) != 1 or any(
         f["divAirportLandings"] != "9"
         or f["sourceFields"]["Div1Airport"] != f["origin"]
-        or not all(f["sourceFields"].values())
+        or not all(
+            f["sourceFields"].get(k)
+            for k in ("ArrTime", "WheelsOn", "Div1Airport", "Div1WheelsOn", "Div1WheelsOff")
+        )
         for f in zeros
     ):
         return None
@@ -103,9 +108,32 @@ def derive(rows, evidence):
             fits=fits,
             cancellationRank=metrics.get("cancelled", {}).get("rankRange", [None])[0],
             onTimeRank=metrics.get("on_time", {}).get("rankRange", [None])[0],
+            eligibleLate=summary.get("eligibleLate") if matched else None,
+            possibleReturns=summary.get("possibleReturns") if matched else None,
+            missingCauses=summary.get("allocation_missing") if matched else None,
+            directive=int(row["month"][:4]) - 1986,
         )
         if row["sha256"] == EXTRACT_SHA:
             row["source"] = "extract"
+
+
+def archive_index(store, coverage):
+    result = []
+    for period in coverage:
+        if period["flights"] != "available":
+            continue
+        month = period["month"]
+        item = store.editions(month, "flights")[0]
+        result.append(
+            dict(
+                month=month,
+                sha256=item["sha"],
+                url=item["url"],
+                origin=item["origin"],
+                retrieved=item["received"],
+            )
+        )
+    return result
 
 
 def release(store, publication, evidence, flags, demo, stage):
@@ -129,6 +157,7 @@ def release(store, publication, evidence, flags, demo, stage):
         version=VERSION,
         mode=mode,
         flights=flags,
+        archives=archive_index(store, publication["coverage"]),
         revisions=revisions,
         feature=finding(rows, flags),
         lastSuccess=None if demo else store.setting("lastSuccess"),
@@ -139,19 +168,27 @@ def release(store, publication, evidence, flags, demo, stage):
     bundle = kit(evidence, report, publication["coverage"], investigation)
     publication["kit"] = write_artifact(store, bundle, "zip", v2=True)
     key = write_artifact(store, canonical(publication), "json", v2=True).split("/")[-1][:64]
-    validate_schema(store, key)
+    summary = {
+        "version": "aviation/summary-v1",
+        "edition": key,
+        "study": {**publication, "rows": [], "flights": []},
+        "rowCount": len(publication["rows"]),
+        "flightCount": len(publication["flights"]),
+    }
+    summary_key = write_artifact(store, canonical(summary), "json", v2=True).split("/")[-1][:64]
+    validate_schema(store, key, summary_key)
     pointer = store.v2 / ("candidate.json" if stage else "latest.json")
     if demo and pointer.exists() and current(store)["mode"] != "demo":
         raise ValueError("Use an isolated directory for the synthetic demo")
-    atomic(pointer, canonical({"version": VERSION, "asset": key}))
+    atomic(pointer, canonical({"version": VERSION, "asset": key, "summary": summary_key}))
     return publication
 
 
-def validate_schema(store, key):
+def validate_schema(store, key, summary_key):
     # Use exactly the deployed reader, including its arithmetic and URL checks.
     env = {k: os.environ[k] for k in ("PATH", "HOME", "TMPDIR") if k in os.environ}
     subprocess.run(
-        ["node", "--import", "tsx", "scripts/validate-publication.mjs", str(store.v2), key],
+        ["node", "--import", "tsx", "scripts/validate-publication.mjs", str(store.v2), key, summary_key],
         cwd=ROOT,
         env=env,
         check=True,
@@ -169,6 +206,18 @@ def current(store, candidate=False):
     return json.loads(data)
 
 
+def validate_kit(path, expected):
+    """Compare every file, allowing different ZIP compression implementations."""
+    with zipfile.ZipFile(path) as actual, zipfile.ZipFile(io.BytesIO(expected)) as reference:
+        if sorted(actual.namelist()) != sorted(reference.namelist()):
+            raise ValueError("Replay kit inventory mismatch")
+        for entry in reference.infolist():
+            if actual.getinfo(entry.filename).file_size != entry.file_size or actual.read(
+                entry.filename
+            ) != reference.read(entry):
+                raise ValueError("Replay kit differs from approved evidence")
+
+
 def qualify(store, publication):
     if (
         publication["mode"] != "official"
@@ -180,6 +229,8 @@ def qualify(store, publication):
 
     regression(publication)
     coverage = publication["coverage"]
+    if publication.get("archives") != archive_index(store, coverage):
+        raise ValueError("Missing or changed flight archive index")
     if len(coverage) < 36 or [c["month"] for c in coverage[-36:]] != months(coverage[-1]["month"], 36):
         raise ValueError("Missing 36-month report window")
     for c in coverage[-36:]:
@@ -220,4 +271,11 @@ def qualify(store, publication):
             active = store.editions(row["month"], kind)
             if (active and (not label or active[0]["sha"] != label["sha256"])) or (label and not active):
                 raise ValueError("Source edition changed since publication")
+    expected = kit(
+        [json.loads(path.read_bytes()) for path in files],
+        analysis.study(publication["rows"]),
+        coverage,
+        {"flights": publication["flights"], "feature": publication["feature"]},
+    )
+    validate_kit(store.v2 / "assets" / publication["kit"].rsplit("/", 1)[-1], expected)
     print("Qualified", len(files), "observations at", now())

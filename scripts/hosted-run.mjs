@@ -7,7 +7,7 @@ import {
   persist,
   assertUnpaused,
 } from "./hosted-state.mjs";
-import { checkDaily, remember } from "./hosted-discovery.mjs";
+import { checkDaily, remember, reportGap } from "./hosted-discovery.mjs";
 import { promote } from "./hosted-promote.mjs";
 
 const mode = process.argv[2];
@@ -52,41 +52,75 @@ const workerEnv = Object.fromEntries(
     .filter((k) => process.env[k] !== undefined)
     .map((k) => [k, process.env[k]]),
 );
-const run = (...args) => {
+const run = async (...args) => {
+  const started = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
   const p = spawnSync("bin/travelcanary", args, {
     stdio: "inherit",
     env: workerEnv,
   });
+  if (p.status === 2 && ["refresh", "discover"].includes(args[0])) {
+    const reason = spawnSync(
+      ".venv/bin/python",
+      ["-m", "aviation.gap", started],
+      { env: workerEnv, timeout: 10000, encoding: "utf8" },
+    );
+    await reportGap({
+      control,
+      token: publicToken,
+      problem: reason.stdout?.trim(),
+    });
+  }
   if (p.status !== 0) throw Error("Worker command failed: " + args[0]);
 };
 const fast = process.env.TRAVELCANARY_FAST_DISCOVERY === "true";
-const probe = (input) => spawnSync(".venv/bin/python", ["-m", "aviation.probe", input ? "check" : "inventory"], {
-  input, env: workerEnv, timeout: 180000, maxBuffer: 256*1024,
-});
+const probe = (input) =>
+  spawnSync(
+    ".venv/bin/python",
+    ["-m", "aviation.probe", input ? "check" : "inventory"],
+    {
+      input,
+      env: workerEnv,
+      timeout: 180000,
+      maxBuffer: 256 * 1024,
+    },
+  );
 async function work() {
   await assertUnpaused(control);
-  if (fast && mode === "discover" && await checkDaily({
-    store, control, token: publicToken, revision, probe: body=>probe(body).status===0,
-  })) {
+  if (
+    fast &&
+    mode === "discover" &&
+    (await checkDaily({
+      store,
+      control,
+      token: publicToken,
+      revision,
+      probe: (body) => probe(body).status === 0,
+    }))
+  ) {
     console.log("Current edition unchanged after validated discovery");
     return;
   }
   const etag = await restore(store, dir, { bootstrap: mode === "bootstrap" });
   await assertUnpaused(control);
-  run(mode === "bootstrap" ? "audit" : mode);
+  await run(mode === "bootstrap" ? "audit" : mode);
   await persist(store, dir, etag);
   await assertUnpaused(control);
-  run("qualify");
+  await run("qualify");
   await assertUnpaused(control);
   const id = await promote({
     directory: resolve(dir, "public/aviation/v2"),
     token: publicToken,
     bootstrap: mode === "bootstrap",
+    correction:
+      mode === "bootstrap" && process.env.TRAVELCANARY_CORRECTION_JSON
+        ? JSON.parse(process.env.TRAVELCANARY_CORRECTION_JSON)
+        : undefined,
   });
   console.log("Published verified edition " + id);
   if (fast && mode !== "bootstrap") {
     const inventory = probe();
-    if (inventory.status === 0) await remember(store, id, revision, inventory.stdout);
+    if (inventory.status === 0)
+      await remember(store, id, revision, inventory.stdout);
   }
 }
 try {

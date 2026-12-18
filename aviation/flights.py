@@ -75,9 +75,31 @@ def number(value: str) -> Fraction | None:
 def _flag(r, row, count, digest, issues, arrival, landings):
     # Only documented public BTS fields are carried forward. Limit values even
     # when the source archive includes unreviewed optional columns.
-    optional = ("ArrTime", "WheelsOn", "Div1Airport", "Div1WheelsOn", "Div1WheelsOff")
+    optional = (
+        "ArrTime",
+        "WheelsOn",
+        "Div1Airport",
+        "Div1WheelsOn",
+        "Div1WheelsOff",
+        "DepTime",
+        "WheelsOff",
+        "CRSArrTime",
+        "ArrDelay",
+        "Cancelled",
+        "Diverted",
+        "ArrDel15",
+        "DepDelay",
+        "ActualElapsedTime",
+        "CRSElapsedTime",
+        "AirTime",
+        "TaxiIn",
+        "TaxiOut",
+        "OriginCityName",
+        "DestCityName",
+        *(f"Div{i}{part}" for i in range(2, 6) for part in ("Airport", "WheelsOn", "WheelsOff")),
+    )
     fields = {key: row.get(key, "") for key in optional}
-    if any(len(value) > 32 for value in fields.values()):
+    if any(len(value) > (32 if key in optional[:5] else 128) for key, value in fields.items()):
         raise ValueError("oversized optional flight field")
     r["flagged"].append(
         {
@@ -117,6 +139,8 @@ def parse(path: Path, month: str) -> dict[str, dict]:
             "allocation_incomplete": 0,
             "allocation_missing": 0,
             "allocation_zero": 0,
+            "eligibleLate": 0,
+            "possibleReturns": 0,
             "allocation_other": 0,
             "flagged": [],
         }
@@ -266,6 +290,10 @@ def parse(path: Path, month: str) -> dict[str, dict]:
                 landings = number(row.get("DivAirportLandings", ""))
                 if landings == 9:
                     issues.append("air_return_code_9_without_cancellation_or_diversion")
+                if arrival >= 15 and flag == 1:
+                    r["eligibleLate"] += 1
+                    if landings == 9:
+                        r["possibleReturns"] += 1
                 if arrival >= 15:
                     causes = [number(row[c]) for c in CAUSES]
                     complete = all(c is not None and c >= 0 for c in causes)

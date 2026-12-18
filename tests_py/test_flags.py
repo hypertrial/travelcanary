@@ -50,6 +50,9 @@ def test_flagged_flights_distinguish_zero_missing_and_complete(tmp_path):
     result = flights.parse(path, "2026-06")["SOUTHWEST AIRLINES"]
     assert (result["allocation_zero"], result["allocation_missing"], result["allocation_other"]) == (1, 1, 0)
     assert result["allocation"]["CarrierDelay"] == "1"
+    assert result["eligibleLate"] == 3
+    assert result["possibleReturns"] == 1
+    assert result["flagged"][0]["sourceFields"]["ArrDel15"] == "1"
     zero, absent = result["flagged"]
     assert zero["csvRow"] == 2 and zero["arrivalDelay"] == "20"
     assert set(zero["issues"]) == {

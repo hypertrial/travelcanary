@@ -1,13 +1,9 @@
 import type { MetadataRoute } from "next";
-import { readV2 } from "@/lib/v2";
+import { approved, summaryForPage } from "@/lib/metadata";
 export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const study = await readV2().catch(() => null);
-  if (
-    process.env.TRAVELCANARY_INDEXABLE !== "true" ||
-    study?.mode !== "official"
-  )
-    return [];
+  const study = await summaryForPage().catch(() => null);
+  if (!approved(study)) return [];
   return [
     "",
     "/findings/southwest-delay-attribution",
