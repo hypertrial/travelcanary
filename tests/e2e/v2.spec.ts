@@ -24,14 +24,21 @@ test("verified edition supports exploration and permanent evidence", async ({
   if (study.flights.length) {
     const flight = study.flights[0];
     await page.getByLabel("Date, Airline, Flight, or Route").fill(flight.date);
-    await expect(page).toHaveURL(/q=/);
-    await expect(
-      page.getByRole("link", { name: "View Record" }).first(),
-    ).toBeVisible();
-    await page.getByRole("link", { name: "View Record" }).first().click();
+    const record = page.getByRole("link", { name: "View Record" }).first();
+    await expect(record).toHaveAttribute(
+      "href",
+      new RegExp(`[?&]q=${flight.date}(&|$)`),
+    );
+    await record.click();
+    await page.waitForURL(
+      (url) =>
+        url.pathname.endsWith(`/${flight.recordId}`) &&
+        url.searchParams.get("edition") === study.edition &&
+        url.searchParams.get("q") === flight.date,
+    );
     await expect(
       page.getByRole("heading", {
-        name: `${flight.carrier} ${flight.flight}`,
+        name: `${flight.carrier} ${flight.flight || "· Flight number missing"}`,
         exact: true,
       }),
     ).toBeVisible();
