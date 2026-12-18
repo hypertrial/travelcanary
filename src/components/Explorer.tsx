@@ -222,6 +222,9 @@ export default function Explorer({ study }: { study: Study }) {
       </div>
     );
   if (!data) return <p role="status">Loading explorer…</p>;
+  const monthlyParams = new URLSearchParams(params);
+  monthlyParams.set("edition", study.edition);
+  monthlyParams.set("section", "explore");
   return (
     <div className={styles.explorer}>
       <section>
@@ -566,7 +569,7 @@ export default function Explorer({ study }: { study: Study }) {
                       </div>
                     </dl>
                     <a
-                      href={`/airlines/${row.code}/${row.month}?${params.toString()}`}
+                      href={`/airlines/${row.code}/${row.month}?${monthlyParams}`}
                     >
                       Open Monthly Evidence
                     </a>{" "}

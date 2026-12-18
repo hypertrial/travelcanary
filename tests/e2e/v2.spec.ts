@@ -322,7 +322,33 @@ test("narrow monthly evidence and cited navigation remain usable", async ({
   await page.getByRole("link", { name: "Back to Explore" }).click();
   await expect(page.getByRole("searchbox")).toHaveValue("WN247");
   await expect(page).toHaveURL(/through=2026-10/);
+  await expect(page.getByLabel("Airline", { exact: true })).toHaveValue(
+    /SOUTHWEST/,
+  );
+  await expect(page.getByLabel("Month", { exact: true })).toHaveValue(
+    "2026-06",
+  );
   await page.goto("/missing-reader-page");
   await page.getByRole("link", { name: "View the Current Edition" }).click();
   await expect(page).toHaveURL("/");
+});
+
+test("monthly evidence preserves All Airlines and the displayed edition", async ({
+  page,
+  request,
+}) => {
+  const study = await (await request.get("/api/aviation/v2/latest")).json();
+  const month = "2026-06";
+  await page.goto("/?month=" + month);
+  const airline = page.getByLabel("Airline", { exact: true });
+  await expect(airline).toHaveValue("");
+  const results = page.locator("#flight-results");
+  const count = await results.innerText();
+  await page.getByRole("link", { name: "Open Monthly Evidence" }).click();
+  await expect(page).toHaveURL(new RegExp("edition=" + study.edition));
+  await page.getByRole("link", { name: "Back to Explore" }).click();
+  await expect(airline).toHaveValue("");
+  await expect(page.getByLabel("Month", { exact: true })).toHaveValue(month);
+  await expect(results).toHaveText(count);
+  await expect(page).toHaveURL(new RegExp("edition=" + study.edition));
 });
