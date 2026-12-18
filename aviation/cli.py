@@ -80,7 +80,7 @@ def doctor(offline):
         for url in (REGISTRY[max(REGISTRY)], sources.flight_url(max(REGISTRY))):
             try:
                 with build_opener(sources._OfficialRedirect()).open(
-                    Request(url, method="HEAD"), timeout=12
+                    Request(url, headers=sources.request_headers(url)), timeout=12
                 ) as response:
                     print(url, response.status)
             except OSError as exc:

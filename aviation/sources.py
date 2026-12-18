@@ -32,7 +32,8 @@ def request_headers(url: str) -> dict[str, str]:
     if path.endswith(".pdf"):
         accept = "application/pdf"
     elif path.endswith(".zip"):
-        accept = "application/zip, application/octet-stream"
+        # BTS returns 406 for ZIP-specific Accept values. Validate the archive on ingest.
+        accept = "*/*"
     else:
         accept = "text/html,application/xhtml+xml"
     return {"User-Agent": "TravelCanary/1.0 research", "Accept": accept}

@@ -205,6 +205,6 @@ def test_official_requests_negotiate_index_pdf_and_archive(monkeypatch, tmp_path
     assert [kind for kind, _ in seen] == [
         "text/html,application/xhtml+xml",
         "application/pdf",
-        "application/zip, application/octet-stream",
+        "*/*",
     ]
     assert all(agent == "TravelCanary/1.0 research" for _, agent in seen)
