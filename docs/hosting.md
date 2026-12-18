@@ -22,6 +22,10 @@ The worker restores and verifies the state, runs the selected command, persists 
 
 ## Routine CI scope
 
+Browser CI restores npm's download cache keyed by OS, architecture, Node pin and lockfile. Only successful main pushes save it. Installation, application build and browser tests have separate step timings. Cache hits never substitute for dependency installation, auditing or tests. Compare cold and warm runs before claiming savings.
+
+The default synthetic job uses the runner’s native builder and Compose. Leave `TRAVELCANARY_BUILDKIT_CACHE` unset. The first isolated cold run took 353 seconds, including 42 seconds of builder setup and teardown and 59 seconds of image export. A separately approved experiment can set the repository variable to `true` for a dedicated BuildKit builder. Only the dependency stage before application source is copied is exported to the GitHub cache, and only main pushes may write it. Its key includes the Dockerfile, dependency locks and toolchain inputs. The checks stage always executes separately, and the same builder loads the runtime image before Compose starts without rebuilding. Compare cold and warm hosted timings before relying on savings. Unset the variable to revert. Browser checks use Chromium’s headless shell, Firefox and WebKit.
+
 Pushes and same-repository pull requests authored and triggered by `mattfaltyn` with OWNER or MEMBER association that change only Markdown at the repository root or in `docs/` run the hosted scope and whitespace check. All other, mixed, empty, or indeterminate diffs run full synthetic and browser verification. Manual runs always run the full suite. This classification uses the complete Git diff and treats renames as deletion and addition. Local completion verification is still required.
 
 ## Synthetic browser evidence in CI
@@ -43,3 +47,7 @@ Restore both settings after recovery. Leave scheduling disabled during staging.
 See [daily discovery](discovery.md) for the optional conditional check and its rollout requirements.
 
 When conditional discovery is enabled, strict report discovery rejects ambiguous PDF links and conflicting URLs for a month. Daily and revision checks require discovery of every reviewed month in the active window and process that full window, including months retained beyond the requested count. The public source-check timestamp uses UTC whole seconds for monitor compatibility.
+
+If another local checkout is using the default browser port, run
+`PLAYWRIGHT_PORT=4398 scripts/verify` with an available port. The test server
+binds to loopback and never reuses an existing server.
