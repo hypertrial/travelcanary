@@ -1279,6 +1279,9 @@ summary:focus-visible {
 .disclosure {
   min-width: 0;
 }
+#explore-panel:has(> p[role="status"]) {
+  min-height: 100svh;
+}
 .flight-proof h3 {
   margin-top: 0;
 }
@@ -1617,6 +1620,10 @@ summary:focus-visible {
   }
 }
 @media (max-width: 370px) {
+  .headline .identity-line {
+    max-width: 18em;
+    text-wrap: balance;
+  }
   .actions button {
     font-size: 13px;
     padding: 8px 6px;
