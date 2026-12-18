@@ -27,6 +27,7 @@ ARG TRAVELCANARY_REPOSITORY=local
 LABEL org.opencontainers.image.source="https://github.com/$TRAVELCANARY_REPOSITORY" org.opencontainers.image.revision="$TRAVELCANARY_REVISION"
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 TRAVELCANARY_DATA=/data TRAVELCANARY_PUBLIC=/data/public TRAVELCANARY_REVISION=$TRAVELCANARY_REVISION
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates git poppler-utils zstd && rm -rf /var/lib/apt/lists/* && mkdir -p /data/public && chown -R node:node /data
+COPY --from=uv /uv /usr/local/bin/uv
 COPY --from=build /opt/uv/python /opt/uv/python
 COPY --from=build --chown=node:node /runtime /app
 USER node
