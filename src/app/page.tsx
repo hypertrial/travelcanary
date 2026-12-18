@@ -6,6 +6,7 @@ import {
 import Link from "next/link";
 
 import StudyView from "@/components/Study";
+import { ReaderFrame } from "@/components/ReaderFrame";
 import { checkStatus } from "@/lib/v2";
 
 export const dynamic = "force-dynamic";
@@ -26,26 +27,22 @@ export default async function Home({
     study = await readSummary(edition);
   } catch {
     return (
-      <main className="shell">
-        <section className="empty">
-          <div>
-            <h1>Publication Unavailable</h1>
-            <p>
-              The publication could not be validated or loaded. Please try again
-              later.
-            </p>
-            {edition ? (
-              <Link href="/">View the Current Edition</Link>
-            ) : (
-              <form action="/" method="get">
-                <button type="submit" className="primary-link">
-                  Try Again
-                </button>
-              </form>
-            )}
-          </div>
+      <ReaderFrame>
+        <section className="hero-v2">
+          <h1>Publication Unavailable</h1>
+          <p>
+            The publication could not be validated or loaded. Please try again
+            later.
+          </p>
+          {edition ? (
+            <Link href="/">View the Current Edition</Link>
+          ) : (
+            <form action="/" method="get">
+              <button type="submit">Try Again</button>
+            </form>
+          )}
         </section>
-      </main>
+      </ReaderFrame>
     );
   }
   if (study)
@@ -78,29 +75,25 @@ export default async function Home({
     );
   if (edition)
     return (
-      <main className="shell">
-        <section className="empty">
-          <div>
-            <h1>Edition Unavailable</h1>
-            <p>This cited edition could not be loaded.</p>
-            <Link href="/">View the Current Edition</Link>
-          </div>
+      <ReaderFrame>
+        <section className="hero-v2">
+          <h1>Edition Unavailable</h1>
+          <p>This cited edition could not be loaded.</p>
+          <Link href="/">View the Current Edition</Link>
         </section>
-      </main>
+      </ReaderFrame>
     );
   return (
-    <main className="shell">
-      <section className="empty">
-        <div>
-          <h1>No Aviation Edition Yet</h1>
-          <p>
-            Run <code>make demo</code> to explore synthetic records or{" "}
-            <code>bin/travelcanary backfill --months 36</code> for a research
-            study.
-          </p>
-          <Link href="/legacy">View Earlier Local Publications</Link>
-        </div>
+    <ReaderFrame>
+      <section className="hero-v2">
+        <h1>No Aviation Edition Yet</h1>
+        <p>
+          Run <code>make demo</code> to explore synthetic records or{" "}
+          <code>bin/travelcanary backfill --months 36</code> for a research
+          study.
+        </p>
+        <Link href="/legacy">View Earlier Local Publications</Link>
       </section>
-    </main>
+    </ReaderFrame>
   );
 }

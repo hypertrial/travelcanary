@@ -194,6 +194,20 @@ export default function StudyView({
               </strong>{" "}
               late Southwest arrivals had five explicit zeros.
             </p>
+            {f.late > 0 && (
+              <svg
+                viewBox="0 0 100 2"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <rect width="100" height="2" fill="var(--line-strong)" />
+                <rect
+                  width={100 * f.zero / f.late}
+                  height="2"
+                  fill="var(--danger)"
+                />
+              </svg>
+            )}
             <p className="caveat">
               All {fmt.format(f.zero)} also carry return code 9. A return or
               diversion could affect reporting requirements.{" "}
