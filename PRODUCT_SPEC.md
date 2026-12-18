@@ -23,3 +23,21 @@ Directive 41 introduces a sixth cause for 2027. The rule registry records the ch
 ## Release constraints
 
 Demo, research and official editions remain visibly distinct. Check all immutable artifacts and validate the manifest with the deployed schema before replacing a pointer. Preserve cited editions. A failed refresh retains the last valid edition, with freshness measured from the last successful source check. No automated deletion of originals or cited results. See docs/hosting.md for guarded promotion, spend controls and recovery.
+
+## Flagship acceptance
+
+Use the local TitanSkies b16cd15 dashboard as the read-only design reference. Compare the deployed dashboard separately. Keep a 1060 px centered reading width, dark #07121b ground, #f4f8f9 text, #a4bac8 secondary text, #233642 rules, #ffda60 canary accent and #7ed9ed calculation contrast. Use Manrope for headings and tabular figures, Inter for prose, visible keyboard focus, compact controls and Chicago title case. Pair the recorded and assigned minutes even at 320 px.
+
+    Canary and credit                       About   GitHub
+    Where Did the Delay Go?                 Period and frequency
+    Arrival delay | Assigned delay          Reporting caveat
+    Read the Finding
+    Check the Evidence
+    Explore Flights
+    Source coverage | Last checked          Supporting links
+
+Feature WN 247 LAS–SNA on June 1, 2026 permanently when supported by the edition. Keep monthly selection independent. Publish only values derived from checked records and distinguish research, official and synthetic data throughout. Explain possible exemptions beside the comparison. Use recorded ArrDel15=1, Cancelled=0 and Diverted=0 in a validated, consistently classified population for the monthly denominator. Count exactly five present zero-valued fields. Report missing causes, exclusions and possible air returns separately, retaining possible exemptions in the recorded rate. Never turn an unavailable population into a zero. Distinguish this rate from minutes, rounded monthly gaps and coverage. Derive events only from recorded fields, preserving raw values, chronology uncertainty, source location and rule version.
+
+Share edition-bound selections, filters, expanded sections and pagination. Restrict online search and exports to published flagged records. Keep complete population queries private and local. Retain cited v2 editions and legacy access. Bind new summary, search, trend, detail, replay and revision artifacts to the same publication. Reject changed claims pending explicit review. Reproduce source values with two independent Table 7A field extraction implementations. A reviewed reparse must preserve prior observations. No private originals, research state or generated publications in version control or app bundles.
+
+Verify with scripts/verify-fast, clean scripts/verify and a separate mandatory release suite. Require original-source reproduction and qualification, independent reviews, signed image checks when configured, clean Mac and multiarch Docker exercises, offline demo and replay, rollback, interrupted refresh, budget suspension, protected preview and two scheduled runs including a weekly sweep. Compare 320×568, 390×844, 430×932, 768×1024, 1280×800, 1440×900 and 1920×1080. Require WCAG 2.2 AA, keyboard, touch, 200% zoom and screen-reader review. Target LCP ≤2.5s, interaction and loaded filtering ≤200ms, CLS ≤0.1 and initial compressed study data ≤100 KB. Missing or inconclusive mandatory evidence blocks release. Keep tracking off. Obtain owner approval for claims, repository publication and cutover.
