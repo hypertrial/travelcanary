@@ -160,6 +160,13 @@ def normalized(store, edition, *, reparse=True):
     return result
 
 
+def flagged_records(groups, edition):
+    # Cached JSON has sorted keys. A fresh CSV can introduce carriers in any order.
+    for carrier in sorted(groups):
+        for flight in groups[carrier]["flagged"]:
+            yield {**flight, "url": edition["url"], "sha256": edition["sha"]}
+
+
 def inputs(store, *, flagged=None, reparse=True):
     coverage = []
     observations = []
@@ -196,9 +203,7 @@ def inputs(store, *, flagged=None, reparse=True):
             if flagged is not None:
                 if set(observations_for_flights) != {x["carrier"] for x in rows}:
                     raise ValueError("Reporting carrier sets differ")
-                for group in observations_for_flights.values():
-                    for flight in group["flagged"]:
-                        flagged.append({**flight, "url": edition["url"], "sha256": edition["sha"]})
+                flagged.extend(flagged_records(observations_for_flights, edition))
         for row in rows:
             carrier = row["carrier"]
             if r["kind"] == "report":

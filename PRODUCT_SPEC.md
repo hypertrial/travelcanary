@@ -57,3 +57,7 @@ Use the separate private hypertrial/travelcanary-vercel wrapper with its travelc
 ### Small-screen layout stability
 
 Keep the featured flight and date readable while fonts load at 320 CSS pixels. Reserve space for the open explorer while its data loads. Verify initial layout and delayed touch interactions on the protected official edition against a layout shift target of 0.1.
+
+### Reproduction order
+
+Publish flagged flights in month order, then canonical carrier name order, retaining CSV order within a carrier. Fresh extraction and the validated cache must produce identical ordered records. Check both paths and compare their complete release identities without relaxing the digest.

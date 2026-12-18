@@ -156,3 +156,17 @@ def test_parser_identity_tracks_locked_dependencies_and_pdf_binary(tmp_path, mon
     monkeypatch.setattr(archive.shutil, "which", lambda name: None)
     with pytest.raises(ValueError, match="Missing pdftotext"):
         archive.parser_key("report", sha)
+
+
+def test_flagged_order_matches_canonical_cache_without_reordering_source_rows():
+    import json
+
+    fresh = {
+        "SOUTHWEST AIRLINES": {"flagged": [{"csvRow": 4}, {"csvRow": 9}]},
+        "DELTA AIR LINES": {"flagged": [{"csvRow": 7}]},
+    }
+    cached = json.loads(archive.canonical(fresh))
+    edition = {"url": "https://www.transtats.bts.gov/example.zip", "sha": "a" * 64}
+    flights = list(publish.flagged_records(fresh, edition))
+    assert flights == list(publish.flagged_records(cached, edition))
+    assert [f["csvRow"] for f in flights] == [7, 4, 9]
