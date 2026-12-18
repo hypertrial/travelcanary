@@ -6,8 +6,8 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL("https://travelcanary.org"),
   title: {
-    default: "TravelCanary by Hypertrial",
-    template: "%s | TravelCanary by Hypertrial",
+    default: "TravelCanary by Hypertrial Labs",
+    template: "%s | TravelCanary by Hypertrial Labs",
   },
   description:
     "Explore independent checks of airline reliability statistics and the evidence behind each finding.",

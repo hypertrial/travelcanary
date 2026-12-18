@@ -9,7 +9,7 @@ test("verified edition supports exploration and permanent evidence", async ({
   test.skip(!response.ok(), "No v2 publication is available");
   const study = await response.json();
   await page.goto(`/?edition=${study.edition}`);
-  await expect(page).toHaveTitle("TravelCanary by Hypertrial");
+  await expect(page).toHaveTitle("TravelCanary by Hypertrial Labs");
   await expect(
     page.getByRole("heading", {
       name: study.feature ? "Where Did the Delay Go?" : "Follow the Evidence",
