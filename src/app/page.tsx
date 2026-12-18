@@ -11,7 +11,7 @@ import { checkStatus } from "@/lib/v2";
 export const dynamic = "force-dynamic";
 export const generateMetadata = information(
   "/",
-  "Where Did the Delay Go?",
+  "TravelCanary by Hypertrial",
   "Compare a flight’s recorded arrival delay with the minutes assigned to five causes. Examine the source fields and explore monthly patterns.",
 );
 export default async function Home({
