@@ -178,3 +178,33 @@ def test_multilevel_positioned_header_and_reordering():
     bad_text = text.replace("\n".join(heading), "\n".join(bad_heading))
     with pytest.raises(ValueError, match="headers"):
         reports._read_table(bad_text, "2026-09")
+
+
+def test_official_requests_negotiate_index_pdf_and_archive(monkeypatch, tmp_path):
+    seen = []
+
+    class Response(io.BytesIO):
+        status = 200
+        headers = {}
+
+        def geturl(self):
+            return self.url
+
+    class Opener:
+        def open(self, request, timeout):
+            seen.append((request.get_header("Accept"), request.get_header("User-agent")))
+            reply = Response(b"test")
+            reply.url = request.full_url
+            return reply
+
+    monkeypatch.setattr(sources, "build_opener", lambda *args: Opener())
+    base = "https://www.transportation.gov/"
+    assert sources._get(base + "reports", 100) == b"test"
+    sources.download(base + "ATCR.PDF", tmp_path / "report.pdf", 100)
+    sources.download(sources.flight_url("2026-10"), tmp_path / "archive.zip", 100)
+    assert [kind for kind, _ in seen] == [
+        "text/html,application/xhtml+xml",
+        "application/pdf",
+        "application/zip, application/octet-stream",
+    ]
+    assert all(agent == "TravelCanary/1.0 research" for _, agent in seen)

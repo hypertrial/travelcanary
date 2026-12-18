@@ -163,3 +163,36 @@ def test_independent_field_mapping_detects_primary_mapping_error(tmp_path, monke
     monkeypatch.setattr(reports, "_read_table", changed)
     with pytest.raises(ValueError, match="Independent 7A field extractors disagree"):
         reports.parse(pdf, "2026-09")
+
+
+def test_7a_cells_require_exact_column_order():
+    class Table:
+        rows = [type("Row", (), {"cells": [None] * 18})() for _ in range(3)]
+
+        def extract(self, **kwargs):
+            return [
+                ["CARRIER", *[" ".join(c) for c in reports.HEADER_COLUMNS]],
+                ["ALASKA AIRLINES", *(["100"] * 17)],
+                ["TOTAL", *(["100"] * 17)],
+            ]
+
+    class Page:
+        def find_tables(self):
+            return [Table()]
+
+    text, geometry, _ = reports._cell_table_page(Page(), "2025-04")
+    assert "ALASKA AIRLINES" in text
+    assert len(geometry) == 1
+
+    class Reordered(Table):
+        def extract(self, **kwargs):
+            rows = super().extract(**kwargs)
+            rows[0][2], rows[0][4] = rows[0][4], rows[0][2]
+            return rows
+
+    class BadPage:
+        def find_tables(self):
+            return [Reordered()]
+
+    with pytest.raises(ValueError, match="ambiguous 7A cell headers"):
+        reports._cell_table_page(BadPage(), "2025-04")

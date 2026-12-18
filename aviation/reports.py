@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import subprocess
+import xml.etree.ElementTree as ET
 from fractions import Fraction
 from pathlib import Path
 
@@ -233,7 +234,10 @@ def _read_reliability(text: str, month: str, table: str) -> dict[str, dict]:
 
 
 def _read_all(text: str, month: str) -> list[dict]:
-    rows = _read_table(text, month)
+    return _attach_reliability(_read_table(text, month), text, month)
+
+
+def _attach_reliability(rows: list[dict], text: str, month: str) -> list[dict]:
     tables = {}
     for table in ("1A", "6A"):
         try:
@@ -327,6 +331,7 @@ def _independent_7a(text: str, month: str) -> list[dict]:
         "late_aircraft_pct",
     )
     rows = []
+    totals = []
     for line in page.splitlines():
         tokens = line.split()
         if len(tokens) < 18:
@@ -349,11 +354,86 @@ def _independent_7a(text: str, month: str) -> list[dict]:
                 if not value.isdigit():
                     raise ValueError("independent 7A count format")
                 row[key] = int(value)
-        if name != "TOTAL":
+        if name == "TOTAL":
+            totals.append(row)
+        else:
             rows.append(row)
+    if len(totals) != 1 or any(
+        sum(row[key] for row in rows) != totals[0][key]
+        for key in ("scheduled", "on_time", "cancelled", "diverted")
+    ):
+        raise ValueError("independent 7A totals do not reconcile")
     if len(rows) < 5 or len({r["carrier"] for r in rows}) != len(rows):
         raise ValueError("independent 7A rows incomplete")
     return rows
+
+
+def _cell_table_page(
+    page, month: str
+) -> tuple[str, list[list[tuple[float, float, float, float] | None]], list[tuple[str, ...]]]:
+    """Validate the geometrically separated 7A column headings and rows."""
+    candidates = []
+    expected = [("CARRIER",), *HEADER_COLUMNS]
+    for table in page.find_tables():
+        cells = table.extract(y_tolerance=0.5, x_tolerance=1)
+        if not cells or any(len(row) != len(cells[0]) for row in cells):
+            continue
+        selected = [i for i in range(len(cells[0])) if any((row[i] or "").strip() for row in cells)]
+        if len(selected) != 18:
+            continue
+        cells = [[row[i] for i in selected] for row in cells]
+        header = [[] for _ in expected]
+        index = 0
+        for row in cells:
+            if row[1] and re.fullmatch(r"[\d,]+", row[1].strip()):
+                break
+            for i, cell in enumerate(row):
+                header[i].extend((cell or "").upper().split())
+            index += 1
+        header[0] = [word.rstrip("*") for word in header[0] if not word.isdigit()]
+        actual = [tuple(c) for c in header]
+        variants = [
+            expected,
+            [
+                ("FLIGHT", "OPERATIONS", "SCHEDULED"),
+                ("FLIGHT", "OPERATIONS", "SCHEDULED"),
+                *HEADER_COLUMNS[1:],
+            ],
+        ]
+        if actual not in variants:
+            continue
+        rows = []
+        pending_total = None
+        for row in cells[index:]:
+            if not (row[0] or "").strip() and all(row[1:]):
+                pending_total = row[1:]
+                continue
+            if (row[0] or "").strip() == "TOTAL" and pending_total:
+                if row[1] and row[1].replace(",", "") != pending_total[0].replace(",", ""):
+                    raise ValueError("inconsistent split 7A total")
+                row = ["TOTAL", *pending_total]
+            if any(cell is None for cell in row):
+                raise ValueError("incomplete geometrically separated 7A row")
+            name = re.sub(r"^\d+\s+", "", row[0].strip())
+            rows.append(" ".join([name, *(" ".join(cell.split()) for cell in row[1:])]))
+            if re.fullmatch(r"TOTAL\d*", name, re.I):
+                break
+        candidates.append((rows, [[row.cells[i] for i in selected] for row in table.rows[:index]], actual))
+    if len(candidates) != 1:
+        raise ValueError("unrecognized or ambiguous 7A cell headers")
+    expected_date = f"{MONTHS[int(month[-2:]) - 1]} {month[:4]}"
+    return (
+        "\n".join(
+            [
+                "TABLE 7A. CAUSES OF DELAY BY REPORTING OPERATING CARRIER",
+                expected_date,
+                "CARRIER " + " ".join(" ".join(c) for c in HEADER_COLUMNS),
+                *candidates[0][0],
+            ]
+        ),
+        candidates[0][1],
+        candidates[0][2],
+    )
 
 
 def parse(path: Path, month: str) -> list[dict]:
@@ -375,26 +455,60 @@ def parse(path: Path, month: str) -> list[dict]:
                         if "headers" in str(exc):
                             pages[index] = document.pages[index].extract_text(layout=True, x_density=4) or ""
         first = "\f".join(pages)
+        cell_fallback = False
         try:
             a = _read_all(first, month)
         except ValueError as exc:
             if "headers" not in str(exc):
                 raise
-            # Plain text collapses the spaces between multi-line labels. Restore
-            # physical x positions on the candidate pages before checking order.
-            pages = first.split("\f")
-            for index, text in enumerate(pages):
-                if "CAUSES OF DELAY" in text.upper():
-                    pages[index] = document.pages[index].extract_text(layout=True, x_density=4) or ""
+            expected_date = f"{MONTHS[int(month[-2:]) - 1]} {month[:4]}"
+            indexes = [
+                i
+                for i, text in enumerate(pages)
+                if re.search(r"TABLE\s+7A\.", text, re.I)
+                and "CAUSES OF DELAY" in " ".join(text.upper().split())
+                and expected_date in " ".join(text.upper().split())
+            ]
+            if len(indexes) != 1:
+                raise ValueError("expected exactly one dated table 7A") from exc
+            index = indexes[0]
+            pages[index], header_cells, expected_header = _cell_table_page(document.pages[index], month)
             a = _read_all("\f".join(pages), month)
+            cell_fallback = True
     result = subprocess.run(
         ["pdftotext", "-layout", str(path), "-"], capture_output=True, check=True, timeout=45
     )
     second = result.stdout.decode("utf-8", "strict")
+    if cell_fallback:
+        bbox = subprocess.run(
+            ["pdftotext", "-bbox-layout", str(path), "-"], capture_output=True, check=True, timeout=45
+        ).stdout
+        xml = ET.fromstring(bbox)
+        xml_pages = xml.findall(".//{*}page")
+        if len(xml_pages) <= index:
+            raise ValueError("independent 7A geometry unavailable")
+        words = xml_pages[index].findall(".//{*}word")
+        columns = [[] for _ in range(18)]
+        for row in header_cells:
+            for col, cell in enumerate(row):
+                if cell is None:
+                    continue
+                x0, top, x1, bottom = cell
+                found = []
+                for word in words:
+                    left, upper, right, lower = (
+                        float(word.attrib[k]) for k in ("xMin", "yMin", "xMax", "yMax")
+                    )
+                    if x0 <= (left + right) / 2 < x1 and top <= (upper + lower) / 2 < bottom:
+                        found.append((upper, left, word.text or ""))
+                columns[col].extend(value for _, _, value in sorted(found))
+        columns[0] = [word.rstrip("*") for word in columns[0] if not word.isdigit()]
+        if [tuple(" ".join(c).upper().split()) for c in columns] != expected_header:
+            raise ValueError("independent 7A cell headings disagree")
     independent = _independent_7a(second, month)
     if [{k: v for k, v in r.items() if k != "reliability"} for r in a] != independent:
         raise ValueError("Independent 7A field extractors disagree")
-    b = _read_all(second, month)
+    b = _read_all(second, month) if not cell_fallback else _attach_reliability(independent, second, month)
     if [{k: v for k, v in r.items() if k != "reliability"} for r in a] != [
         {k: v for k, v in r.items() if k != "reliability"} for r in b
     ]:

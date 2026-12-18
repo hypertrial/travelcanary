@@ -43,6 +43,7 @@ def test_unchanged_requires_direct_matching_304(monkeypatch, status, response_ur
     class Opener:
         def open(self, request, timeout):
             assert request.get_header("If-none-match") == '"same"'
+            assert request.get_header("Accept") == "application/pdf"
             raise HTTPError(response_url, status, "response", headers, None)
 
     monkeypatch.setattr(probe, "build_opener", lambda *args: Opener())

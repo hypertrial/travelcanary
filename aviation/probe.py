@@ -26,7 +26,7 @@ def unchanged(url, tag):
         or parsed.password
     ):
         return False
-    req = Request(url, headers={"If-None-Match": tag, "User-Agent": "TravelCanary/1.0 research"})
+    req = Request(url, headers={**sources.request_headers(url), "If-None-Match": tag})
     try:
         with build_opener(sources._OfficialRedirect()).open(req, timeout=30):
             return False

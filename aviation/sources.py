@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+import json
 import logging
 import os
 import re
@@ -25,11 +26,23 @@ class _OfficialRedirect(HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
+def request_headers(url: str) -> dict[str, str]:
+    """Request the actual source format, including on conditional reads."""
+    path = urlparse(url).path.lower()
+    if path.endswith(".pdf"):
+        accept = "application/pdf"
+    elif path.endswith(".zip"):
+        accept = "application/zip, application/octet-stream"
+    else:
+        accept = "text/html,application/xhtml+xml"
+    return {"User-Agent": "TravelCanary/1.0 research", "Accept": accept}
+
+
 def _get(url: str, limit: int) -> bytes:
     parsed = urlparse(url)
     if parsed.scheme != "https" or parsed.hostname not in ALLOWED or parsed.username or parsed.password:
         raise ValueError("unapproved source URL")
-    request = Request(url, headers={"User-Agent": "TravelCanary/1.0 research"})
+    request = Request(url, headers=request_headers(url))
     with build_opener(_OfficialRedirect()).open(request, timeout=30) as response:
         final = urlparse(response.geturl())
         if final.scheme != "https" or final.hostname not in ALLOWED:
@@ -52,7 +65,7 @@ def download(url: str, dest: Path, max_bytes: int) -> str | None:
     dest.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=dest.parent, prefix=".download-")
     try:
-        request = Request(url, headers={"User-Agent": "TravelCanary/1.0 research"})
+        request = Request(url, headers=request_headers(url))
         with (
             os.fdopen(fd, "wb") as out,
             build_opener(_OfficialRedirect()).open(request, timeout=30) as response,
@@ -100,8 +113,8 @@ def flight_urls(month: str) -> list[str]:
 def discover(*, strict=False) -> dict[str, str]:
     """Find reports through official annual listings and detail pages.
 
-    Discovery is deliberately conservative: only detail titles that name the
-    flight-data month and point to exactly one PDF are considered.
+    Use explicit delay periods or direct links to reviewed PDFs. A report
+    publication month alone does not identify its flight-data month.
     """
     months = {
         name.lower(): i
@@ -123,7 +136,15 @@ def discover(*, strict=False) -> dict[str, str]:
             1,
         )
     }
+    reviewed = json.loads(Path(__file__).with_name("releases.json").read_text())
+    direct = {url: month for month, url in reviewed.items()}
     found = {}
+
+    def remember(month, url):
+        if month in found and found[month] != url:
+            raise ValueError(f"Conflicting report URLs for {month}")
+        found[month] = url
+
     for year in range(date.today().year - 4, date.today().year + 1):
         index = f"https://www.transportation.gov/resources/individuals/aviation-consumer-protection/air-travel-consumer-reports-{year}"
         source = ""
@@ -143,6 +164,20 @@ def discover(*, strict=False) -> dict[str, str]:
             page = urljoin(index, html.unescape(href))
             if urlparse(page).hostname not in ALLOWED or page == index:
                 continue
+            if urlparse(page).path.lower().endswith(".pdf"):
+                if page in direct:
+                    remember(direct[page], page)
+                else:
+                    # A named issue older than the study cannot cover a study month.
+                    issue = re.match(
+                        r"^([A-Za-z]+)\s+(20\d\d)\s+Air Travel Consumer Report", title.strip(), re.I
+                    )
+                    if issue and issue[1].lower() in months:
+                        if f"{issue[2]}-{months[issue[1].lower()]:02d}" < min(reviewed):
+                            continue
+                    if year >= int(min(reviewed)[:4]):
+                        raise ValueError("Unreviewed direct report link")
+                continue
             try:
                 detail = _get(page, MAX_INDEX).decode("utf-8", "replace")
             except (OSError, ValueError) as exc:
@@ -152,7 +187,11 @@ def discover(*, strict=False) -> dict[str, str]:
                 continue
             plain = html.unescape(re.sub("<[^>]+>", " ", detail))
             match = re.search(
-                r"Flight\s+Delays\s*:\s*(" + "|".join(months) + r")\s+(20\d\d)", plain, re.IGNORECASE
+                r"Flight\s+Delays\s*:\s*("
+                + "|".join(months)
+                + r")(?:(?:\s+and\s+|\s*/\s*)January\s*[-–]\s*\1)?\s+(20\d\d)\b",
+                plain,
+                re.IGNORECASE,
             )
             pdfs = {
                 urljoin(page, html.unescape(x))
@@ -162,11 +201,8 @@ def discover(*, strict=False) -> dict[str, str]:
             if match:
                 month = f"{match.group(2)}-{months[match.group(1).lower()]:02d}"
                 if len(pdfs) != 1:
-                    if strict:
+                    if strict or month >= min(reviewed):
                         raise ValueError(f"Ambiguous report PDFs for {month}")
                     continue
-                pdf = pdfs.pop()
-                if strict and month in found and found[month] != pdf:
-                    raise ValueError(f"Conflicting report URLs for {month}")
-                found[month] = pdf
+                remember(month, pdfs.pop())
     return found

@@ -358,8 +358,7 @@ class Store:
             window = [m for m in active_window if m >= "2023-01"]
         if daily or refresh:
             ok = ok and max(discovered, default="") >= end
-            if os.environ.get("TRAVELCANARY_FAST_DISCOVERY") == "true":
-                ok = ok and all(m in discovered for m in active_window if m >= "2023-01")
+            ok = ok and all(m in discovered for m in active_window if m >= "2023-01")
             if ok:
                 self.set("lastDiscovery", now())
         for m in reversed(window):
