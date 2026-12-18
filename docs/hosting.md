@@ -22,6 +22,10 @@ The worker restores and verifies the state, runs the selected command, persists 
 
 ## Routine CI scope
 
+Browser CI restores npm's download cache keyed by OS, architecture, Node pin and lockfile. Only successful main pushes save it. Installation, application build and browser tests have separate step timings. Cache hits never substitute for dependency installation, auditing or tests. Compare cold and warm runs before claiming savings.
+
+The synthetic job uses a dedicated BuildKit builder. Only the dependency stage before application source is copied is exported to the GitHub cache, and only main pushes may write it. Its key includes the Dockerfile, dependency locks and toolchain inputs. The checks stage always executes separately, and the same builder loads the runtime image before Compose starts without rebuilding. Compare cold and warm hosted timings before relying on savings.
+
 Pushes and same-repository pull requests authored and triggered by `mattfaltyn` with OWNER or MEMBER association that change only Markdown at the repository root or in `docs/` run the hosted scope and whitespace check. All other, mixed, empty, or indeterminate diffs run full synthetic and browser verification. Manual runs always run the full suite. This classification uses the complete Git diff and treats renames as deletion and addition. Local completion verification is still required.
 
 ## Synthetic browser evidence in CI

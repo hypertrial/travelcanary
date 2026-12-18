@@ -39,14 +39,28 @@ jobs:
         run: |
           echo "attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
           node scripts/ci-scope.mjs
-      - name: Build and check synthetic fixtures
-        # Keep the Lean toolchain in BuildKit cache only. Compose loads the runtime image.
+      - name: Set up isolated BuildKit builder
         if: steps.scope.outputs.full == 'true'
-        run: docker build --target checks --output=type=cacheonly --progress=plain .
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - name: Prepare dependency-only BuildKit cache
+        if: steps.scope.outputs.full == 'true'
+        env:
+          DOCKER_BUILD_RECORD_UPLOAD: "false"
+        uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6
+        with:
+          context: .
+          target: dependencies
+          cache-from: type=gha,scope=aviation-deps-${{ hashFiles('Dockerfile', '.nvmrc', 'package-lock.json', 'pyproject.toml', 'uv.lock', 'scripts/lean-toolchain', 'tools/next-eslint-glob/**') }}
+          cache-to: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && format('type=gha,scope=aviation-deps-{0},mode=min,ignore-error=true', hashFiles('Dockerfile', '.nvmrc', 'package-lock.json', 'pyproject.toml', 'uv.lock', 'scripts/lean-toolchain', 'tools/next-eslint-glob/**')) || '' }}
+      - name: Build and check synthetic fixtures
+        # Keep the Lean toolchain in BuildKit cache only. Load only the runtime image.
+        if: steps.scope.outputs.full == 'true'
+        run: docker buildx build --target checks --output=type=cacheonly --progress=plain .
       - name: Check container startup
         if: steps.scope.outputs.full == 'true'
         run: |
-          docker compose up -d --build
+          docker buildx build --target runtime --load --tag travelcanary:local .
+          docker compose up -d --no-build
           docker compose ps -a
           # Docker can reset the connection while Next.js is still binding its port.
           curl --fail --silent --show-error --retry 20 --retry-all-errors --retry-delay 1 \
@@ -85,6 +99,13 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
           node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Restore npm download cache
+        id: npm-cache
+        uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809 # v4.2.4
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.nvmrc', 'package-lock.json') }}
       - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
         with:
           name: synthetic-${{ github.run_id }}-${{ needs.synthetic.outputs.attempt }}
@@ -93,9 +114,20 @@ jobs:
         env:
           PRODUCER_ATTEMPT: ${{ needs.synthetic.outputs.attempt }}
         run: node scripts/ci-synthetic.mjs verify .travelcanary/aviation/public
-      - run: |
+      - name: Install browser dependencies
+        run: |
           npm ci --no-audit --no-fund
           npm run check:audit
           npx playwright install --with-deps chromium firefox webkit
+      - name: Build browser application
+        run: |
           npm run build
+      - name: Run browser tests
+        run: |
           npm run test:e2e
+      - name: Save npm download cache from trusted main
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.npm-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809 # v4.2.4
+        with:
+          path: ~/.npm
+          key: ${{ steps.npm-cache.outputs.cache-primary-key }}
