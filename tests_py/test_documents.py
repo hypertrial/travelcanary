@@ -149,3 +149,17 @@ def test_unrecognized_ranking_headers_do_not_invalidate_7a(tmp_path, table, fiel
         rows = reports._read_all("\f".join(pages), "2026-09")
         assert len(rows) == 5
         assert all(r["reliability"][field + "_source_status"] == "UNAVAILABLE" for r in rows)
+
+
+def test_independent_field_mapping_detects_primary_mapping_error(tmp_path, monkeypatch):
+    pdf = make_pdf(tmp_path / "report.pdf", rankings=False)
+    original = reports._read_table
+
+    def changed(text, month):
+        rows = original(text, month)
+        rows[0]["weather"], rows[0]["nas"] = 3, 5
+        return rows
+
+    monkeypatch.setattr(reports, "_read_table", changed)
+    with pytest.raises(ValueError, match="Independent 7A field extractors disagree"):
+        reports.parse(pdf, "2026-09")

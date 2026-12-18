@@ -2,6 +2,18 @@ import Link from "next/link";
 import { EditionNotice, FlightEvidence } from "@/components/Evidence";
 import { readV2 } from "@/lib/v2";
 export const dynamic = "force-dynamic";
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ carrier: string; flight: string; date: string }>;
+}) {
+  const { carrier, flight, date } = await params;
+  return {
+    title: carrier + " " + flight + " · " + date,
+    description:
+      "Review the reported times, delay attribution and checks for this flight record.",
+  };
+}
 export default async function FlightPage({
   params,
   searchParams,
@@ -15,7 +27,10 @@ export default async function FlightPage({
   searchParams: Promise<{ edition?: string }>;
 }) {
   const key = await params;
-  const { edition } = await searchParams;
+  const query = await searchParams;
+  const { edition } = query;
+  const back = new URLSearchParams(query);
+  back.set("section", "explore");
   const study = await readV2(edition).catch(() => null);
   const flight = study?.flights.find(
     (f) =>
@@ -26,14 +41,7 @@ export default async function FlightPage({
   );
   return (
     <main className="shell story-shell">
-      <Link
-        className="story-back"
-        href={
-          edition
-            ? `/?edition=${encodeURIComponent(edition)}#explore`
-            : "/#explore"
-        }
-      >
+      <Link className="story-back" href={`/?${back}#explore`}>
         ← Back to Explore
       </Link>
       {study && <EditionNotice mode={study.mode} />}
@@ -64,7 +72,7 @@ export default async function FlightPage({
               View the Airline Month →
             </Link>
           </header>
-          <FlightEvidence flight={flight} />
+          <FlightEvidence flight={flight} edition={study.edition} />
           <p>
             <Link
               href={`/findings/southwest-delay-attribution?edition=${study.edition}`}

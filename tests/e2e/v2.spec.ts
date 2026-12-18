@@ -11,10 +11,10 @@ test("verified edition supports exploration and permanent evidence", async ({
   await page.goto(`/?edition=${study.edition}`);
   await expect(
     page.getByRole("heading", {
-      name: study.feature ? "Where Did the Delay Go?" : "Follow the Evidence.",
+      name: study.feature ? "Where Did the Delay Go?" : "Follow the Evidence",
     }),
   ).toBeVisible();
-  await page.getByText("Search Flagged Flights").click();
+  await page.getByRole("button", { name: "Explore Flights" }).click();
   await expect(
     page.getByText(
       `${study.flights.length.toLocaleString("en-US")} matching records`,
@@ -29,7 +29,10 @@ test("verified edition supports exploration and permanent evidence", async ({
     ).toBeVisible();
     await page.getByRole("link", { name: "View Record" }).first().click();
     await expect(
-      page.getByRole("heading", { name: `${flight.carrier} ${flight.flight}` }),
+      page.getByRole("heading", {
+        name: `${flight.carrier} ${flight.flight}`,
+        exact: true,
+      }),
     ).toBeVisible();
   }
   await page.goto(`/?edition=${study.edition}`);
@@ -67,7 +70,7 @@ test("the suggested flight search works and the crossover distinguishes the rate
     }
   }
   await page.goto("/");
-  await page.getByText("Search Flagged Flights").click();
+  await page.getByRole("button", { name: "Explore Flights" }).click();
   if (study.flights.some((f: { flight: string }) => f.flight === "")) {
     await page
       .getByRole("combobox", { name: "Rule", exact: true })
@@ -75,13 +78,11 @@ test("the suggested flight search works and the crossover distinguishes the rate
     await page.getByRole("link", { name: "View Record" }).first().click();
     await expect(page).toHaveURL(/\/unreported\/[a-f0-9]{64}\?edition=/);
     await expect(
-      page.getByRole("heading", { name: /Flight number missing/ }),
+      page.getByRole("heading", { name: /Flight number missing/, level: 1 }),
     ).toBeVisible();
-    await expect(
-      page.getByText(/The source leaves the flight number blank/),
-    ).toBeVisible();
+    await expect(page.getByText(/The flight number is blank/)).toBeVisible();
     await page.goto("/");
-    await page.getByText("Search Flagged Flights").click();
+    await page.getByRole("button", { name: "Explore Flights" }).click();
   }
   await page.getByLabel("Date, Airline, Flight, or Route").fill("WN 247");
   await expect(
@@ -100,6 +101,7 @@ test("the suggested flight search works and the crossover distinguishes the rate
     ).toBeVisible();
   }
   if (study.feature.scenario) {
+    await page.getByRole("button", { name: "Check the Evidence" }).click();
     await page.getByText("Explore Cancellation Sensitivity").click();
     await page
       .getByRole("slider")
@@ -122,13 +124,13 @@ test("explorer recovers from a failed request and restores a shared filter", asy
     { times: 1 },
   );
   await page.goto("/");
-  await page.getByText("Search Flagged Flights").click();
+  await page.getByRole("button", { name: "Explore Flights" }).click();
   await expect(
     page.getByRole("alert").filter({ hasText: "Explorer data" }),
   ).toBeVisible();
   await expect(page.getByText("0 matching records")).toHaveCount(0);
   await page.getByRole("button", { name: "Try Again" }).click();
-  await expect(page.locator("#explore summary").first()).toBeFocused();
+  await expect(page.locator("#explore")).toBeFocused();
   const query = page.getByRole("searchbox");
   await expect(query).toBeVisible();
   const depth = await page.evaluate(() => history.length);
@@ -140,11 +142,136 @@ test("explorer recovers from a failed request and restores a shared filter", asy
   await page.getByRole("button", { name: "Clear Filters" }).click();
   await expect(query).toHaveValue("");
   await expect(query).toBeFocused();
-  await page.getByText("Compare Airline Months").click();
+  await page.getByText("Monthly Rates and Coverage Table").click();
   await expect(
     page.getByRole("region", { name: "Monthly Count Gaps" }),
   ).toHaveAttribute("tabindex", "0");
   expect(
-    (await new AxeBuilder({ page }).include("#explore").analyze()).violations,
+    (await new AxeBuilder({ page }).include("#explore-panel").analyze())
+      .violations,
   ).toEqual([]);
+});
+
+test("explorer preserves the selected record and offers exports", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Explore Flights" }).click();
+  const search = page.getByRole("searchbox");
+  await search.fill("WN 247");
+  await page
+    .getByRole("button", { name: "Select", exact: true })
+    .first()
+    .click();
+  await expect(
+    page.getByRole("region", { name: "Selected Flight" }),
+  ).toBeVisible();
+  await expect(page).toHaveURL(/selected=/);
+  await page.reload();
+  await expect(search).toHaveValue("WN 247");
+  await expect(
+    page.getByRole("region", { name: "Selected Flight" }),
+  ).toBeVisible();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download Filtered CSV" }).click();
+  expect((await download).suggestedFilename()).toMatch(/\.csv$/);
+  await page.getByRole("link", { name: "View Record" }).first().click();
+  await expect(page).toHaveURL(/edition=/);
+  await expect(
+    page.getByRole("link", { name: "Download Flight JSON" }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Back to Explore" }).click();
+  await expect(search).toHaveValue("WN 247");
+  await expect(
+    page.getByRole("region", { name: "Selected Flight" }),
+  ).toBeVisible();
+});
+
+test("monthly chart and chronology are keyboard operable", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Explore Flights" }).click();
+  const chart = page.getByRole("group", {
+    name: "Monthly zero-cause rate chart",
+  });
+  const month = chart.getByRole("button").first();
+  await month.focus();
+  await page.keyboard.press("Enter");
+  await expect(month).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("ArrowRight");
+  await expect(chart.getByRole("button").nth(1)).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.getByRole("button", { name: "Clear Filters" }).click();
+  await page
+    .getByRole("button", { name: "Select", exact: true })
+    .first()
+    .click();
+  const selected = page.getByRole("region", { name: "Selected Flight" });
+  const event = selected.getByRole("button", { name: /Recorded Departure/ });
+  await event.focus();
+  await page.keyboard.press("Enter");
+  await expect(event).toHaveAttribute("aria-pressed", "true");
+});
+
+test("homepage fits the seven target viewports", async ({ page }) => {
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [430, 932],
+    [768, 1024],
+    [1280, 800],
+    [1440, 900],
+    [1920, 1080],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await expect(
+      page.getByRole("heading", { name: "Where Did the Delay Go?" }),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      `${width}×${height}`,
+    ).toBeLessThanOrEqual(width);
+  }
+});
+
+test("a desktop month selection stays visible on a narrow screen", async ({
+  page,
+  request,
+}) => {
+  const study = await (await request.get("/api/aviation/v2/latest")).json();
+  const month = study.coverage[0].month;
+  const through = study.coverage.at(-1).month;
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto(
+    `/?edition=${study.edition}&carrier=WN&month=${month}&through=${through}&section=explore`,
+  );
+  await expect(
+    page
+      .getByRole("group", { name: "Monthly zero-cause rate chart" })
+      .getByRole("button", { name: new RegExp("^" + month) }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    page.getByRole("combobox", { name: "Airline", exact: true }),
+  ).toHaveValue(/SOUTHWEST/);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+});
+
+test("unavailable cited editions cannot silently switch to current data", async ({
+  page,
+}) => {
+  await page.goto("/?edition=" + "0".repeat(64));
+  await expect(
+    page.getByRole("heading", { name: "Publication Unavailable" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "View the Current Edition" }),
+  ).toBeVisible();
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    "content",
+    /noindex/,
+  );
 });

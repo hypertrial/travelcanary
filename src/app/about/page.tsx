@@ -1,15 +1,19 @@
+import { information, summaryForPage as readSummary } from "@/lib/metadata";
 import Link from "next/link";
-import { readV2 } from "@/lib/v2";
 import { EditionNotice } from "@/components/Evidence";
 export const dynamic = "force-dynamic";
-export const metadata = { title: "About" };
+export const generateMetadata = information(
+  "/about",
+  "About",
+  "Meet TravelCanary, Hypertrial’s independent study of U.S. aviation statistics.",
+);
 export default async function About({
   searchParams,
 }: {
   searchParams: Promise<{ edition?: string }>;
 }) {
   const { edition } = await searchParams;
-  const study = await readV2(edition).catch(() => null);
+  const study = await readSummary(edition).catch(() => null);
   return (
     <main className="shell info-shell">
       <section className="hero-v2">

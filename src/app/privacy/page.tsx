@@ -1,15 +1,19 @@
+import { information, summaryForPage as readSummary } from "@/lib/metadata";
 import Link from "next/link";
-import { readV2 } from "@/lib/v2";
 import { EditionNotice } from "@/components/Evidence";
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Privacy" };
+export const generateMetadata = information(
+  "/privacy",
+  "Privacy",
+  "Learn how TravelCanary handles flight searches and network requests.",
+);
 export default async function Privacy({
   searchParams,
 }: {
   searchParams: Promise<{ edition?: string }>;
 }) {
   const { edition } = await searchParams;
-  const study = await readV2(edition).catch(() => null);
+  const study = await readSummary(edition).catch(() => null);
   return (
     <main className="shell info-shell">
       <section className="hero-v2">

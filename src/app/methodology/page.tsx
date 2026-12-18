@@ -1,15 +1,19 @@
+import { information, summaryForPage as readSummary } from "@/lib/metadata";
 import Link from "next/link";
-import { readV2 } from "@/lib/v2";
 import { EditionNotice } from "@/components/Evidence";
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Methodology" };
+export const generateMetadata = information(
+  "/methodology",
+  "Methodology",
+  "Read the assumptions behind the flight, rounding and reconciliation checks and how to replay them.",
+);
 export default async function Methodology({
   searchParams,
 }: {
   searchParams: Promise<{ edition?: string }>;
 }) {
   const { edition } = await searchParams;
-  const study = await readV2(edition).catch(() => null);
+  const study = await readSummary(edition).catch(() => null);
   return (
     <main className="shell info-shell">
       <section className="hero-v2">

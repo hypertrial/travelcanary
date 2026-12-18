@@ -1,7 +1,12 @@
+import { information, summaryForPage as readSummary } from "@/lib/metadata";
 import Link from "next/link";
 import { EditionNotice, FlightEvidence } from "@/components/Evidence";
-import { readV2 } from "@/lib/v2";
 export const dynamic = "force-dynamic";
+export const generateMetadata = information(
+  "/findings/southwest-delay-attribution",
+  "Where Did the Delay Go? The Southwest Finding",
+  "Inspect Southwest flight 247 and the March through October 2026 comparison, its reporting assumptions and supporting evidence.",
+);
 const fmt = new Intl.NumberFormat("en-US");
 export default async function FindingPage({
   searchParams,
@@ -9,7 +14,7 @@ export default async function FindingPage({
   searchParams: Promise<{ edition?: string }>;
 }) {
   const { edition } = await searchParams;
-  const study = await readV2(edition).catch(() => null);
+  const study = await readSummary(edition).catch(() => null);
   const feature = study?.feature;
   return (
     <main className="shell story-shell">
@@ -44,7 +49,7 @@ export default async function FindingPage({
               same flights.
             </p>
           </header>
-          <FlightEvidence flight={feature.flight} />
+          <FlightEvidence flight={feature.flight} edition={study.edition} />
           <section className="evidence-card">
             <p className="eyebrow">The Monthly Reports</p>
             <h2>Two Different Measurements</h2>
@@ -94,7 +99,7 @@ export default async function FindingPage({
                 does not establish cancellations.
               </p>
             )}
-            <Link href={`/?edition=${study.edition}#evidence`}>
+            <Link href={`/?edition=${study.edition}&section=evidence#evidence`}>
               Explore the Sensitivity Test →
             </Link>
           </section>

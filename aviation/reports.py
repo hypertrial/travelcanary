@@ -294,6 +294,68 @@ def _read_all(text: str, month: str) -> list[dict]:
     return rows
 
 
+def _independent_7a(text: str, month: str) -> list[dict]:
+    """Independently map Poppler's rows to the reviewed 7A column order."""
+    date = f"{MONTHS[int(month[-2:]) - 1]} {month[:4]}"
+    pages = [
+        (i, page)
+        for i, page in enumerate(text.split("\f"), 1)
+        if re.search(r"TABLE\s+7A\.", page, re.I)
+        and "CAUSES OF DELAY" in page.upper()
+        and date in page.upper()
+    ]
+    if len(pages) != 1 or "REPORTING OPERATING CARRIER" not in pages[0][1].upper():
+        raise ValueError("independent 7A page unavailable")
+    page_number, page = pages[0]
+    keys = (
+        "scheduled",
+        "on_time",
+        "on_time_pct",
+        "cancelled",
+        "cancelled_pct",
+        "diverted",
+        "diverted_pct",
+        "carrier_delay",
+        "carrier_delay_pct",
+        "weather",
+        "weather_pct",
+        "nas",
+        "nas_pct",
+        "security",
+        "security_pct",
+        "late_aircraft",
+        "late_aircraft_pct",
+    )
+    rows = []
+    for line in page.splitlines():
+        tokens = line.split()
+        if len(tokens) < 18:
+            continue
+        values = tokens[-17:]
+        if not all(re.fullmatch(r"[0-9,]+(?:\.[0-9]+)?", value) for value in values):
+            continue
+        name = " ".join(tokens[:-17])
+        name = re.sub(r"[0-9]+$", "", name).strip()
+        if not re.fullmatch(r"[A-Z][A-Z .-]+", name):
+            continue
+        row = {"carrier": name, "month": month, "page": page_number}
+        for key, value in zip(keys, values, strict=True):
+            value = value.replace(",", "")
+            if key.endswith("_pct"):
+                if not re.fullmatch(r"[0-9]+\.[0-9]{2}", value):
+                    raise ValueError("independent 7A percentage format")
+                row[key] = str(int(value.split(".")[0])) + "." + value.split(".")[1]
+            else:
+                if not value.isdigit():
+                    raise ValueError("independent 7A count format")
+                row[key] = int(value)
+        if name != "TOTAL":
+            rows.append(row)
+    if len(rows) < 5 or len({r["carrier"] for r in rows}) != len(rows):
+        raise ValueError("independent 7A rows incomplete")
+    return rows
+
+
 def parse(path: Path, month: str) -> list[dict]:
     if path.stat().st_size > 50_000_000 or path.read_bytes()[:5] != b"%PDF-":
         raise ValueError("invalid or oversized PDF")
@@ -329,6 +391,9 @@ def parse(path: Path, month: str) -> list[dict]:
         ["pdftotext", "-layout", str(path), "-"], capture_output=True, check=True, timeout=45
     )
     second = result.stdout.decode("utf-8", "strict")
+    independent = _independent_7a(second, month)
+    if [{k: v for k, v in r.items() if k != "reliability"} for r in a] != independent:
+        raise ValueError("Independent 7A field extractors disagree")
     b = _read_all(second, month)
     if [{k: v for k, v in r.items() if k != "reliability"} for r in a] != [
         {k: v for k, v in r.items() if k != "reliability"} for r in b

@@ -1,15 +1,23 @@
+import { information, summaryForPage as readSummary } from "@/lib/metadata";
 import Link from "next/link";
 import { EditionNotice } from "@/components/Evidence";
-import { readV2 } from "@/lib/v2";
+import { readCorrections, checkStatus } from "@/lib/v2";
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Coverage" };
+export const generateMetadata = information(
+  "/coverage",
+  "Source Coverage",
+  "Check which DOT reports and BTS flight archives are available and inspect the source editions and revisions.",
+);
 export default async function Coverage({
   searchParams,
 }: {
   searchParams: Promise<{ edition?: string }>;
 }) {
   const { edition } = await searchParams;
-  const study = await readV2(edition).catch(() => null);
+  const study = await readSummary(edition).catch(() => null);
+  const corrections =
+    study?.mode === "official" ? await readCorrections().catch(() => null) : [];
+  const status = study ? await checkStatus(study, !!edition) : null;
   return (
     <main className="shell info-shell">
       <section className="hero-v2">
@@ -53,10 +61,50 @@ export default async function Coverage({
         {study && (
           <>
             <h2>Source Checks and Revisions</h2>
+            {status?.gap && (
+              <p role="status">
+                {status.gap} The previous edition remains available.
+              </p>
+            )}
             <p>
-              Last successful source check {study.lastSuccess || "unavailable"}.
-              Edition generated {study.generatedAt}.
+              Last successful source check{" "}
+              {status?.last || study.lastSuccess || "unavailable"}. Edition
+              generated {study.generatedAt}.
             </p>
+            <p>
+              <a href={"/api/aviation/v2/manifest?edition=" + study.edition}>
+                Download Source Manifest
+              </a>
+              {" · "}
+              <a href={study.kit}>Download Replay Kit</a>
+            </p>
+            <h2>Published Corrections</h2>
+            {corrections === null ? (
+              <p role="alert">Correction history is unavailable.</p>
+            ) : corrections.length === 0 ? (
+              <p>No published corrections recorded.</p>
+            ) : (
+              corrections.map((c) => (
+                <article key={c.edition}>
+                  <h3>{c.sourceChange}</h3>
+                  <p>{c.explanation}</p>
+                  <p>
+                    <a href={"/?edition=" + c.previous}>
+                      Original Publication ·{" "}
+                      {c.originalPublishedAt.slice(0, 10)}
+                    </a>{" "}
+                    · {c.previousResult}
+                  </p>
+                  <p>
+                    <a href={"/?edition=" + c.edition}>
+                      Revision · {c.revisedAt.slice(0, 10)}
+                    </a>{" "}
+                    · {c.newResult}
+                  </p>
+                </article>
+              ))
+            )}
+            <h2>Source Editions</h2>
             {study.revisions.length ? (
               <ul>
                 {study.revisions.map((r, i) => (

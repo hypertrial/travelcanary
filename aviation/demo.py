@@ -23,6 +23,11 @@ def samples(store, flagged):
                     "Div1WheelsOn",
                     "Div1WheelsOff",
                     "ArrTime",
+                    "DepTime",
+                    "WheelsOff",
+                    "CRSArrTime",
+                    "OriginCityName",
+                    "DestCityName",
                     "WheelsOn",
                 }
             ),
@@ -61,8 +66,13 @@ def samples(store, flagged):
                         Div1Airport="LAS" if missing else "",
                         Div1WheelsOn="0800" if missing else "",
                         Div1WheelsOff="0815" if missing else "",
-                        ArrTime="0845",
-                        WheelsOn="0840",
+                        DepTime="0745" if delay == 45 else "0705",
+                        WheelsOff="0750" if delay == 45 else "0710",
+                        ArrTime="0845" if delay == 45 else "0805",
+                        WheelsOn="0840" if delay == 45 else "0800",
+                        CRSArrTime="0800",
+                        OriginCityName="Las Vegas, NV",
+                        DestCityName="Santa Ana, CA",
                     )
                 )
             r = dict(

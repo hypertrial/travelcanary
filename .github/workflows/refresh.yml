@@ -49,10 +49,11 @@ jobs:
       - name: Process and conditionally publish
         env:
           TRAVELCANARY_FAST_DISCOVERY: ${{ vars.TRAVELCANARY_FAST_DISCOVERY }}
+          TRAVELCANARY_CORRECTION_JSON: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'bootstrap' && vars.TRAVELCANARY_CORRECTION_JSON || '' }}
           MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || (github.event.schedule == '37 7 * * 0' && 'refresh' || 'discover') }}
           PUBLIC_BLOB_READ_WRITE_TOKEN: ${{ secrets.PUBLIC_BLOB_READ_WRITE_TOKEN }}
           PRIVATE_BLOB_READ_WRITE_TOKEN: ${{ secrets.PRIVATE_BLOB_READ_WRITE_TOKEN }}
           CONTROL_BLOB_READ_WRITE_TOKEN: ${{ secrets.CONTROL_BLOB_READ_WRITE_TOKEN }}
           TRAVELCANARY_REVISION: ${{ vars.TRAVELCANARY_APPROVED_SHA }}
         run: |
-          docker run --rm -e TRAVELCANARY_FAST_DISCOVERY -e PUBLIC_BLOB_READ_WRITE_TOKEN -e PRIVATE_BLOB_READ_WRITE_TOKEN -e CONTROL_BLOB_READ_WRITE_TOKEN -e TRAVELCANARY_REVISION travelcanary-worker node scripts/hosted-run.mjs "$MODE"
+          docker run --rm -e TRAVELCANARY_FAST_DISCOVERY -e TRAVELCANARY_CORRECTION_JSON -e PUBLIC_BLOB_READ_WRITE_TOKEN -e PRIVATE_BLOB_READ_WRITE_TOKEN -e CONTROL_BLOB_READ_WRITE_TOKEN -e TRAVELCANARY_REVISION travelcanary-worker node scripts/hosted-run.mjs "$MODE"

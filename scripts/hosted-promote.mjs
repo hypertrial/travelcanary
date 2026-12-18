@@ -1,4 +1,5 @@
 /** Guarded publication of qualified, immutable v2 output. No credentials are stored here. */
+import { deepStrictEqual } from "node:assert";
 import { createHash } from "node:crypto";
 import { readFile, readdir, lstat } from "node:fs/promises";
 import path from "node:path";
@@ -29,7 +30,14 @@ async function bytes(result, limit) {
 function parsePointer(data) {
   const p = JSON.parse(data);
   if (
-    Object.keys(p).sort().join(",") !== "asset,version" ||
+    ![
+      "asset,version",
+      "asset,summary,version",
+      "asset,corrections,version",
+      "asset,corrections,summary,version",
+    ].includes(Object.keys(p).sort().join(",")) ||
+    (p.summary !== undefined && !/^[a-f0-9]{64}$/.test(p.summary)) ||
+    (p.corrections !== undefined && !/^[a-f0-9]{64}$/.test(p.corrections)) ||
     p.version !== "aviation/v2" ||
     !/^[a-f0-9]{64}$/.test(p.asset)
   )
@@ -72,6 +80,57 @@ function reportClaim(row) {
     row.sha256,
   ]);
 }
+// Bind approval to every substantive candidate field while ignoring generated timestamps
+// and derived content-addressed links that can change during reproduction.
+export function correctionDigest(study) {
+  const volatile = new Set([
+    "generatedAt",
+    "lastSuccess",
+    "retrieved",
+    "observed",
+    "kit",
+    "evidence",
+  ]);
+  const normalize = (value) =>
+    Array.isArray(value)
+      ? value.map(normalize)
+      : value && typeof value === "object"
+        ? Object.fromEntries(
+            Object.keys(value)
+              .filter((k) => !volatile.has(k))
+              .sort()
+              .map((k) => [k, normalize(value[k])]),
+          )
+        : value;
+  return hash(JSON.stringify(normalize(study)));
+}
+function validCorrectionEntry(e) {
+  const keys = [
+    "edition",
+    "explanation",
+    "newResult",
+    "originalPublishedAt",
+    "previous",
+    "previousResult",
+    "revisedAt",
+    "sourceChange",
+  ];
+  return (
+    e &&
+    Object.keys(e).sort().join(",") === keys.sort().join(",") &&
+    /^[a-f0-9]{64}$/.test(e.previous) &&
+    /^[a-f0-9]{64}$/.test(e.edition) &&
+    [e.originalPublishedAt, e.revisedAt].every(
+      (x) =>
+        typeof x === "string" &&
+        /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z$/.test(x) &&
+        Number.isFinite(Date.parse(x)),
+    ) &&
+    [e.explanation, e.sourceChange, e.previousResult, e.newResult].every(
+      (x) => typeof x === "string" && x.trim().length > 0 && x.length <= 4000,
+    )
+  );
+}
 export function checkHistorical(previous, next) {
   const id = (row) => row.month + "/" + row.carrier;
   const rows = new Map(next.rows.map((row) => [id(row), row]));
@@ -83,8 +142,17 @@ export function checkHistorical(previous, next) {
     if (prior.flightStatus && prior.flightStatus !== "UNAVAILABLE") {
       covered.add(prior.month + "/" + prior.code);
       if (
-        ["flightStatus", "zero", "matched", "fits"].some(
-          (key) => prior[key] !== updated[key],
+        [
+          "flightStatus",
+          "zero",
+          "matched",
+          "fits",
+          "eligibleLate",
+          "possibleReturns",
+          "missingCauses",
+          "directive",
+        ].some(
+          (key) => Object.hasOwn(prior, key) && prior[key] !== updated[key],
         )
       )
         throw Error("Flight comparison changed: " + id(prior));
@@ -105,6 +173,15 @@ export function checkHistorical(previous, next) {
     )
       throw Error("New flag on previously checked flight population");
   }
+  const archives = new Map((next.archives || []).map((a) => [a.month, a]));
+  for (const old of previous.archives || []) {
+    const current = archives.get(old.month);
+    if (
+      !current ||
+      ["sha256", "url", "origin"].some((key) => old[key] !== current[key])
+    )
+      throw Error("Historical archive changed: " + old.month);
+  }
   if (JSON.stringify(previous.feature) !== JSON.stringify(next.feature))
     throw Error("Featured claim changed");
 }
@@ -118,12 +195,15 @@ export async function promote({
   directory,
   token,
   bootstrap = false,
+  correction,
   api = { get, put },
 }) {
   if (!token) throw Error("Missing public store token");
   const ref = parsePointer(
     await regular(path.join(directory, "latest.json"), 1024),
   );
+  if (ref.corrections)
+    throw Error("Candidate cannot supply correction history");
   const names = await readdir(path.join(directory, "assets"));
   const assets = new Map();
   for (const name of names) {
@@ -138,6 +218,17 @@ export async function promote({
   const manifest = assets.get(ref.asset + ".json");
   if (!manifest) throw Error("Missing manifest");
   const study = parseStudy(manifest);
+  if (ref.summary) {
+    const body = assets.get(ref.summary + ".json");
+    if (!body) throw Error("Missing summary");
+    deepStrictEqual(JSON.parse(body), {
+      version: "aviation/summary-v1",
+      edition: ref.asset,
+      study: { ...study, rows: [], flights: [] },
+      rowCount: study.rows.length,
+      flightCount: study.flights.length,
+    });
+  }
   for (const link of [study.kit, ...study.rows.map((r) => r.evidence)]) {
     if (
       typeof link !== "string" ||
@@ -155,6 +246,7 @@ export async function promote({
   if (!current && !bootstrap)
     throw Error("Bootstrap requires separate approval");
   const etag = current?.blob?.etag;
+  let previousCorrections = [];
   if (current) {
     if (typeof etag !== "string" || !etag.trim() || etag.trim() === "*")
       throw Error("Missing or invalid publication ETag");
@@ -169,10 +261,86 @@ export async function promote({
     );
     if (hash(oldData) !== oldPointer.asset)
       throw Error("Existing manifest digest mismatch");
-    if (!bootstrap) checkHistorical(parseStudy(oldData), study);
+    if (oldPointer.corrections) {
+      const oldLog = await bytes(
+        await api.get(root + "assets/" + oldPointer.corrections + ".json", {
+          access: "public",
+          token,
+          useCache: false,
+        }),
+        8 * 1024 ** 2,
+      );
+      if (hash(oldLog) !== oldPointer.corrections)
+        throw Error("Correction history digest mismatch");
+      const parsed = JSON.parse(oldLog);
+      if (
+        Object.keys(parsed).sort().join(",") !== "entries,version" ||
+        parsed.version !== 1 ||
+        !Array.isArray(parsed.entries) ||
+        parsed.entries.length > 10000 ||
+        parsed.entries.some((e) => !validCorrectionEntry(e))
+      )
+        throw Error("Invalid correction history");
+      previousCorrections = parsed.entries;
+      ref.corrections = oldPointer.corrections;
+    }
+    try {
+      checkHistorical(parseStudy(oldData), study);
+    } catch (error) {
+      if (
+        !/^(Historical claim changed|Flight comparison changed|Historical flight changed|New flag on previously checked flight population|Historical archive changed|Featured claim changed)/.test(
+          String(error?.message),
+        ) ||
+        !bootstrap ||
+        !correction ||
+        correction.previous !== oldPointer.asset ||
+        correction.candidateDigest !== correctionDigest(study) ||
+        ![
+          correction.explanation,
+          correction.sourceChange,
+          correction.previousResult,
+          correction.newResult,
+        ].every(
+          (x) =>
+            typeof x === "string" && x.trim().length > 0 && x.length <= 4000,
+        )
+      )
+        throw error;
+      const log = Buffer.from(
+        JSON.stringify({
+          version: 1,
+          entries: [
+            ...previousCorrections,
+            {
+              previous: oldPointer.asset,
+              edition: ref.asset,
+              originalPublishedAt: parseStudy(oldData).generatedAt,
+              revisedAt: new Date().toISOString(),
+              explanation: correction.explanation,
+              sourceChange: correction.sourceChange,
+              previousResult: correction.previousResult,
+              newResult: correction.newResult,
+            },
+          ],
+        }),
+      );
+      if (
+        previousCorrections.length >= 10000 ||
+        log.length > 8 * 1024 ** 2 ||
+        !validCorrectionEntry(JSON.parse(log).entries.at(-1))
+      )
+        throw Error("Invalid correction history");
+      const correctionId = hash(log);
+      assets.set(correctionId + ".json", log);
+      ref.corrections = correctionId;
+    }
   }
   const required = new Set([
     ref.asset + ".json",
+    ...(ref.summary ? [ref.summary + ".json"] : []),
+    ...(ref.corrections && assets.has(ref.corrections + ".json")
+      ? [ref.corrections + ".json"]
+      : []),
     study.kit.split("/").at(-1),
     ...study.rows.map((r) => r.evidence.split("/").at(-1)),
   ]);

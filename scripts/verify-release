@@ -1,0 +1,28 @@
+#!/bin/sh
+# This gate reads a disposable scientific store. Reproduction stages a candidate.
+set -eu
+cd "$(dirname "$0")/.."
+. scripts/node-env
+: "${TRAVELCANARY_DATA:?Set TRAVELCANARY_DATA to a disposable copy of the qualified source store}"
+: "${TRAVELCANARY_RELEASE_URL:?Set the protected candidate URL}"
+: "${TRAVELCANARY_RELEASE_ATTESTATION:?Set the release evidence record path}"
+TRAVELCANARY_RELEASE_SHA=$(git rev-parse HEAD)
+export TRAVELCANARY_RELEASE_SHA
+unset TRAVELCANARY_PUBLIC TRAVELCANARY_BLOB_ORIGIN TRAVELCANARY_REVISION
+[ -z "$(git status --porcelain)" ] || { echo 'Release verification requires a clean revision' >&2; exit 1; }
+[ -d "$TRAVELCANARY_DATA/private/originals" ] || { echo 'Missing original-source store' >&2; exit 1; }
+[ -f "$TRAVELCANARY_RELEASE_ATTESTATION" ] || { echo 'Missing release evidence record' >&2; exit 1; }
+bin/travelcanary qualify
+bin/travelcanary reproduce --study launch-v1
+TRAVELCANARY_RELEASE_EDITION=$(node scripts/release-identity.mjs)
+export TRAVELCANARY_RELEASE_EDITION
+kit=$(TRAVELCANARY_DATA="$TRAVELCANARY_DATA" .venv/bin/python -c 'from aviation.archive import Store; from aviation.study import current; s=Store(); print(s.v2 / "assets" / current(s)["kit"].split("/")[-1])')
+temp=$(mktemp -d "${TMPDIR:-/tmp}/travelcanary-release.XXXXXXXX")
+trap 'rm -rf "$temp"' EXIT HUP INT TERM
+.venv/bin/python scripts/release-evidence.py "$kit" "$temp"
+(cd "$temp" && PYTHONPATH="$OLDPWD" "$OLDPWD/.venv/bin/python" "$OLDPWD/scripts/replay.py")
+npm run build
+npx playwright test --config playwright.release.config.ts --forbid-only
+[ "$(git rev-parse HEAD)" = "$TRAVELCANARY_RELEASE_SHA" ]
+[ -z "$(git status --porcelain)" ]
+printf 'Automated release checks passed for %s. Verify the referenced human evidence before approval.\n' "$TRAVELCANARY_RELEASE_SHA"

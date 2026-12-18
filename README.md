@@ -57,3 +57,11 @@ In Explore Flights, search flagged records by ISO date, route, airline or flight
 The v2 API provides [health](http://127.0.0.1:3142/api/aviation/v2/health), latest, revisions and digest-addressed assets under /api/aviation/v2. A citation with an edition digest remains bound to its source version. /api/healthz reports process availability only.
 
 The MIT license applies to the code. DOT and BTS data remain subject to their source terms. Manrope and Inter are self-hosted using Fontsource packages with their included licenses.
+
+## Inspect an edition
+
+The homepage reads a digest-checked summary. Opening Explore Flights loads the flagged records for that edition. Search by airline, airport, route, date or flight number. A chart selection uses the recorded late-arrival flags and keeps possible return exemptions visible. Choose a result, then copy the URL to restore the month, filters, page, flight and open section. Check the Evidence also offers a permanent link to the featured record.
+
+Download a flight JSON and pass its path to `bin/travelcanary replay` for the identity and exact delay arithmetic. The digest detects altered content. To authenticate the source, compare the archive hash with the edition’s source manifest and inspect the indicated CSV row. Monthly JSON contains the full solver models. Unpacked replay kits include separate SMT-LIB queries.
+
+Read the [parity audit](docs/parity.md), [scientific checks and migration](docs/science.md), [correction procedure](docs/corrections.md) and [mandatory release checks](docs/release-gate.md). Local verification and qualification for publication have separate entry points. Never supply hosting credentials to a demonstration.

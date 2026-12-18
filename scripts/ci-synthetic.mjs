@@ -1,3 +1,4 @@
+import { deepStrictEqual } from "node:assert";
 import { createHash } from "node:crypto";
 import { readFile, readdir, lstat, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -42,6 +43,12 @@ for (const name of names.sort()) {
 const study = JSON.parse(await readFile(path.join(assets, pointer.asset + ".json")));
 if (study.mode !== "demo" || study.revision !== revision || !Array.isArray(study.rows) || !study.rows.length || study.rows.some((r) => r.source !== "synthetic") || !Array.isArray(study.flights) || study.flights.some((f) => f.url)) throw Error("Not synthetic evidence");
 const required = new Set([pointer.asset+".json"]);
+if (pointer.summary !== undefined) {
+  if (!/^[a-f0-9]{64}$/.test(pointer.summary) || !Object.hasOwn(files, pointer.summary + ".json")) throw Error("Missing summary");
+  const summary = JSON.parse(await readFile(path.join(assets, pointer.summary + ".json")));
+  deepStrictEqual(summary, {version:"aviation/summary-v1", edition:pointer.asset, study:{...study,rows:[],flights:[]}, rowCount:study.rows.length, flightCount:study.flights.length});
+  required.add(pointer.summary + ".json");
+}
 for (const [link, ext] of [[study.kit,"zip"], ...study.rows.map(r=>[r.evidence,"json"])]) {
   if (typeof link !== "string" || link !== "/api/aviation/v2/assets/"+path.basename(link) || !link.endsWith("."+ext) || !Object.hasOwn(files,path.basename(link))) throw Error("Unbound evidence");
   required.add(path.basename(link));

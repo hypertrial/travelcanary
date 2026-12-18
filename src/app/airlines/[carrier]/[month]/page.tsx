@@ -2,6 +2,26 @@ import Link from "next/link";
 import { EditionNotice } from "@/components/Evidence";
 import { readV2 } from "@/lib/v2";
 export const dynamic = "force-dynamic";
+const verdict = {
+  SAT: "Compatible under the stated assumptions",
+  UNSAT: "Incompatible under the stated assumptions",
+  UNKNOWN: "Inconclusive",
+  UNAVAILABLE: "Insufficient applicable evidence",
+  TIMEOUT: "Verification did not complete",
+  ERROR: "Verification failed",
+};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ carrier: string; month: string }>;
+}) {
+  const { carrier, month } = await params;
+  return {
+    title: carrier + " · " + month,
+    description:
+      "Review this airline’s monthly counts, reconciliation and solver evidence.",
+  };
+}
 export default async function AirlinePage({
   params,
   searchParams,
@@ -21,7 +41,7 @@ export default async function AirlinePage({
         className="story-back"
         href={
           edition
-            ? `/?edition=${encodeURIComponent(edition)}#explore`
+            ? `/?edition=${encodeURIComponent(edition)}&section=explore&month=${encodeURIComponent(key.month)}&carrier=${encodeURIComponent(key.carrier)}#explore`
             : "/#explore"
         }
       >
@@ -82,14 +102,18 @@ export default async function AirlinePage({
               </table>
             </div>
             <p>
-              Half-unit allowance · {row.checks.counts} <br />
-              One-unit allowance · {row.checks.wide} <br />
-              Percentage allowance · {row.checks.percentages}
+              Half-unit allowance · {verdict[row.checks.counts]} (
+              {row.checks.counts}) <br />
+              One-unit allowance · {verdict[row.checks.wide]} ({row.checks.wide}
+              ) <br />
+              Percentage allowance · {verdict[row.checks.percentages]} (
+              {row.checks.percentages})
             </p>
             <p>
               {row.matched ? (
                 <>
-                  The four population totals agree with the flight archive.{" "}
+                  The four population totals agree with the flight archive. That
+                  does not prove the same individual flights were counted.{" "}
                   {row.zero} late arrivals have all-zero cause fields. Using
                   complete records, {row.fits} of {row.causes.length} cause
                   totals fit within half a flight equivalent.
@@ -97,7 +121,8 @@ export default async function AirlinePage({
               ) : (
                 "A complete flight comparison is unavailable for this population."
               )}{" "}
-              Full attribution result · {row.flightStatus}
+              Full attribution result · {verdict[row.flightStatus]} (
+              {row.flightStatus})
             </p>
             <p>
               Reported on time {row.on_time.toLocaleString("en-US")} · Canceled{" "}
@@ -109,7 +134,9 @@ export default async function AirlinePage({
               On-time rank {row.onTimeRank ?? "unavailable"}. Ranks compare the
               reporting carriers in this month.
             </p>
-            <a href={row.evidence}>Download Evidence</a>
+            <a href={row.evidence}>Download Monthly JSON and Solver Queries</a>
+            {" · "}
+            <a href={study?.kit}>Replay Kit with SMT-LIB Files</a>
             {" · "}
             <Link href={`/methodology?edition=${study?.edition}`}>
               How to Read These Checks

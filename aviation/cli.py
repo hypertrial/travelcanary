@@ -121,6 +121,10 @@ def main():
         verify.controls()
         return 0
     if a.command == "replay":
+        from .record import replay_flight
+
+        if replay_flight(a.path):
+            return 0
         files = sorted(a.path.glob("*.json")) if a.path.is_dir() else [a.path]
         if not files:
             raise ValueError("No evidence records")
