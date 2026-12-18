@@ -60,7 +60,7 @@ The MIT license applies to the code. DOT and BTS data remain subject to their so
 
 ## Inspect an edition
 
-The homepage reads a digest-checked summary. Opening Explore Flights loads the flagged records for that edition. Search by airline, airport, route, date or flight number. A chart selection uses the recorded late-arrival flags and keeps possible return exemptions visible. Choose a result, then copy the URL to restore the month, filters, page, flight and open section. Check the Evidence also offers a permanent link to the featured record.
+The homepage reads a digest-checked summary. Opening Explore Flights loads the flagged records for that edition. Search by airline, airport, route, date or flight number. A chart selection uses the recorded late-arrival flags and keeps possible return exemptions visible. Choose a result, then copy the URL to restore the month, filters, page, flight and open section. Open Monthly Evidence shows the airline plotted on the chart. Back to Explore restores your search. Using the Month filter keeps All Airlines selected if you have not chosen a carrier. Selecting a point on the chart filters by both airline and month. From a direct monthly link, Back to Explore defaults to that airline and month. Check the Evidence also offers a permanent link to the featured record.
 
 Download a flight JSON and pass its path to `bin/travelcanary replay` for the identity and exact delay arithmetic. The digest detects altered content. To authenticate the source, compare the archive hash with the edition’s source manifest and inspect the indicated CSV row. Monthly JSON contains the full solver models. Unpacked replay kits include separate SMT-LIB queries.
 

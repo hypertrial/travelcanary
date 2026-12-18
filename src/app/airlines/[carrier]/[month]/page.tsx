@@ -34,9 +34,12 @@ export default async function AirlinePage({
   const query = await searchParams;
   const { edition } = query;
   const back = new URLSearchParams(query);
+  // An omitted carrier in Explore means All Airlines, even on a single-airline chart.
+  if (back.get("section") !== "explore" && !back.has("carrier")) {
+    back.set("carrier", key.carrier);
+  }
   back.set("section", "explore");
   if (!back.has("month")) back.set("month", key.month);
-  if (!back.has("carrier")) back.set("carrier", key.carrier);
   const study = await readV2(edition).catch(() => null);
   const row = study?.rows.find(
     (r) => r.code === key.carrier && r.month === key.month,
