@@ -1,7 +1,13 @@
 import { defineConfig } from "@playwright/test";
+const port = Number(process.env.PLAYWRIGHT_PORT ?? 3141);
+if (!Number.isInteger(port) || port < 1024 || port > 65535) {
+  throw new Error("Invalid PLAYWRIGHT_PORT");
+}
+const baseURL = `http://127.0.0.1:${port}`;
+
 export default defineConfig({
   testDir: "tests/e2e",
-  use: { baseURL: "http://127.0.0.1:3141", trace: "retain-on-failure" },
+  use: { baseURL, trace: "retain-on-failure" },
   projects: [
     ...(process.platform === "linux" || process.env.TRAVELCANARY_FIREFOX === "1"
       ? [
@@ -24,8 +30,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "npm run start -- -p 3141",
-    url: "http://127.0.0.1:3141/api/healthz",
+    command: `npm run start -- -H 127.0.0.1 -p ${port}`,
+    url: `${baseURL}/api/healthz`,
     reuseExistingServer: false,
   },
 });

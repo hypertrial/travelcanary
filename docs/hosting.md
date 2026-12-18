@@ -47,3 +47,7 @@ Restore both settings after recovery. Leave scheduling disabled during staging.
 See [daily discovery](discovery.md) for the optional conditional check and its rollout requirements.
 
 When conditional discovery is enabled, strict report discovery rejects ambiguous PDF links and conflicting URLs for a month. Daily and revision checks require discovery of every reviewed month in the active window and process that full window, including months retained beyond the requested count. The public source-check timestamp uses UTC whole seconds for monitor compatibility.
+
+If another local checkout is using the default browser port, run
+`PLAYWRIGHT_PORT=4398 scripts/verify` with an available port. The test server
+binds to loopback and never reuses an existing server.
