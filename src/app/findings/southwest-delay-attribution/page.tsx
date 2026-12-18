@@ -82,9 +82,10 @@ export default async function FindingPage({
               The flight record shows a landing back at the origin, another
               takeoff and a final arrival. That sequence suggests the flight
               continued. Under BTS guidance, a completed air return would
-              normally be a diversion, which can explain why no cause minutes
-              were required. Yet the record marks neither a diversion nor a
-              cancellation. The original airline submission and the history of
+              normally be a diversion. If the reporting exemption applied, it
+              could explain the zeros. The record marks neither a diversion nor
+              a cancellation, so we cannot establish whether it applied. The
+              original airline submission and the history of
               transformations in the public export are unavailable.
             </p>
             {feature.scenario && (
