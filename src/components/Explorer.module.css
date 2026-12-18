@@ -1,0 +1,261 @@
+.explorer {
+  color: var(--ink);
+}
+.explorer details {
+  border-top: 1px solid var(--line);
+  padding: 18px 0;
+}
+.explorer summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.filters label {
+  display: grid;
+  gap: 5px;
+}
+.explorer :is(input, select, button) {
+  max-width: 100%;
+  min-height: 36px;
+  font: inherit;
+  color: inherit;
+  background: var(--panel-soft);
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  padding: 5px 9px;
+}
+.explorer button {
+  cursor: pointer;
+}
+.explorer button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.explorer :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.explorer table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+}
+.explorer :is(th, td) {
+  padding: 9px;
+  border-bottom: 1px solid var(--line);
+}
+.chart {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.chart line {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.chart text {
+  fill: var(--muted);
+  font-size: 11px;
+}
+.chart .series {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.chart circle {
+  fill: var(--accent);
+}
+.chart .target {
+  stroke: transparent;
+  stroke-width: 18;
+  cursor: pointer;
+}
+.chart [role="button"]:focus {
+  outline: none;
+}
+.chart [role="button"]:focus .target,
+.chart [aria-pressed="true"] .target {
+  stroke: var(--line-strong);
+  stroke-width: 2;
+}
+.chartScroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.steps {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  margin: 8px 0;
+}
+.airline {
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+.chart .series,
+.chart text {
+  pointer-events: none;
+}
+.chart .target {
+  stroke-width: 22;
+  pointer-events: stroke;
+}
+.chart [role="button"]:focus .target,
+.chart [aria-pressed="true"] .target {
+  stroke-width: 22;
+  stroke: var(--accent);
+  stroke-opacity: 0.18;
+}
+.chart [role="button"]:focus circle {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.unit {
+  display: none;
+}
+.monthly button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+.monthly .jump {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+}
+.monthly button {
+  white-space: nowrap;
+}
+@media (min-width: 1150px) {
+  .monthly :is(th, td) {
+    overflow-wrap: normal;
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 1149px) {
+  .monthly thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .monthly,
+  .monthly tbody {
+    display: block;
+  }
+  .monthly tr {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+    padding: 20px 6px;
+    border-top: 1px solid var(--line);
+  }
+  .monthly tr td {
+    border: 0;
+    padding: 0;
+    text-align: left;
+    font-weight: 600;
+  }
+  .monthly td::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 400;
+  }
+}
+@media (max-width: 760px) {
+  .monthly tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 680px) {
+  .steps button {
+    font-size: 13px;
+    padding: 7px;
+  }
+  .results thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .results,
+  .results tbody {
+    display: block;
+  }
+  .results tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 4px;
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+  }
+  .results tr td {
+    padding: 0;
+    border: 0;
+  }
+  .results tr td:nth-child(even) {
+    text-align: right;
+  }
+  .results tr td:nth-child(2) {
+    font-weight: 650;
+  }
+  .unit {
+    display: inline;
+  }
+  .results tr td:last-child {
+    grid-column: 1/-1;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 5px;
+  }
+
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 8px;
+  }
+  .filters label {
+    font-size: 14px;
+    min-width: 0;
+  }
+  .filters label:has(input[type="search"]) {
+    grid-column: 1/-1;
+  }
+  .filters label:has(input[type="search"]) + label {
+    grid-column: 1/-1;
+  }
+  .filters input,
+  .filters select {
+    font-size: 16px;
+    width: 100%;
+  }
+}
+
+.monthDetails {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+.monthDetails div {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+.monthDetails dt {
+  color: var(--muted);
+}
+.monthDetails dd {
+  margin: 4px 0;
+}

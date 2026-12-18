@@ -1,0 +1,20 @@
+[project]
+name = "travelcanary"
+version = "1.0.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "z3-solver==4.14.1.0",
+  "duckdb>=1.3,<2",
+  "pdfplumber>=0.11,<1",
+]
+
+[dependency-groups]
+dev = ["pypdf>=6,<8", "pytest>=8,<10", "ruff>=0.13,<1"]
+
+[tool.ruff]
+line-length=110
+[tool.pytest.ini_options]
+testpaths = ["tests_py"]
+
+[tool.ruff.lint]
+select = ["E4","E7","E9","F","I","UP","B"]

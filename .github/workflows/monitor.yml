@@ -1,0 +1,16 @@
+name: Check public source freshness
+on:
+  schedule:
+    - cron: '47 10 * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  freshness:
+    if: vars.TRAVELCANARY_SCHEDULE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require a recent verified worker check
+        run: |
+          curl --fail --max-time 30 --retry 2 -sS https://travelcanary.org/api/aviation/v2/health |
+            jq -e '.mode == "official" and .status == "ok" and .reports >= 36 and .matched >= 12 and (now - (.lastSuccess | fromdateiso8601) < 129600)'

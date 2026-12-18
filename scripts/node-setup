@@ -1,0 +1,28 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+. scripts/node-env
+if ! node -v 2>/dev/null | grep -q '^v24\.19\.'; then
+  case "$(uname -s)-$(uname -m)" in
+    Darwin-arm64) arch=darwin-arm64 ;;
+    Darwin-x86_64) arch=darwin-x64 ;;
+    Linux-x86_64) arch=linux-x64 ;;
+    Linux-aarch64) arch=linux-arm64 ;;
+    *) echo 'Install Node 24.19.x first.' >&2; exit 1 ;;
+  esac
+  version="v$(cat .nvmrc)"
+  base="node-$version-$arch"
+  mkdir -p .tools
+  temp=$(mktemp -d "$PWD/.tools/node-setup.XXXXXXXX")
+  (
+    cd "$temp"
+    url="https://nodejs.org/dist/$version"
+    curl --fail --silent --show-error --location --retry 2 "$url/$base.tar.gz" -o "$base.tar.gz"
+    curl --fail --silent --show-error --location --retry 2 "$url/SHASUMS256.txt" -o SHA256SUMS
+    grep "  $base.tar.gz$" SHA256SUMS | shasum -a 256 -c -
+    tar xzf "$base.tar.gz"
+  )
+  mv "$temp/$base" .tools/node
+fi
+node --version
+npm --version
