@@ -1,6 +1,6 @@
 # Hypertrial Make v0.1.0: https://github.com/hypertrial/standards/blob/v0.1.0/standards/make.md
 .DEFAULT_GOAL := help
-.PHONY: help setup build test e2e lint format format-check typecheck prove baseline check require-clean verify audit ci clean
+.PHONY: help setup build test e2e lint format format-check typecheck prove baseline check require-clean protocol-check verify audit ci clean
 
 export NEXT_TELEMETRY_DISABLED := 1
 NODE := . ./scripts/node-env &&
@@ -25,7 +25,8 @@ help:
 	@echo '  prove         scripts/lean-toolchain: installs Lean 4.35.0 into .tools if absent (about 570 MB, checksum-pinned), builds proofs/.lake, checks theorem axioms. Offline after install.'
 	@echo '  baseline      scripts/baseline.py: reproduces the pinned research extract. Needs the private CSV (hash-pinned); fails without it.'
 	@echo '  check         format-check, lint, typecheck, test and prove.'
-	@echo '  verify        Checks the published theorems. Requires a clean committed checkout, as scripts/verify does.'
+	@echo '  protocol-check Checks docs/protocol.md (v1) against docs/protocol.sha256 with system python3. Portable on macOS and Linux; needs no setup.'
+	@echo '  verify        Checks the protocol hash and the published theorems. Requires a clean committed checkout, as scripts/verify does.'
 	@echo '  audit         npm audit at high severity. Needs npm registry access.'
 	@echo '  ci            Clean-tree guard, build, check, verify, e2e and audit, each once. Local gate, no deploy or credentials.'
 	@echo '  clean         Removes .next, proofs/.lake, .cache/tsc, test output, lint and test caches, next-env.d.ts and __pycache__. Keeps .tools, .venv, node_modules and .travelcanary (private state).'
@@ -76,7 +77,10 @@ require-clean:
 	@test -z "$$(git status --porcelain)" || { echo 'Commit all intended changes before verification.' >&2; exit 1; }
 	@echo "Verifying $(REVISION)"
 
-verify: require-clean prove
+protocol-check:
+	python3 -c "import hashlib,pathlib,sys; expected=pathlib.Path('docs/protocol.sha256').read_text().split()[0]; actual=hashlib.sha256(pathlib.Path('docs/protocol.md').read_bytes()).hexdigest(); print('protocol v1 sha256 ' + actual); sys.exit(0 if actual == expected else 1)"
+
+verify: require-clean protocol-check prove
 	@test "$$(git rev-parse HEAD)" = "$(REVISION)" && test -z "$$(git status --porcelain)" || { echo 'The revision or tree changed during verification.' >&2; exit 1; }
 	@echo "Verified $(REVISION)"
 
