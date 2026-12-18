@@ -1,5 +1,5 @@
+import { ReaderFrame } from "@/components/ReaderFrame";
 import { information, summaryForPage as readSummary } from "@/lib/metadata";
-import Link from "next/link";
 import { EditionNotice } from "@/components/Evidence";
 export const dynamic = "force-dynamic";
 export const generateMetadata = information(
@@ -15,16 +15,9 @@ export default async function Privacy({
   const { edition } = await searchParams;
   const study = await readSummary(edition).catch(() => null);
   return (
-    <main className="shell info-shell">
+    <ReaderFrame edition={edition}>
+      {study && <EditionNotice mode={study.mode} />}
       <section className="hero-v2">
-        <Link
-          className="story-back"
-          href={edition ? `/?edition=${encodeURIComponent(edition)}` : "/"}
-        >
-          ← TravelCanary
-        </Link>
-        {study && <EditionNotice mode={study.mode} />}
-        <p className="eyebrow">Privacy</p>
         <h1>Privacy</h1>
         <p className="hero-lede">
           Search filters in this interface run in your browser.
@@ -34,6 +27,6 @@ export default async function Privacy({
           evidence comes from public aviation records.
         </p>
       </section>
-    </main>
+    </ReaderFrame>
   );
 }

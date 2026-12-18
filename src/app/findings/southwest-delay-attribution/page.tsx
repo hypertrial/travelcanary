@@ -1,3 +1,4 @@
+import { ReaderFrame } from "@/components/ReaderFrame";
 import { information, summaryForPage as readSummary } from "@/lib/metadata";
 import Link from "next/link";
 import { EditionNotice, FlightEvidence } from "@/components/Evidence";
@@ -17,13 +18,7 @@ export default async function FindingPage({
   const study = await readSummary(edition).catch(() => null);
   const feature = study?.feature;
   return (
-    <main className="shell story-shell">
-      <Link
-        className="story-back"
-        href={edition ? `/?edition=${encodeURIComponent(edition)}` : "/"}
-      >
-        ← TravelCanary
-      </Link>
+    <ReaderFrame edition={edition} story>
       {study && <EditionNotice mode={study.mode} />}
       {feature && study ? (
         <>
@@ -120,6 +115,6 @@ export default async function FindingPage({
           <p>The requested finding or edition could not be found.</p>
         </section>
       )}
-    </main>
+    </ReaderFrame>
   );
 }

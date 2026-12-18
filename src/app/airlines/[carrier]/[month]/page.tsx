@@ -1,3 +1,4 @@
+import { ReaderFrame } from "@/components/ReaderFrame";
 import Link from "next/link";
 import { EditionNotice } from "@/components/Evidence";
 import { readV2 } from "@/lib/v2";
@@ -30,21 +31,19 @@ export default async function AirlinePage({
   searchParams: Promise<{ edition?: string }>;
 }) {
   const key = await params;
-  const { edition } = await searchParams;
+  const query = await searchParams;
+  const { edition } = query;
+  const back = new URLSearchParams(query);
+  back.set("section", "explore");
+  if (!back.has("month")) back.set("month", key.month);
+  if (!back.has("carrier")) back.set("carrier", key.carrier);
   const study = await readV2(edition).catch(() => null);
   const row = study?.rows.find(
     (r) => r.code === key.carrier && r.month === key.month,
   );
   return (
-    <main className="shell story-shell">
-      <Link
-        className="story-back"
-        href={
-          edition
-            ? `/?edition=${encodeURIComponent(edition)}&section=explore&month=${encodeURIComponent(key.month)}&carrier=${encodeURIComponent(key.carrier)}#explore`
-            : "/#explore"
-        }
-      >
+    <ReaderFrame edition={edition} story>
+      <Link className="story-back" href={`/?${back}#explore`}>
         ← Back to Explore
       </Link>
       {study && <EditionNotice mode={study.mode} />}
@@ -155,6 +154,6 @@ export default async function AirlinePage({
           </>
         )}
       </section>
-    </main>
+    </ReaderFrame>
   );
 }

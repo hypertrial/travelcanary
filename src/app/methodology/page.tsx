@@ -1,5 +1,5 @@
+import { ReaderFrame } from "@/components/ReaderFrame";
 import { information, summaryForPage as readSummary } from "@/lib/metadata";
-import Link from "next/link";
 import { EditionNotice } from "@/components/Evidence";
 export const dynamic = "force-dynamic";
 export const generateMetadata = information(
@@ -15,15 +15,9 @@ export default async function Methodology({
   const { edition } = await searchParams;
   const study = await readSummary(edition).catch(() => null);
   return (
-    <main className="shell info-shell">
+    <ReaderFrame edition={edition}>
+      {study && <EditionNotice mode={study.mode} />}
       <section className="hero-v2">
-        <Link
-          className="story-back"
-          href={edition ? `/?edition=${encodeURIComponent(edition)}` : "/"}
-        >
-          ← TravelCanary
-        </Link>
-        {study && <EditionNotice mode={study.mode} />}
         <p className="eyebrow">Methodology</p>
         <h1>How the Checks Work</h1>
         <p className="hero-lede">
@@ -76,6 +70,6 @@ export default async function Methodology({
           flight or assign responsibility.
         </p>
       </section>
-    </main>
+    </ReaderFrame>
   );
 }

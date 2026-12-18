@@ -1,5 +1,5 @@
+import { ReaderFrame } from "@/components/ReaderFrame";
 import { information, summaryForPage as readSummary } from "@/lib/metadata";
-import Link from "next/link";
 import { EditionNotice } from "@/components/Evidence";
 import { readCorrections, checkStatus } from "@/lib/v2";
 export const dynamic = "force-dynamic";
@@ -19,46 +19,12 @@ export default async function Coverage({
     study?.mode === "official" ? await readCorrections().catch(() => null) : [];
   const status = study ? await checkStatus(study, !!edition) : null;
   return (
-    <main className="shell info-shell">
+    <ReaderFrame edition={edition}>
+      {study && <EditionNotice mode={study.mode} />}
       <section className="hero-v2">
-        <Link
-          className="story-back"
-          href={edition ? `/?edition=${encodeURIComponent(edition)}` : "/"}
-        >
-          ← TravelCanary
-        </Link>
-        {study && <EditionNotice mode={study.mode} />}
         <p className="eyebrow">Source Coverage</p>
         <h1>Reports and Flight Archives</h1>
         {study ? (
-          <div className="table-scroll responsive-table coverage-table">
-            <table>
-              <thead>
-                <tr>
-                  <th>Month</th>
-                  <th>Report</th>
-                  <th>Flights</th>
-                  <th>Note</th>
-                </tr>
-              </thead>
-              <tbody>
-                {study.coverage.map((c) => (
-                  <tr key={c.month}>
-                    <td data-label="Month">{c.month}</td>
-                    <td data-label="Report">
-                      {c.report === "baseline" ? "Transcribed" : c.report}
-                    </td>
-                    <td data-label="Flights">{c.flights}</td>
-                    <td data-label="Note">{c.note || "—"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <p>Coverage is unavailable for this edition.</p>
-        )}
-        {study && (
           <>
             <h2>Source Checks and Revisions</h2>
             {status?.gap && (
@@ -71,13 +37,37 @@ export default async function Coverage({
               {status?.last || study.lastSuccess || "unavailable"}. Edition
               generated {study.generatedAt}.
             </p>
-            <p>
+            <p className="evidence-links">
               <a href={"/api/aviation/v2/manifest?edition=" + study.edition}>
                 Download Source Manifest
               </a>
-              {" · "}
               <a href={study.kit}>Download Replay Kit</a>
             </p>
+            <h2>Monthly Coverage</h2>
+            <div className="table-scroll responsive-table coverage-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Month</th>
+                    <th>Report</th>
+                    <th>Flights</th>
+                    <th>Note</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {study.coverage.map((c) => (
+                    <tr key={c.month}>
+                      <td data-label="Month">{c.month}</td>
+                      <td data-label="Report">
+                        {c.report === "baseline" ? "Transcribed" : c.report}
+                      </td>
+                      <td data-label="Flights">{c.flights}</td>
+                      <td data-label="Note">{c.note || "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             <h2>Published Corrections</h2>
             {corrections === null ? (
               <p role="alert">Correction history is unavailable.</p>
@@ -118,8 +108,10 @@ export default async function Coverage({
               <p>No source revisions recorded in this edition.</p>
             )}
           </>
+        ) : (
+          <p>Coverage is unavailable for this edition.</p>
         )}
       </section>
-    </main>
+    </ReaderFrame>
   );
 }
