@@ -275,3 +275,54 @@ test("unavailable cited editions cannot silently switch to current data", async 
     /noindex/,
   );
 });
+
+test("narrow monthly evidence and cited navigation remain usable", async ({
+  page,
+  request,
+}) => {
+  const { edition } = await (
+    await request.get("/api/aviation/v2/latest")
+  ).json();
+  const pin = "?edition=" + edition;
+  await page.setViewportSize({ width: 320, height: 680 });
+  await page.goto("/coverage" + pin);
+  await expect(page.locator(".wordmark")).toHaveAttribute("href", "/" + pin);
+  await page.getByRole("link", { name: "Privacy" }).click();
+  await expect(page).toHaveURL("/privacy" + pin);
+  await page.locator(".wordmark").click();
+  await expect(page).toHaveURL("/" + pin);
+  await page.getByRole("button", { name: "Explore Flights" }).click();
+  const summary = page.getByText("Monthly Rates and Coverage Table", {
+    exact: true,
+  });
+  await summary.press("Enter");
+  const table = page.getByRole("table", { name: "Monthly Rates and Coverage" });
+  await expect(table).toBeVisible();
+  expect(
+    await table.evaluate(
+      (el) => el.scrollWidth <= el.parentElement!.clientWidth,
+    ),
+  ).toBe(true);
+  await expect(
+    table.locator("tbody tr").first().locator("td[data-label]"),
+  ).toHaveCount(10);
+  const first = table.getByRole("button").first();
+  expect(
+    await first.evaluate(
+      (el) =>
+        el.getBoundingClientRect().top -
+        el.closest("table")!.getBoundingClientRect().top,
+    ),
+  ).toBeLessThan(120);
+  await first.press("Enter");
+  await expect(first).toHaveAttribute("aria-pressed", "true");
+  await table.getByRole("button", { name: "View results" }).press("Enter");
+  await expect(page.locator("#flight-results")).toBeFocused();
+  await page.goto("/airlines/WN/2026-06" + pin + "&q=WN247&through=2026-10");
+  await page.getByRole("link", { name: "Back to Explore" }).click();
+  await expect(page.getByRole("searchbox")).toHaveValue("WN247");
+  await expect(page).toHaveURL(/through=2026-10/);
+  await page.goto("/missing-reader-page");
+  await page.getByRole("link", { name: "View the Current Edition" }).click();
+  await expect(page).toHaveURL("/");
+});

@@ -420,8 +420,10 @@ export default function Explorer({ study }: { study: Study }) {
           <details>
             <summary>Monthly Rates and Coverage Table</summary>
             <div className={styles.scroll}>
-              <table>
-                <caption>Monthly Rates and Coverage</caption>
+              <table
+                className={styles.monthly}
+                aria-label="Monthly Rates and Coverage"
+              >
                 <thead>
                   <tr>
                     <th>Month</th>
@@ -443,28 +445,53 @@ export default function Explorer({ study }: { study: Study }) {
                       (row?.matched ? row.impliedLate : null);
                     return (
                       <tr key={coverage.month}>
-                        <td>
-                          <button onClick={() => selectMonth(coverage.month)}>
+                        <td data-label="Month">
+                          <button
+                            aria-pressed={filters.month === coverage.month}
+                            onClick={() => selectMonth(coverage.month)}
+                          >
                             {coverage.month}
                           </button>
+                          {filters.month === coverage.month && (
+                            <button
+                              className={styles.jump}
+                              onClick={() => {
+                                const results =
+                                  document.getElementById("flight-results");
+                                const panel = results?.closest("details");
+                                if (panel) panel.open = true;
+                                results?.focus();
+                              }}
+                            >
+                              View results
+                            </button>
+                          )}
                         </td>
-                        <td>{row?.zero ?? "—"}</td>
-                        <td>{n ?? "—"}</td>
-                        <td>
+                        <td data-label="Zeros">{row?.zero ?? "—"}</td>
+                        <td data-label="Recorded Late Arrivals">{n ?? "—"}</td>
+                        <td data-label="Rate">
                           {row?.matched && n && row.zero !== null
                             ? ((100 * row.zero) / n).toFixed(3) + "%"
                             : "Unavailable"}
                         </td>
-                        <td>
+                        <td data-label="Excluded from Late Arrivals">
                           {row && n != null ? row.scheduled - n : "Unavailable"}
                         </td>
-                        <td>{row?.possibleReturns ?? "Unavailable"}</td>
-                        <td>{row?.missingCauses ?? "Unavailable"}</td>
-                        <td>{row?.directive ?? "Unavailable"}</td>
-                        <td>
+                        <td data-label="Possible Returns">
+                          {row?.possibleReturns ?? "Unavailable"}
+                        </td>
+                        <td data-label="Missing Causes">
+                          {row?.missingCauses ?? "Unavailable"}
+                        </td>
+                        <td data-label="Rules">
+                          {row?.directive ?? "Unavailable"}
+                        </td>
+                        <td data-label="Coverage">
                           {coverage.report} / {coverage.flights}
                         </td>
-                        <td>{row?.gap ?? "Unavailable"}</td>
+                        <td data-label="Monthly Count Gap">
+                          {row?.gap ?? "Unavailable"}
+                        </td>
                       </tr>
                     );
                   })}
@@ -696,7 +723,16 @@ export default function Explorer({ study }: { study: Study }) {
                   <td>
                     {f.origin} → {f.destination}
                   </td>
-                  <td>{f.arrivalDelay || "Unavailable"}</td>
+                  <td>
+                    {f.arrivalDelay ? (
+                      <>
+                        {f.arrivalDelay}
+                        <span className={styles.unit}> min</span>
+                      </>
+                    ) : (
+                      "Unavailable"
+                    )}
+                  </td>
                   <td>
                     <button onClick={() => selectFlight(f.recordId)}>
                       Select

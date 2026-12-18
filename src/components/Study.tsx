@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import { Masthead, ReaderFooter } from "./ReaderFrame";
 import dynamic from "next/dynamic";
 import type { Study, Feature } from "@/lib/v2";
 import { EditionNotice, FlightEvidence, CopyLink } from "./Evidence";
@@ -17,7 +17,6 @@ const month = (s: string) =>
     year: "numeric",
     month: "long",
   });
-const github = "https://github.com/hypertrial/travelcanary";
 type Section = "explore" | "evidence" | "";
 function locationSection(): Section {
   const p = new URLSearchParams(location.search);
@@ -134,26 +133,7 @@ export default function StudyView({
             : "Current";
   return (
     <main className="flagship">
-      <header className="mast">
-        <Link href="/" prefetch={false} className="wordmark">
-          <Image
-            priority
-            src="/brand/logo-icon.png"
-            width={38}
-            height={38}
-            alt=""
-          />
-          <span>
-            TravelCanary<small>by Hypertrial</small>
-          </span>
-        </Link>
-        <nav aria-label="Main Navigation">
-          <a href={"/about" + pin}>About</a>
-          <a href={github}>
-            GitHub <span aria-hidden="true">↗</span>
-          </a>
-        </nav>
-      </header>
+      <Masthead edition={study.edition} home={!archived} />
       {study.mode === "official" ? (
         <p className="edition-label">
           Official sources · U.S. Department of Transportation and Bureau of
@@ -344,15 +324,7 @@ export default function StudyView({
           </span>
         </div>
       </div>
-      <footer>
-        <nav aria-label="Footer">
-          <a href={"/methodology" + pin}>Methodology</a>
-          <a href={"/coverage" + pin}>Evidence and Revisions</a>
-          <a href={github}>GitHub</a>
-          <a href={"/privacy" + pin}>Privacy</a>
-        </nav>
-        <a href="https://www.hypertrial.ai/">TravelCanary by Hypertrial</a>
-      </footer>
+      <ReaderFooter edition={study.edition} />
     </main>
   );
 }

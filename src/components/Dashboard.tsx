@@ -162,12 +162,14 @@ export default function Dashboard() {
             travelcanary<small className="brand-by">by Hypertrial</small>
           </span>
         </Link>
-        <nav aria-label="Main navigation">
-          <a href="#investigation">Investigation</a>
-          <a href="#airlines">Airlines</a>
-          <a href="#coverage">Coverage</a>
-          <a href="#methodology">Methodology</a>
-        </nav>
+        {rows.length > 0 && (
+          <nav aria-label="Main navigation">
+            <a href="#investigation">Investigation</a>
+            <a href="#airlines">Airlines</a>
+            <a href="#coverage">Coverage</a>
+            <a href="#methodology">Methodology</a>
+          </nav>
+        )}
         <span className="local">Local research edition</span>
       </header>
       <div className="shell">

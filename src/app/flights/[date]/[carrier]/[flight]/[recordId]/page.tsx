@@ -1,3 +1,4 @@
+import { ReaderFrame } from "@/components/ReaderFrame";
 import Link from "next/link";
 import { EditionNotice, FlightEvidence } from "@/components/Evidence";
 import { readV2 } from "@/lib/v2";
@@ -40,7 +41,7 @@ export default async function FlightPage({
       (f.flight || "unreported") === key.flight,
   );
   return (
-    <main className="shell story-shell">
+    <ReaderFrame edition={edition} story>
       <Link className="story-back" href={`/?${back}#explore`}>
         ← Back to Explore
       </Link>
@@ -87,6 +88,6 @@ export default async function FlightPage({
           <p>The requested flight or edition could not be found.</p>
         </section>
       )}
-    </main>
+    </ReaderFrame>
   );
 }
