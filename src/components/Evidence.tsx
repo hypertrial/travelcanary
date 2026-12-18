@@ -152,9 +152,16 @@ function Timeline({ flight: f }: { flight: Flagged }) {
         )}
       </p>
       <p className="fine">
-        Airport zones use OpenTravelData via airport-timezone 1.1.1. These
-        fields alone cannot establish the route flown or the date of an
-        intermediate event.
+        Airport zones use a U.S. and territories subset of{" "}
+        <a href="https://github.com/opentraveldata/opentraveldata">
+          OpenTravelData
+        </a>{" "}
+        (
+        <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">
+          CC BY 4.0
+        </a>
+        ) via airport-timezone 1.1.1. We omit ambiguous zones. The fields alone
+        cannot establish the route flown or the date of an intermediate event.
       </p>
     </section>
   );

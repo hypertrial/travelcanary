@@ -17,6 +17,9 @@ export function GET() {
     );
   }
   return Response.json(Object.fromEntries(zones), {
-    headers: { "Cache-Control": "public, max-age=86400" },
+    headers: {
+      "Cache-Control": "public, max-age=86400",
+      Link: '<https://github.com/opentraveldata/opentraveldata>; rel="derivedfrom"; title="OpenTravelData, U.S. subset via airport-timezone 1.1.1", <https://creativecommons.org/licenses/by/4.0/>; rel="license"',
+    },
   });
 }
