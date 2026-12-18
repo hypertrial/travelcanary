@@ -124,14 +124,33 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npm run check:audit
+      - name: Restore headless browser cache
+        id: browser-cache
+        uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809 # v4.2.4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
       - name: Install headless browsers
-        run: npx playwright install --with-deps --only-shell chromium firefox webkit
+        env:
+          BROWSER_CACHE_HIT: ${{ steps.browser-cache.outputs.cache-hit }}
+        run: |
+          if [[ "$BROWSER_CACHE_HIT" == true ]]; then
+            npx playwright install-deps chromium firefox webkit
+          else
+            npx playwright install --with-deps --only-shell chromium firefox webkit
+          fi
       - name: Build browser application
         run: |
           npm run build
       - name: Run browser tests
         run: |
           npm run test:e2e
+      - name: Save headless browser cache from trusted main
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.browser-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809 # v4.2.4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ steps.browser-cache.outputs.cache-primary-key }}
       - name: Save npm download cache from trusted main
         if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.npm-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809 # v4.2.4
