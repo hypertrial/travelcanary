@@ -1470,10 +1470,17 @@ summary:focus-visible {
   letter-spacing: normal;
   margin: 0;
 }
-@media (max-width: 850px) {
+@media (max-width: 780px) {
   :is(.flagship, .story-shell, .info-shell) {
-    width: calc(100% - 48px);
+    width: calc(100% - 40px);
   }
+}
+@media (max-width: 540px) {
+  :is(.flagship, .story-shell, .info-shell) {
+    width: calc(100% - 32px);
+  }
+}
+@media (max-width: 850px) {
   .headline {
     grid-template-columns: 1fr;
     gap: 20px;
@@ -1504,9 +1511,6 @@ summary:focus-visible {
   }
 }
 @media (max-width: 640px) {
-  :is(.flagship, .story-shell, .info-shell) {
-    width: calc(100% - 32px);
-  }
   .mast {
     padding: 14px 0;
     gap: 6px;
