@@ -134,7 +134,13 @@
 .monthly button {
   white-space: nowrap;
 }
-@media (max-width: 1100px) {
+@media (min-width: 1150px) {
+  .monthly :is(th, td) {
+    overflow-wrap: normal;
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 1149px) {
   .monthly thead {
     position: absolute;
     width: 1px;
