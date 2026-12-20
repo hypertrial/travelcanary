@@ -17,7 +17,7 @@
     "Monthly evidence (CSV)": "publication/evidence.csv"
   },
   "schema": 1,
-  "status": "candidate",
+  "status": "reviewed",
   "subject": "Southwest Airlines",
   "figureCaption": "Rates per 1,000 eligible late arrivals. Other reporting airlines are pooled within each month.",
   "limitationHeading": "Possible air-return exemption",
@@ -357,5 +357,6 @@
     "publication/figure.png": "706a2a8cfc7961be3912a9815af73b75f0a429708383de53d41a8326d86b712d",
     "publication/evidence.csv": "ac809f56cf6f0acc8705b43cecb0188cd090afe44cf0b8b884efbbc620a36f4e"
   },
-  "claimDigest": "bec87163a437384d6e4c669818cb8a54e37a42af52b12946fea04d40c441ee4e"
+  "claimDigest": "a8606833ef5c65b4f36bc147a06b5b7d3f626145a4274a049f232bb013746723",
+  "reviewedDate": "2026-12-20"
 }
