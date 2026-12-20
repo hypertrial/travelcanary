@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { checkSources } from "./release-sources.mjs";
 function correctionDigest(study) {
   const volatile = new Set([
     "generatedAt",
@@ -44,4 +45,6 @@ const current = await verified("latest.json");
 const staged = await verified("candidate.json");
 if (correctionDigest(current.study) !== correctionDigest(staged.study))
   throw Error("Reproduced claims differ from local release");
+const manifest = JSON.parse(await readFile(new URL("../publication/manifest.json", import.meta.url), "utf8"));
+checkSources(current.study, manifest);
 console.log(current.asset);
