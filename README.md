@@ -1,6 +1,24 @@
-# TravelCanary
+# TravelCanary research
 
-Inspect airline delay records, compare monthly DOT totals, and replay exact verification checks. Start with a single flight and trace the recorded fields through monthly calculations. See the [study specification](PRODUCT_SPEC.md), [proofs](proofs/README.md), [replay instructions](docs/replay.md), and [hosted operations](docs/hosting.md).
+[Research index](research/README.md) · [Frozen protocol](docs/protocol.md) · [Source checks](docs/science.md) · [Lean proofs](proofs/README.md) · [Publication](docs/publication.md)
+
+TravelCanary examines whether published US airline delay totals can be reconciled with recorded flight data. This repository owns acquisition, analysis, proofs, reports and a comprehensive local dashboard. The independent static website consumes an exact research revision. No hosted services are required here.
+
+## Reproduce the frozen study
+
+Install the native prerequisites below. From a clean checkout with a new absolute data directory, run
+
+```sh
+make setup
+export TRAVELCANARY_DATA="$HOME/travelcanary-data/launch-v1"
+bin/travelcanary frozen
+scripts/verify-release
+bin/travelcanary serve
+```
+
+The [release registry](aviation/releases.json) fixes 36 report URLs for November 2023 through October 2026. The frozen command also downloads the 12 BTS flight archives ending October 2026. It verifies existing files on retry. Check failures with `bin/travelcanary status`. Official files can change or disappear. Compare source hashes in the [publication manifest](publication/manifest.json) before relying on a reproduction. The [release checks](docs/release-gate.md) explain the separate source, replay and review gates.
+
+Use `.venv/bin/python -m aviation.publication` to validate the committed package offline. A draft contains no findings. A candidate is for private review only. See [publication instructions](docs/publication.md) to regenerate the aggregate table and figure. Store only the curated publication files in Git. Keep originals, complete editions, research databases and replay archives private.
 
 ## Run a synthetic demo
 
@@ -39,18 +57,18 @@ Use a single writer. Storage defaults to the ignored .travelcanary/aviation dire
 | status | Inspect source attempts, coverage, storage and replay-kit path. |
 | search --month 2026-06 --carrier WN --flight 247 --origin LAS --date 2026-06-01 | Search the entire checked ZIP locally using a private, digest-keyed Parquet index. Optional destination filter. At most 100 hits per query. |
 | replay evidence.json | Recheck one digest-sealed observation offline. Pass an evidence directory for complete carrier groups. Older revisions need their matching kit. |
-| reproduce --study launch-v1 | Reread the original 36 PDFs and latest 12 ZIPs, stage a separate candidate, and enforce the frozen regression and production checks. Missing originals stop this command. |
+| reproduce --study launch-v1 | Reread the original 36 PDFs and latest 12 ZIPs, stage a separate candidate, and enforce the frozen regression and qualification checks. Missing originals stop this command. |
 | qualify | Require the approved historical results, clean revision, linked evidence, original hashes, coverage and aggregate agreement. |
 
 Only attest with --reviewed after checking provenance and edition. Two checksum-pinned CSV extracts are accepted for research, separately labeled from original PDFs. A local import never demonstrates hosted discovery. Do not change a digest to accept a new document. Review the model and source changes first.
 
 ## Make commands
 
-[Hypertrial Make](https://github.com/hypertrial/standards/blob/v0.1.0/standards/make.md) commands are listed by `make help`. Use `make build`, `make format-check`, `make lint`, `make typecheck`, `make test`, `make prove`, `make check`, `make audit`, and `make e2e` as needed. Install Playwright browsers with `. scripts/node-env && npx playwright install chromium webkit firefox`. The optional `make baseline` needs the separately supplied historical CSV. The clean checkout gate `scripts/verify` uses synthetic data and requires registry access for npm audit. Run `scripts/verify-fast` during development. Production gate checks run separately.
+[Hypertrial Make](https://github.com/hypertrial/standards/blob/v0.1.0/standards/make.md) commands are listed by `make help`. Use `make build`, `make format-check`, `make lint`, `make typecheck`, `make test`, `make prove`, `make check`, `make audit`, and `make e2e` as needed. Install Playwright browsers with `. scripts/node-env && npx playwright install chromium webkit firefox`. The optional `make baseline` needs the separately supplied historical CSV. The clean checkout gate `scripts/verify` uses synthetic data and requires registry access for npm audit. Run `scripts/verify-fast` during development. Original-source checks run separately.
 
 A new import or a discovery gap extends the evidence window by calendar month, retaining the original study within the 120-month limit. A shorter backfill limits acquisition without discarding earlier comparisons.
 
-## Reader and releases
+## Local reader
 
 In Explore Flights, search flagged records by ISO date, route, airline or flight number. Both WN 247 and WN247 match the exact flight number. Combine a date and a flight to narrow results. The URL retains the filters for sharing. Local CLI search also covers unflagged flights.
 

@@ -15,7 +15,8 @@ test("official edition and linked evidence are available and bound to the candid
   expect(health.ok()).toBeTruthy();
   const status = await health.json();
   expect(status.mode).toBe("official");
-  expect(status.status).toBe("ok");
+  // A frozen local study has no scheduled freshness checks.
+  expect(status.gap).toBeFalsy();
   expect(status.revision).toBe(revision);
   expect(status.reports).toBeGreaterThanOrEqual(36);
   expect(status.matched).toBeGreaterThanOrEqual(12);

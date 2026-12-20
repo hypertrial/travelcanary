@@ -24,3 +24,14 @@ proofs/.lake/
 *.egg-info/
 
 /preview-data/
+.tmp/
+*.sqlite*
+*.db
+*.parquet
+*.zip
+*.pdf
+*.pkl
+*.onnx
+*.safetensors
+*.csv
+!publication/evidence.csv

@@ -18,3 +18,10 @@ proofs/.lake
 
 preview-data
 .vercel
+.tmp
+*.sqlite*
+*.db
+*.parquet
+*.zip
+*.pdf
+*.pkl

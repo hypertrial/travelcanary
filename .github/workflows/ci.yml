@@ -22,6 +22,8 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Check frozen protocol
+        run: make protocol-check
       - run: node --test scripts/ci-scope.test.mjs scripts/ci-synthetic.test.mjs
       - name: Check changed whitespace
         env:

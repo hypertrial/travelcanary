@@ -93,7 +93,18 @@ def main():
         prog="travelcanary", description="Manual aviation research worker and loopback viewer"
     )
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("status", "audit", "refresh", "discover", "qualify", "demo", "prove", "setup", "serve"):
+    for name in (
+        "frozen",
+        "status",
+        "audit",
+        "refresh",
+        "discover",
+        "qualify",
+        "demo",
+        "prove",
+        "setup",
+        "serve",
+    ):
         commands.add_parser(name)
     commands.add_parser("doctor").add_argument("--offline", action="store_true")
     commands.add_parser("backfill").add_argument(
@@ -141,6 +152,10 @@ def main():
             else:
                 summarize(publish(store, v2=True, demo=True))
             return 0
+        if a.command == "frozen":
+            from .frozen import acquire
+
+            acquire(store)
         if a.command == "qualify":
             study.qualify(store, study.current(store))
             return 0

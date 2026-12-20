@@ -46,7 +46,6 @@ build:
 test: prove
 	$(PY) -m pytest -q
 	$(NODE) npm test
-	$(NODE) node --test scripts/hosted*.test.mjs
 
 e2e: build
 	$(NODE) npm run test:e2e

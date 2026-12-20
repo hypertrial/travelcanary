@@ -28,4 +28,4 @@ A discrepancy does not identify missing flights, explain a cause, or assign resp
 
 ## Boundary
 
-In git: code (`aviation/`, `scripts/`, `proofs/`) and synthetic fixtures (the synthetic demo kit). Outside git: the original DOT PDFs and BTS flight archives, and the private baseline CSV (hash-pinned; `make baseline` fails without it). No private originals, research state or generated publications belong in version control (`PRODUCT_SPEC.md`).
+In git: code (`aviation/`, `scripts/`, `proofs/`) and synthetic fixtures (the synthetic demo kit). Outside git: the original DOT PDFs and BTS flight archives, and the private baseline CSV (hash-pinned; `make baseline` fails without it). Only the curated aggregate publication is versioned. Keep originals, research state and complete editions outside Git (`PRODUCT_SPEC.md`).

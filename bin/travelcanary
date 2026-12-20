@@ -19,7 +19,7 @@ case "${1:-}" in
   *)
     if [ ! -x .venv/bin/python ]; then echo "Run bin/travelcanary setup first." >&2; exit 1; fi
     case "${1:-}" in
-      prove|audit|import|backfill|refresh|discover|replay|demo|qualify|reproduce)
+      prove|frozen|audit|import|backfill|refresh|discover|replay|demo|qualify|reproduce)
         if [ ! -x proofs/.lake/build/bin/canary ] || [ "${1:-}" = prove ] || [ proofs/TravelCanary.lean -nt proofs/.lake/build/bin/canary ] || [ proofs/Main.lean -nt proofs/.lake/build/bin/canary ]; then scripts/lean-toolchain; fi ;;
     esac
     exec .venv/bin/python -m aviation.cli "$@"

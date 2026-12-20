@@ -49,7 +49,10 @@ def inspect_archive(path, month):
         }
         if not required.issubset(headers) or len(set(headers)) != len(headers):
             raise ValueError("Independent input schema invalid")
-        with duckdb.connect(":memory:", config={"threads": 1, "memory_limit": "256MB"}) as db:
+        with duckdb.connect(
+            ":memory:",
+            config={"threads": 1, "memory_limit": "256MB", "temp_directory": str(Path(tmp) / "spill")},
+        ) as db:
             db.execute(
                 "CREATE TABLE flights AS SELECT * FROM read_csv(?, all_varchar=true, nullstr='', strict_mode=true)",
                 [str(target)],

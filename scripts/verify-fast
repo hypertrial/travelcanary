@@ -3,6 +3,8 @@ set -eu
 cd "$(dirname "$0")/.."
 . scripts/node-env
 export NEXT_TELEMETRY_DISABLED=1
+python3 -c 'import hashlib, pathlib; assert hashlib.sha256(pathlib.Path("docs/protocol.md").read_bytes()).hexdigest() == pathlib.Path("docs/protocol.sha256").read_text().split()[0]'
+.venv/bin/python -m aviation.publication
 scripts/lean-toolchain
 .venv/bin/ruff check aviation tests_py scripts/*.py
 .venv/bin/ruff format --check aviation tests_py scripts/*.py
@@ -10,4 +12,3 @@ scripts/lean-toolchain
 npm run lint
 npm run typecheck
 npm test
-node --test scripts/hosted*.test.mjs

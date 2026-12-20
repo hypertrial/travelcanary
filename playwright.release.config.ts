@@ -4,10 +4,10 @@ const baseURL = process.env.TRAVELCANARY_RELEASE_URL;
 if (!baseURL) throw new Error("TRAVELCANARY_RELEASE_URL is required");
 const origin = new URL(baseURL);
 if (
-  origin.protocol !== "https:" ||
+  origin.protocol !== "http:" || origin.hostname !== "127.0.0.1" ||
   origin.origin !== baseURL.replace(/\/$/, "")
 )
-  throw Error("Use the protected HTTPS deployment origin");
+  throw Error("Use the local dashboard origin on 127.0.0.1");
 export default defineConfig({
   testDir: "tests/release",
   forbidOnly: true,
@@ -15,7 +15,6 @@ export default defineConfig({
   reporter: [["list"], ["./tests/release/mandatory.ts"]],
   use: {
     baseURL,
-    storageState: process.env.TRAVELCANARY_RELEASE_STORAGE,
     trace: "off",
   },
   projects: [

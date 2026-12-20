@@ -1,7 +1,29 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { correctionDigest } from "./hosted-promote.mjs";
+function correctionDigest(study) {
+  const volatile = new Set([
+    "generatedAt",
+    "lastSuccess",
+    "retrieved",
+    "observed",
+    "kit",
+    "evidence",
+  ]);
+  const normalize = (value) =>
+    Array.isArray(value)
+      ? value.map(normalize)
+      : value && typeof value === "object"
+        ? Object.fromEntries(
+            Object.keys(value)
+              .filter((k) => !volatile.has(k))
+              .sort()
+              .map((k) => [k, normalize(value[k])]),
+          )
+        : value;
+  return createHash("sha256").update(JSON.stringify(normalize(study))).digest("hex");
+}
+
 
 const directory = join(process.env.TRAVELCANARY_DATA, "public/aviation/v2");
 async function verified(name) {

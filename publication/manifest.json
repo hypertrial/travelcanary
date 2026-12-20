@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "status": "draft",
+  "title": "When a late flight shows zero minutes of delay by cause",
+  "period": "March–October 2026",
+  "interpretation": "Arrival delay measures how late a flight reached its destination. The five cause fields divide that delay among the airline, weather, the airspace system, security and a late arriving aircraft. Reading zero as “on time” would erase the distinction between those two measurements. This exploratory comparison cannot explain how the agency calculated its monthly totals.",
+  "limitation": "Every Southwest record in this group carried code 9, a possible air return. A flight completed after a return may qualify as diverted and be exempt from cause reporting. These records remain in the rate because the export marks them as neither canceled nor diverted. It cannot establish what happened, whether an exemption applied or who was responsible.",
+  "links": {
+    "Research index": "research/README.md",
+    "Flight records and possible returns": "research/flight-records.md",
+    "Methods and assumptions": "docs/study.md",
+    "Frozen protocol": "docs/protocol.md",
+    "Reproduction script": "aviation/reproduce.py",
+    "Independent SQL check": "aviation/independent.py",
+    "Figure and table code": "aviation/publication.py",
+    "Local dashboard instructions": "README.md"
+  }
+}

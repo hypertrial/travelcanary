@@ -1,6 +1,6 @@
 # TravelCanary aviation v2
 
-TravelCanary helps travelers and journalists check published US airline statistics. The viewer is read only. The worker acquires, checks and stages evidence. Any automatic release must preserve all prior claims, pass the production gate and use an approved revision. Existing v1 local editions remain readable at /legacy.
+TravelCanary helps readers examine US airline statistics. This repository owns the full local research reader, source processing, verification and aggregate publication. The independent static article lives in travelcanary-vercel. Its publication boundary is defined in [the release checks](docs/release-gate.md).
 
 ## Study design
 
@@ -20,9 +20,9 @@ Under the conditional mapping of BTS field AF to DivAirportLandings, a 9 indicat
 
 Directive 41 introduces a sixth cause for 2027. The rule registry records the change. Reject the new export until its actual CSV and PDF layouts and end-to-end evidence have been reviewed and tested.
 
-## Release constraints
+## Local reader and evidence
 
-Demo, research and official editions remain visibly distinct. Check all immutable artifacts and validate the manifest with the deployed schema before replacing a pointer. Preserve cited editions. A failed refresh retains the last valid edition, with freshness measured from the last successful source check. No automated deletion of originals or cited results. See docs/hosting.md for guarded promotion, spend controls and recovery.
+Retain previous immutable editions and the local /legacy reader. Separate demo, research and original-source modes. Preserve source hashes, replay, coverage and the complete local dashboard. Keep private data outside Git. Only the versioned aggregate publication package may cross the website boundary.
 
 ## Flagship acceptance
 
@@ -40,7 +40,7 @@ Feature WN 247 LAS–SNA on June 1, 2026 permanently when supported by the editi
 
 Share edition-bound selections, filters, expanded sections and pagination. Restrict online search and exports to published flagged records. Keep complete population queries private and local. Retain cited v2 editions and legacy access. Bind new summary, search, trend, detail, replay and revision artifacts to the same publication. Reject changed claims pending explicit review. Reproduce source values with two independent Table 7A field extraction implementations. A reviewed reparse must preserve prior observations. No private originals, research state or generated publications in version control or app bundles.
 
-Verify with scripts/verify-fast, clean scripts/verify and a separate mandatory release suite. Require original-source reproduction and qualification, independent reviews, signed image checks when configured, clean Mac and multiarch Docker exercises, offline demo and replay, rollback, interrupted refresh, budget suspension, protected preview and two scheduled runs including a weekly sweep. Compare 320×568, 390×844, 430×932, 768×1024, 1280×800, 1440×900 and 1920×1080. Require WCAG 2.2 AA, keyboard, touch, 200% zoom and screen-reader review. Target LCP ≤2.5s, interaction and loaded filtering ≤200ms, CLS ≤0.1 and initial compressed study data ≤100 KB. Missing or inconclusive mandatory evidence blocks release. Keep tracking off. Obtain owner approval for claims, repository publication and cutover.
+Check the reader with synthetic and qualified data separately. Preserve keyboard, touch, 200% zoom and screen-reader access. Target WCAG 2.2 AA, LCP ≤2.5 seconds and CLS ≤0.1. Keep tracking off.
 
 ## Responsive reader navigation
 
@@ -52,8 +52,6 @@ Check pinned navigation, keyboard access, recovery and narrow table layout in Pl
 
 Keep the reviewed DOT PDF URL as the primary authority. Request explicit HTML and PDF media types from DOT. Use a wildcard Accept header for BTS, which rejects ZIP-specific negotiation. Use these same headers for diagnostic GETs and conditional reads. Recognize reviewed direct links and combined monthly and year-to-date labels only when the periods agree. Require complete discovery before advancing freshness. Use library copies for comparison only. Never treat catalog retrieval as successful primary discovery, replace a newer revision with an older copy, or silently promote transcriptions. Record source provenance in each citation. Verify failure handling, checksum mismatches, stale editions, real PDF extraction and reconstruction in disposable storage.
 
-Use the separate private hypertrial/travelcanary-vercel wrapper with its travelcanary gitlink pinned to a reviewed application commit. The application is public and the older repository remains private as travelcanary-legacy. Verify the detached submodule before staging a protected preview of that exact tree. No source credentials, originals or live private state belong in build uploads. Verify the SHA, preview protection, status, linked evidence, independent replay and release gates before public cutover.
-
 ### Small-screen layout stability
 
 Keep the featured flight and date readable while fonts load at 320 CSS pixels. Reserve space for the open explorer while its data loads. Verify initial layout and delayed touch interactions on the protected official edition against a layout shift target of 0.1.
@@ -61,7 +59,3 @@ Keep the featured flight and date readable while fonts load at 320 CSS pixels. R
 ### Reproduction order
 
 Publish flagged flights in month order, then canonical carrier name order, retaining CSV order within a carrier. Fresh extraction and the validated cache must produce identical ordered records. Check both paths and compare their complete release identities without relaxing the digest.
-
-### Source monitoring before domain cutover
-
-While the status site retains the domain, monitor the public Blob edition directly without credentials. Require an approved revision, a matching manifest digest, official coverage, and a successful source check within 36 hours. A failed or stale publication must fail monitoring. After cutover clear the temporary origin to resume the domain health check. Test live success and rejection of damaged or stale data.
