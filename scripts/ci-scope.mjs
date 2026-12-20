@@ -5,8 +5,8 @@ import { pathToFileURL } from "node:url";
 const bound = JSON.parse(readFileSync(new URL("../publication/manifest.json", import.meta.url), "utf8")).files ?? {};
 
 // Unknown, empty, and mixed changes always require the full suite.
-export function requiresFullSuite(names) {
-  return !names.length || names.some((name) => Object.hasOwn(bound, name) || !/^(?:[^/]+\.md|docs\/[A-Za-z0-9_./-]+\.md)$/.test(name) || name.includes(".."));
+export function requiresFullSuite(names, inputs = bound) {
+  return !names.length || names.some((name) => Object.hasOwn(inputs, name) || !/^(?:[^/]+\.md|docs\/[A-Za-z0-9_./-]+\.md)$/.test(name) || name.includes(".."));
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { CI_BASE, GITHUB_SHA, GITHUB_EVENT_NAME, GITHUB_OUTPUT } = process.env;
