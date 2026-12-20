@@ -1,4 +1,4 @@
-import { checkStatus, readV2 } from "@/lib/v2";
+import { blobOrigin, checkStatus, readV2 } from "@/lib/v2";
 import { offline } from "@/lib/reader";
 export const dynamic = "force-dynamic";
 export async function GET() {
@@ -26,9 +26,13 @@ export async function GET() {
         rows.some((r) => r.month === c.month) &&
         rows.every((r) => r.month !== c.month || r.matched),
     ).length;
+    // A frozen local study has coverage, but makes no claim of live freshness.
+    const snapshot = !blobOrigin() && mode === "official" && !lastSuccess;
     const status =
       mode === "demo"
         ? "demo"
+        : snapshot && reports >= 36 && matched >= 12
+          ? "snapshot"
         : mode === "research"
           ? "degraded"
           : age >= 72
