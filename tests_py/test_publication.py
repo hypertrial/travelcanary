@@ -52,7 +52,14 @@ def test_candidate_approval_and_tamper(tmp_path):
             )
         },
         rows=[
-            {"month": f"2026-{m:02d}", "code": c, "matched": True, "zero": z, "impliedLate": 100}
+            {
+                "month": f"2026-{m:02d}",
+                "code": c,
+                "matched": True,
+                "zero": z,
+                "impliedLate": 100,
+                "missingCauses": int(c == "AA" and m == 7),
+            }
             for m in range(3, 11)
             for c, z in (("WN", 2), ("AA", 1))
         ],

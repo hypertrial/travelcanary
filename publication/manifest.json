@@ -1,18 +1,356 @@
 {
-  "schema": 1,
-  "status": "draft",
-  "title": "When a late flight shows zero minutes of delay by cause",
+  "title": "Why did late Southwest flights show zero minutes by cause?",
   "period": "March–October 2026",
   "interpretation": "Arrival delay measures how late a flight reached its destination. The five cause fields divide that delay among the airline, weather, the airspace system, security and a late arriving aircraft. Reading zero as “on time” would erase the distinction between those two measurements. This exploratory comparison cannot explain how the agency calculated its monthly totals.",
   "limitation": "Every Southwest record in this group carried code 9, a possible air return. A flight completed after a return may qualify as diverted and be exempt from cause reporting. These records remain in the rate because the export marks them as neither canceled nor diverted. It cannot establish what happened, whether an exemption applied or who was responsible.",
   "links": {
     "Research index": "research/README.md",
-    "Flight records and possible returns": "research/flight-records.md",
     "Methods and assumptions": "docs/study.md",
     "Frozen protocol": "docs/protocol.md",
     "Reproduction script": "aviation/reproduce.py",
     "Independent SQL check": "aviation/independent.py",
     "Figure and table code": "aviation/publication.py",
-    "Local dashboard instructions": "README.md"
-  }
+    "Local dashboard instructions": "README.md",
+    "Investigation report": "research/flight-records.md",
+    "Rounding analysis": "research/feasibility.md",
+    "Ranking sensitivity": "research/ranking.md",
+    "Monthly evidence (CSV)": "publication/evidence.csv"
+  },
+  "schema": 1,
+  "status": "candidate",
+  "result": "Of 268,927 Southwest arrivals at least 15 minutes late, 165 (0.061%) had a zero in all five delay-cause fields. Across other reporting airlines, 0 of 862,818 eligible late arrivals showed that pattern.",
+  "example": "On June 1, 2026, WN 247 from LAS to SNA recorded an arrival delay of 127 minutes. All five cause fields were zero.",
+  "figureAlt": "Monthly explicit-zero cause records per 1,000 eligible late arrivals, Southwest and reporting peers, March through October 2026. 2026-03: Southwest 0.650, peers 0.000; 2026-04: Southwest 0.762, peers 0.000; 2026-05: Southwest 0.543, peers 0.000; 2026-06: Southwest 0.466, peers 0.000; 2026-07: Southwest 0.713, peers 0.000; 2026-08: Southwest 0.845, peers 0.000; 2026-09: Southwest 0.405, peers 0.000; 2026-10: Southwest 0.553, peers 0.000.",
+  "sources": [
+    {
+      "month": "2023-11",
+      "kind": "report",
+      "sha256": "f14d9260fade6cfab33471b25223fba7796e17e0e757a4ce9ae2a640fa01ad6a",
+      "url": "https://www.transportation.gov/sites/dot.gov/files/2024-02/January%202024%20ATCR.pdf"
+    },
+    {
+      "month": "2023-12",
+      "kind": "report",
+      "sha256": "725924a494fc47491651b7625c32ec5e20b26a7ff96455a65b81954ad60b5043",
+      "url": "https://www.transportation.gov/sites/dot.gov/files/2025-03/February%202024%20ATCR%20revised%203-06-2025.pdf"
+    },
+    {
+      "month": "2024-01",
+      "kind": "report",
+      "sha256": "12a8a93e6770212145195b577df5afb03e0c2070bcaf26d2922403ee78cac1a5",
+      "url": "https://www.transportation.gov/sites/dot.gov/files/2024-04/March%202024%20ATCR_1.pdf"
+    },
+    {
+      "month": "2024-02",
+      "kind": "report",
+      "sha256": "484fa461d16479eeabb26ed1af6a9b6383e2610476c0aa50306142fab24d7b3c",
+      "url": "https://www.transportation.gov/sites/dot.gov/files/2024-05/April%202024%20ATCR.pdf"
+    },
+    {
+      "month": "2024-03",
+      "kind": "report",
+      "sha256": "f62a5011978fa7dcb502c0c658e6b4aee85de2152e47455e4afc0154f93b4c35",
+      "url": "https://www.transportation.gov/sites/dot.gov/files/2024-05/May%202024%20ATCR.pdf"
+    },
+    {
+      "month": "2024-04",
+      "kind": "report",
+      "sha256": "3c53c86b774b8fa76b7fbb72494ed25e6796526a1c508ff6d2390311022dd1a8",
+      "url": "https://www.transportation.gov/sites/dot.gov/files/2024-07/June%202024%20ATCR%20Rev.pdf"
+    },
+    {
+      "month": "2024-05",
+      "kind": "report",
+      "sha256": "d67e118846c7c9a8b4ed86f7680f8cb09f494abc857a55c33c33ffe59c769d41",
+      "url": "https://www.transportation.gov/sites/dot.gov/files/2024-08/July%202024%20ATCR.pdf"
+    },
+    {
+      "month": "2024-06",
+      "kind": "report",
+      "sha256": "0bd8d35d7bbb2635d5eb250ce8147b70a4e447a7d8f8b21081740f1d4a72c737",
+      "url": "https://www.transportation.gov/sites/dot.gov/files/2025-02/August%202024%20ATCR%20revised%202-4-2025.pdf"
+    },
+    {
+      "month": "2024-07",
+      "kind": "report",
+      "sha256": "17d5b3dd7b5e1e58f37415991c294a5fd18783d25d659cb66c030c42f20cb591",
+      "url": "https://www.transportation.gov/sites/dot.gov/files/2025-02/September%202024%20ATCR%20revised%202-4-2025.pdf"
+    },
+    {
+      "month": "2024-08",
+      "kind": "report",
+      "sha256": "8515fc4d919fe71c379f473a8be6b76e67586698b14107f02458b3390ee7ee7c",
+      "url": "https://www.transportation.gov/sites/dot.gov/files/2024-10/October%202024%20ATCR.pdf"
+    },
+    {
+      "month": "2024-09",
+      "kind": "report",
+      "sha256": "b2859f8820b39bfb6cee70354ec457533c1cc2be79e76924772b36a36ec032dc",
+      "url": "https://www.transportation.gov/sites/dot.gov/files/2024-12/November%202024%20ATCR.pdf"
+    },
+    {
+      "month": "2024-10",
+      "kind": "report",
+      "sha256": "ba39df842494fc4508b8ed36bf34e9ef3187b9c939c00e08b4bc1d6b759c2adf",
+      "url": "https://www.transportation.gov/sites/dot.gov/files/2025-01/December%202024%20ATCR.pdf"
+    },
+    {
+      "month": "2024-11",
+      "kind": "report",
+      "sha256": "bf331613caa6582f3dae8729d9d6b91795052b3a79a92c39a4e1c1a1c0409f1d",
+      "url": "https://www.transportation.gov/sites/dot.gov/files/2025-02/January%202025%20ATCR.pdf"
+    },
+    {
+      "month": "2024-12",
+      "kind": "report",
+      "sha256": "a735c8e2151dd7c49716d40d86510a53570fd76d88cc4c21a8640b2e6540a83b",
+      "url": "https://www.transportation.gov/sites/dot.gov/files/2025-03/February%202025%20ATCR.pdf"
+    },
+    {
+      "month": "2025-01",
+      "kind": "report",
+      "sha256": "0793171b0faf18b12ce44df56ca8efe9d7f4eb0d9b7f140edc1a8a3cc6679cc9",
+      "url": "https://www.transportation.gov/sites/dot.gov/files/2025-05/March%202025%20ATCR%20January%20Data%20revised%205-9-2025.pdf"
+    },
+    {
+      "month": "2025-02",
+      "kind": "report",
+      "sha256": "a10f7b8c6af77ed59bf76278ea3078f83b3b440a3fda16e5eb93d8a37c00e6a1",
+      "url": "https://www.transportation.gov/sites/dot.gov/files/2025-05/April%202025%20ATCR%20February%20data.pdf"
+    },
+    {
+      "month": "2025-03",
+      "kind": "report",
+      "sha256": "57b4df99ee0c2604fea7a6928347ab0d4f52d030bc20645a15dcf5ca0368ea8d",
+      "url": "https://www.transportation.gov/sites/dot.gov/files/2025-06/May%202025%20ATCR%20March%20Data_0.pdf"
+    },
+    {
+      "month": "2025-04",
+      "kind": "report",
+      "sha256": "00cda0717b6f728966dcdfd8609b3aa23ec18cad87d73d546821ce08f6f617ac",
+      "url": "https://www.transportation.gov/sites/dot.gov/files/2025-07/June%202025%20ATCR%20-%20April%20Data.pdf"
+    },
+    {
+      "month": "2025-05",
+      "kind": "report",
+      "sha256": "d2c7843959309013fe4ea4847e441d0cfab1765e4e0be10e770f4541ecd607b9",
+      "url": "https://www.transportation.gov/sites/dot.gov/files/2025-08/July%202025%20ATCR.pdf"
+    },
+    {
+      "month": "2025-06",
+      "kind": "report",
+      "sha256": "135c34af19db49123df5b4ae8a1b8376829eeae5447ad7506d180a65ec7a05bb",
+      "url": "https://www.transportation.gov/sites/dot.gov/files/2025-09/August%202025%20ATCR%20-%20June%202025%20and%20Jan-Jun%20Data.pdf"
+    },
+    {
+      "month": "2025-07",
+      "kind": "report",
+      "sha256": "01c5b0f15d83d9ec4580ec587b1c13dad3a62dc6521ac154c6de2cff091604ae",
+      "url": "https://www.transportation.gov/sites/dot.gov/files/2025-10/September%202025%20ATCR.pdf"
+    },
+    {
+      "month": "2025-08",
+      "kind": "report",
+      "sha256": "ca3be37cf762c4ffe26de905b3c4342959a4d969687cf857b872c6fbab0b70d7",
+      "url": "https://www.transportation.gov/sites/dot.gov/files/2025-12/October%202025%20ATCR%20Revised%2012152025.pdf"
+    },
+    {
+      "month": "2025-09",
+      "kind": "report",
+      "sha256": "b93e07ec22402d0127eaa0a928cc27d6a760f871c6b2cfe0d349cbbf50dcd8e8",
+      "url": "https://www.transportation.gov/sites/dot.gov/files/2025-12/November%202025%20ATCR.pdf"
+    },
+    {
+      "month": "2025-10",
+      "kind": "report",
+      "sha256": "47e984db8d474d58c723fe0583cc01bcd3fcc0be7c5d9305ec04cbe3195b954a",
+      "url": "https://www.transportation.gov/sites/dot.gov/files/2026-01/December%202025%20ATCR.pdf"
+    },
+    {
+      "month": "2025-11",
+      "kind": "report",
+      "sha256": "2c8f54a739807456812ba924f82d8831764927372571e6fe0ae2c7cef23512f4",
+      "url": "https://www.transportation.gov/sites/dot.gov/files/2026-02/January%202026%20ATCR%20revised.pdf"
+    },
+    {
+      "month": "2025-11",
+      "kind": "flights",
+      "sha256": "6d5b68eea3ebb25f3cb2843e701a6c809b5455301b3bbd7802a20d522ed770c8",
+      "url": "https://www.transtats.bts.gov/PREZIP/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2025_11.zip"
+    },
+    {
+      "month": "2025-12",
+      "kind": "report",
+      "sha256": "1c06fd71d49e8e4b7b879721f83b8795dff3eb23d327bb080553337d90a83d53",
+      "url": "https://www.transportation.gov/sites/dot.gov/files/2026-03/February%20%202026%20ATCR.pdf"
+    },
+    {
+      "month": "2025-12",
+      "kind": "flights",
+      "sha256": "a2af96d186bc9997fef47382b8589198281c9a722286d88f30032af8ee7dcd0f",
+      "url": "https://www.transtats.bts.gov/PREZIP/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2025_12.zip"
+    },
+    {
+      "month": "2026-01",
+      "kind": "report",
+      "sha256": "8dbcd64ce4cbbe60a5b598861342881a3d63d6a66b006780f2564ad22d6d696d",
+      "url": "https://www.transportation.gov/sites/dot.gov/files/2026-10/March%202026%20ATCR%20revised%2010-16-2026.pdf"
+    },
+    {
+      "month": "2026-01",
+      "kind": "flights",
+      "sha256": "9ff58f560519dbc8fbd1b8b9fd2a172ca46d0a9e80f1df4fd48891efca41e89c",
+      "url": "https://www.transtats.bts.gov/PREZIP/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2026_1.zip"
+    },
+    {
+      "month": "2026-02",
+      "kind": "report",
+      "sha256": "057970e42d9305cdcc24eaef91a44b58af6edc61f963a88d8b8ae527f3af88a1",
+      "url": "https://www.transportation.gov/sites/dot.gov/files/2026-06/April%202026%20ATCR%20revised%205-28-2026.pdf"
+    },
+    {
+      "month": "2026-02",
+      "kind": "flights",
+      "sha256": "a18b6de822a63bb881b55983ef039bf02a7cac046e9624e5c1b19b470a5e05cb",
+      "url": "https://www.transtats.bts.gov/PREZIP/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2026_2.zip"
+    },
+    {
+      "month": "2026-03",
+      "kind": "report",
+      "sha256": "ddce39d347173335e31657020b1f679cbcfa23944ac34b141f91f4a6987c2578",
+      "url": "https://www.transportation.gov/sites/dot.gov/files/2026-05/May%202026%20ATCR.pdf"
+    },
+    {
+      "month": "2026-03",
+      "kind": "flights",
+      "sha256": "c0864d5dabd522517976e29bb81f0c094d114e3e0e40cd51bc5a238ae4292b9d",
+      "url": "https://www.transtats.bts.gov/PREZIP/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2026_3.zip"
+    },
+    {
+      "month": "2026-04",
+      "kind": "report",
+      "sha256": "e0d4f898d08dfb0268d3117c8c2480efa9c8530c79c739a31d8e29ab05e432b7",
+      "url": "https://www.transportation.gov/sites/dot.gov/files/2026-11/June%202026%20ATCR%20revised%2010-20-2026.pdf"
+    },
+    {
+      "month": "2026-04",
+      "kind": "flights",
+      "sha256": "70e685ffa6042e6c851c4f1e821d774dfe7318d3eb212ac5bfc6a53ea23f3cfb",
+      "url": "https://www.transtats.bts.gov/PREZIP/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2026_4.zip"
+    },
+    {
+      "month": "2026-05",
+      "kind": "report",
+      "sha256": "c75d9b3ae02f1ae175bd9293ec8264d20c9a6480ee0e91680c7c850f85873597",
+      "url": "https://www.transportation.gov/sites/dot.gov/files/2026-07/July%202026%20ATCR%207-13-2026.pdf"
+    },
+    {
+      "month": "2026-05",
+      "kind": "flights",
+      "sha256": "4e7b96999440afec8c92dd23bfbc68a5852e14d9a56c3d0d366f884542ea80b3",
+      "url": "https://www.transtats.bts.gov/PREZIP/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2026_5.zip"
+    },
+    {
+      "month": "2026-06",
+      "kind": "report",
+      "sha256": "e37e6db286a53158a0d2e69ef3c529f26110acb2907b76766c04c4cae9001b0f",
+      "url": "https://www.transportation.gov/sites/dot.gov/files/2026-10/August%202026%20ATCR.pdf"
+    },
+    {
+      "month": "2026-06",
+      "kind": "flights",
+      "sha256": "acd9d03e223e079e54b77065015f0ce9b6de92f1f46148048600cc9813a47a6e",
+      "url": "https://www.transtats.bts.gov/PREZIP/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2026_6.zip"
+    },
+    {
+      "month": "2026-07",
+      "kind": "report",
+      "sha256": "9852c9214fc2c77a7e48bc8f2a2190f8f8ef8559c7f26c9e242b2e6c2be370ce",
+      "url": "https://www.transportation.gov/sites/dot.gov/files/2026-10/September%202026%20ATCR%20revised%2010-15-2026.pdf"
+    },
+    {
+      "month": "2026-07",
+      "kind": "flights",
+      "sha256": "61d657eb17f5b6f800ed2f05262a2223c5edf66fe7d9cfb3598c6664a34ed0b6",
+      "url": "https://www.transtats.bts.gov/PREZIP/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2026_7.zip"
+    },
+    {
+      "month": "2026-08",
+      "kind": "report",
+      "sha256": "6a1d1146ac543740d32e6bb82ce1441e863969e4a01102e9ef17d80d62d25583",
+      "url": "https://www.transportation.gov/sites/dot.gov/files/2026-10/October%202026%20ATCR%20revised%2010-22-2026.pdf"
+    },
+    {
+      "month": "2026-08",
+      "kind": "flights",
+      "sha256": "203509350f574f81728ca51175a17360d0413aa990512f8e0c8f1342f5baf23a",
+      "url": "https://www.transtats.bts.gov/PREZIP/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2026_8.zip"
+    },
+    {
+      "month": "2026-09",
+      "kind": "report",
+      "sha256": "7b76aee6b82eb507c0afb08dd00acc147de8b94188c9564d92c7d54ba729daab",
+      "url": "https://www.transportation.gov/sites/dot.gov/files/2026-11/November%202026%20ATCR%2011-19-2026.pdf"
+    },
+    {
+      "month": "2026-09",
+      "kind": "flights",
+      "sha256": "df860a15cf6fa004db86f9449bd17650492b10f0e3854a55acfcb517186f87b0",
+      "url": "https://www.transtats.bts.gov/PREZIP/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2026_9.zip"
+    },
+    {
+      "month": "2026-10",
+      "kind": "report",
+      "sha256": "84e49a98c33e7d993457321fd4af2c81c77316c505081d2c38ff71de30072c62",
+      "url": "https://www.transportation.gov/sites/dot.gov/files/2026-12/December%202026%20ATCR%2012-8-2026.pdf"
+    },
+    {
+      "month": "2026-10",
+      "kind": "flights",
+      "sha256": "7f876bd9087b402e9cb16cc9d91cca9a87f5b9f521ca60631512342e043b8b7a",
+      "url": "https://www.transtats.bts.gov/PREZIP/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2026_10.zip"
+    }
+  ],
+  "peerMissing": 1,
+  "returnCode9": 165,
+  "files": {
+    "README.md": "72b18aeab78b1fa18c2f4760cdd1fdc4d7e9d261e2db2769d08f8207c50f10cc",
+    "aviation/analysis.py": "9078a3c0d2bd8bf989513253487a2860cfdaf9e29bfdbebcc4ec9abf5d371987",
+    "aviation/archive.py": "93b436022c7c1d49ace4ae2ef0c6f8d864b5ac0bb99f8292ab138080111a5714",
+    "aviation/cli.py": "cfdb74845d2e1b44269f3b285b4b3a8e2d5b9298190e8d87e62cb09af2c922c3",
+    "aviation/demo.py": "2df9649f61b6778d4aff6608431df4de74f2a42851a0e714fe877c6f272de2c4",
+    "aviation/flights.py": "339025818d35b5fe643492e197ebfcf00a72a9c2c945525a1fa6fdc4221b07f4",
+    "aviation/frozen.py": "5ccfe00bf977672392bea010fed587da73e6f13cdb3d561884d58b3fef3bf400",
+    "aviation/gap.py": "bd4e904fc0a52095f3cdf20ec55c5c3ec8dc0c232bb22387d73e44876d16cda3",
+    "aviation/independent.py": "1ddedabd46d18b075ec6f774d23e1281630840403f4102a1bdf5869e786d5b2d",
+    "aviation/policy.py": "0b85224663cbcdc34e8bfbdf4f13bd0be2384b06d56f3a971be4a652379753ed",
+    "aviation/probe.py": "0ac64007c5adaafff11453497baa1b8d1482b115b83185969f9b13efa4d46431",
+    "aviation/publication.py": "026165558f83edb5b9f2cceb0b402e2ee750ffb358420a09cbd6a69610fb1007",
+    "aviation/publish.py": "31dead9e6c6f33a13c96e7f1aa123a7039661bfbcdd9a1257a4d5584648a02a8",
+    "aviation/record.py": "e6952539e6705541f604d23b556473ac92e29d117a56d42444dede20cac55375",
+    "aviation/releases.json": "cd7882159007625d1ba9d3139db067f0c1da0a364d2bb5c020f13a52681cfad4",
+    "aviation/reports.py": "586eb42e7f1c9b9d3fa859074189a13b29e617f4b7086eab5d7bfb0dfe3ba1e3",
+    "aviation/reproduce.py": "b809af9a1476d5cbd7ba17ce52377052833aa32fd9a9c1f33791fb7122ca09b3",
+    "aviation/search.py": "2c7e26d1f36dafd223a36f4506e8107344a88da13af7a6626152fb8f337c29b0",
+    "aviation/sources.py": "0c134f32aef901bafea74ab302ff2861b9f2c676294140602bf0f7d828c5c96c",
+    "aviation/study.py": "6bccaba5ad58483d7518c31c882a8be9c72c3dfc6ea3157e2f9dfd84448926d9",
+    "aviation/verify.py": "3fa2253ed0a2b9b37ceafc5dd6e79b3f44291a22a1d6a7b7c1bc171995c435e9",
+    "docs/protocol.md": "996cc95ef43c6493c6703f644ff093491b28c26868b09bd0a427191d93aee589",
+    "docs/protocol.sha256": "da00ae0f94b5eac3ef25200192958aa193aa334713cee3c145b608aa7e9b607c",
+    "docs/study.md": "fbaba7ccb315ca17247275cae584e3854e5d526dace95c0a26764d7c39d100ea",
+    "proofs/Main.lean": "0afb42911a1deb4386f4354ce4a7de6c3540d0364c8b4d7acbc829e68a3ef5d9",
+    "proofs/TravelCanary.lean": "e207a82dba5030125f997b85826f2b63c567081eaf82af3e2970ec98131fded2",
+    "proofs/lake-manifest.json": "5a0900bdb21f8c193b0e8a633ba03a242c9a105ac507bc735b6f662510afa8cb",
+    "proofs/lakefile.lean": "5cd3201cb58b2004d3d467b769be715f9c1dfb810289d2ccfea9e19dc4cf5742",
+    "proofs/lean-toolchain": "ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c",
+    "pyproject.toml": "e1465a7e8d6f10b7568ba33fee6cc7e6184fe56061bfb17300cc62643f109ee1",
+    "research/README.md": "e0c15cb44d7f48f18f2553a5769ac2cf513ce4f248e830a41884fca98279d36a",
+    "research/feasibility.md": "e5ded761610d7cab2763bb2e0f232a5452337cbd55f98bb605a707bd72b5f4fa",
+    "research/flight-records.md": "961d83d4ba0057b978bc02c1d99591fd13b9c8df7bdf26b4057d2cee6b0b8cc6",
+    "research/ranking.md": "5a42c3aec529d0b3ec875613cb6903179bc2f0e7bda3d8367eb932a0d4fc8cad",
+    "uv.lock": "08ecea2f397dd7ca7aef4cb87f0613c7a64dd1cbc7085ecdc8238c4800fe864c",
+    "publication/figure.png": "acac527164a6cdfb4650f5304d5f9338acd3960e0e785967158ed0a3a2674b9c",
+    "publication/evidence.csv": "ac809f56cf6f0acc8705b43cecb0188cd090afe44cf0b8b884efbbc620a36f4e"
+  },
+  "claimDigest": "95188386fb0e30ee3e5be555d75265053b3eb3f5db3a9d910fdc5534e9cc6eab"
 }

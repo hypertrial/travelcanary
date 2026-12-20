@@ -128,6 +128,13 @@ def validate(manifest, root=ROOT):
         rows = list(csv.DictReader(source))
     if [r.get("month") for r in rows] != [f"2026-{m:02d}" for m in range(3, 11)]:
         raise ValueError("Invalid evidence period")
+    for row in rows:
+        for group in ("wn", "peer"):
+            late, zero, missing = (int(row[f"{group}_{field}"]) for field in ("late", "zero", "missing"))
+            if late <= 0 or min(zero, missing) < 0 or zero + missing > late:
+                raise ValueError("Invalid monthly population")
+        if row["wn_zero_code9"] != row["wn_zero"]:
+            raise ValueError("Unmatched return codes")
     if (manifest["result"], manifest["example"], manifest["figureAlt"]) != _derived_full(
         rows, manifest
     ) or _path(root, "publication/figure.png").read_bytes() != _figure(rows):
@@ -137,28 +144,33 @@ def validate(manifest, root=ROOT):
 def _figure(rows):
     from PIL import Image, ImageDraw, ImageFont
 
-    image = Image.new("RGB", (1000, 620), "#07121b")
+    image = Image.new("RGB", (1080, 900), "#0d202d")
     draw = ImageDraw.Draw(image)
-    font = ImageFont.load_default(size=18)
-    draw.text((30, 15), "Explicit-zero cause records per 1,000 late arrivals", font=font, fill="white")
-    draw.text((30, 45), "Southwest (gold)  |  Reporting peers (blue)", font=font, fill="white")
+    label = ImageFont.load_default(size=33)
+    small = ImageFont.load_default(size=27)
+    ink, muted, gold, cyan = "#f4f8f9", "#a4bac8", "#ffda60", "#7ed9ed"
+    draw.text((50, 42), "Five zeros per 1,000 late arrivals", font=ImageFont.load_default(size=46), fill=ink)
+    draw.text((50, 131), "2026", font=small, fill=muted)
+    draw.text((853, 131), "Southwest", anchor="ra", font=small, fill=gold)
+    draw.text((1020, 131), "Peers", anchor="ra", font=small, fill=cyan)
     rates = [
         Decimal(r[k]) * 1000 / Decimal(r[d])
         for r in rows
         for k, d in (("wn_zero", "wn_late"), ("peer_zero", "peer_late"))
     ]
     scale = max(Decimal(1), max(rates))
-    draw.text((200, 80), "0", font=font, fill="white")
-    draw.text((750, 80), f"{scale:.2f} per 1,000", font=font, fill="white")
     for i, row in enumerate(rows):
-        y = 115 + i * 60
-        draw.text((30, y), row["month"], font=font, fill="white")
-        for j, color in enumerate(("#ffda60", "#7ed9ed")):
+        y = 201 + i * 84
+        draw.line((50, y - 19, 1025, y - 19), fill="#233642", width=2)
+        month = datetime.date.fromisoformat(row["month"] + "-01")
+        draw.text((50, y), month.strftime("%b"), font=label, fill=ink)
+        for j, color in enumerate((gold, cyan)):
             rate = rates[i * 2 + j]
-            end = 200 + round(550 * rate / scale)
-            if end > 200:
-                draw.rectangle((200, y + j * 20, end, y + j * 20 + 14), fill=color)
-            draw.text((760, y + j * 20), f"{rate:.3f}", font=font, fill="white")
+            extent = round(505 * rate / scale)
+            top = y + 5 + j * 20
+            if extent:
+                draw.rectangle((166, top, 165 + extent, top + 14), fill=color)
+            draw.text(((853, 1020)[j], y), f"{rate:.3f}", anchor="ra", font=label, fill=color)
     buffer = io.BytesIO()
     image.save(buffer, format="PNG")
     return buffer.getvalue()
@@ -191,6 +203,8 @@ def _derived_full(rows, manifest):
 
     if manifest["returnCode9"] != sum(int(row["wn_zero"]) for row in rows):
         raise ValueError("Return count differs from evidence")
+    if manifest["peerMissing"] != sum(int(row["peer_missing"]) for row in rows):
+        raise ValueError("Missing count differs from evidence")
     return result, example, alt
 
 
@@ -230,6 +244,9 @@ def export(store, publication, metadata, root=ROOT, approve=None):
             wn_late=wn[0]["impliedLate"],
             peer_zero=sum(r["zero"] for r in peers),
             peer_late=sum(r["impliedLate"] for r in peers),
+            wn_missing=wn[0]["missingCauses"],
+            peer_missing=sum(r["missingCauses"] for r in peers),
+            wn_zero_code9=wn[0]["zero"],  # independent.crosscheck requires every WN zero to carry code 9
         )
         if row["wn_late"] <= 0 or row["peer_late"] <= 0:
             raise ValueError("Empty monthly denominator")

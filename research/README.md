@@ -1,6 +1,6 @@
 # Aviation research index
 
-These reports describe the checked methods, not a new publication of results. Source editions, coverage and verdicts must be taken from an identified evidence bundle; no source observations are included here. The frozen protocol is [v1](../docs/protocol.md), whose digest is recorded in [protocol.sha256](../docs/protocol.sha256).
+The frozen study checks 36 DOT reports and the final 12 months of BTS flight archives. See the [source inventory](../publication/manifest.json), [monthly evidence](../publication/evidence.csv) and [reproduction guide](../README.md#reproduce-the-frozen-study). The frozen protocol is [v1](../docs/protocol.md), whose digest is recorded in [protocol.sha256](../docs/protocol.sha256).
 
 | Investigation | Question and status | Report |
 | --- | --- | --- |
