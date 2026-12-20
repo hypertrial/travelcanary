@@ -144,10 +144,27 @@ def validate(manifest, root=ROOT):
                 raise ValueError("Invalid monthly population")
         if row["wn_zero_code9"] != row["wn_zero"]:
             raise ValueError("Unmatched return codes")
-    if (manifest["result"], manifest["example"], manifest["figureAlt"]) != _derived_full(
-        rows, manifest
-    ) or _path(root, "publication/figure.png").read_bytes() != _figure(rows):
-        raise ValueError("Publication text or figure differs from evidence")
+    if (manifest["result"], manifest["example"], manifest["figureAlt"]) != _derived_full(rows, manifest):
+        raise ValueError("Publication text differs from evidence")
+    if not _same_figure(_path(root, OUTPUTS[0]).read_bytes(), _figure(rows)):
+        raise ValueError("Publication figure differs from evidence")
+
+
+def _same_figure(stored, regenerated):
+    """The manifest binds file bytes. Platform PNG compressors may differ."""
+    from PIL import Image
+
+    with (
+        Image.open(io.BytesIO(stored), formats=["PNG"]) as actual,
+        Image.open(io.BytesIO(regenerated), formats=["PNG"]) as expected,
+    ):
+        return (
+            actual.size == expected.size
+            and actual.mode == expected.mode == "RGB"
+            and actual.n_frames == 1
+            and "transparency" not in actual.info
+            and actual.tobytes() == expected.tobytes()
+        )
 
 
 def _figure(rows):
@@ -276,6 +293,14 @@ def export(store, publication, metadata, root=ROOT, approve=None):
     writer.writerows(rows)
     csv_bytes = buffer.getvalue().encode()
     figure = _figure(rows)
+    if approve:
+        previous = json.loads(_path(root, "publication/manifest.json").read_text())
+        validate(previous, root)
+        # Keep the exact image that was reviewed, including its compression.
+        reviewed_figure = _path(root, OUTPUTS[0]).read_bytes()
+        if not _same_figure(reviewed_figure, figure):
+            raise ValueError("Candidate figure changed")
+        figure = reviewed_figure
     manifest["links"]["Monthly evidence (CSV)"] = OUTPUTS[1]
     manifest.update(
         schema=1,
@@ -300,8 +325,6 @@ def export(store, publication, metadata, root=ROOT, approve=None):
     manifest["claimDigest"] = _claim_digest(manifest)
     out = root / "publication"
     if approve:
-        previous = json.loads((out / "manifest.json").read_text())
-        validate(previous, root)
         if (
             previous["status"] != "candidate"
             or previous["claimDigest"] != manifest["claimDigest"]
@@ -315,8 +338,9 @@ def export(store, publication, metadata, root=ROOT, approve=None):
         manifest.update(status="reviewed", reviewedDate=approve)
         manifest["claimDigest"] = _claim_digest(manifest)
     out.mkdir(exist_ok=True)
-    (out / "evidence.csv").write_bytes(csv_bytes)
-    (out / "figure.png").write_bytes(figure)
+    if not approve:
+        (out / "evidence.csv").write_bytes(csv_bytes)
+        (out / "figure.png").write_bytes(figure)
     validate(manifest, root)
     (out / "manifest.json").write_text(
         json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"

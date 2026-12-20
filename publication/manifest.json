@@ -330,7 +330,7 @@
     "aviation/independent.py": "1ddedabd46d18b075ec6f774d23e1281630840403f4102a1bdf5869e786d5b2d",
     "aviation/policy.py": "0b85224663cbcdc34e8bfbdf4f13bd0be2384b06d56f3a971be4a652379753ed",
     "aviation/probe.py": "0ac64007c5adaafff11453497baa1b8d1482b115b83185969f9b13efa4d46431",
-    "aviation/publication.py": "488f0c0730c1e9d8dd819802e1c91cf656483b395eed561ab854e3b458484197",
+    "aviation/publication.py": "00c7e039fc979ac3b2bda9786cc1195a1e90752c8399cf4729df13f7b209dc62",
     "aviation/publish.py": "31dead9e6c6f33a13c96e7f1aa123a7039661bfbcdd9a1257a4d5584648a02a8",
     "aviation/record.py": "e6952539e6705541f604d23b556473ac92e29d117a56d42444dede20cac55375",
     "aviation/releases.json": "cd7882159007625d1ba9d3139db067f0c1da0a364d2bb5c020f13a52681cfad4",
@@ -357,5 +357,5 @@
     "publication/figure.png": "706a2a8cfc7961be3912a9815af73b75f0a429708383de53d41a8326d86b712d",
     "publication/evidence.csv": "ac809f56cf6f0acc8705b43cecb0188cd090afe44cf0b8b884efbbc620a36f4e"
   },
-  "claimDigest": "9e8fee3e414434ed32ea899dc62aa7510c5cb0349b3cf84d9511c5ab010485f8"
+  "claimDigest": "bec87163a437384d6e4c669818cb8a54e37a42af52b12946fea04d40c441ee4e"
 }
