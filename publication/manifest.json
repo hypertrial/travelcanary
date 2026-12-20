@@ -1,8 +1,8 @@
 {
-  "title": "Why did late Southwest flights show zero minutes by cause?",
+  "title": "Late arrivals with five zeros",
   "period": "March–October 2026",
-  "interpretation": "Arrival delay measures how late a flight reached its destination. The five cause fields divide that delay among the airline, weather, the airspace system, security and a late arriving aircraft. Reading zero as “on time” would erase the distinction between those two measurements. This exploratory comparison cannot explain how the agency calculated its monthly totals.",
-  "limitation": "Every Southwest record in this group carried code 9, a possible air return. A flight completed after a return may qualify as diverted and be exempt from cause reporting. These records remain in the rate because the export marks them as neither canceled nor diverted. It cannot establish what happened, whether an exemption applied or who was responsible.",
+  "interpretation": "A flight can arrive late even when none of the five fields assigns minutes to an airline, weather, the airspace system, security or a late arriving aircraft. Counting delays from those fields alone would overlook these records. This exploratory comparison cannot establish why the fields were zero, how the agency calculated its totals or who was responsible.",
+  "limitation": "All 165 records carried code 9, which may indicate an air return. A flight completed after a return may be exempt from cause reporting. We kept these records in the rate because the export marks them as neither canceled nor diverted. It cannot tell us whether the exemption applied.",
   "links": {
     "Research index": "research/README.md",
     "Methods and assumptions": "docs/study.md",
@@ -18,6 +18,11 @@
   },
   "schema": 1,
   "status": "candidate",
+  "subject": "Southwest Airlines",
+  "figureCaption": "Rates per 1,000 eligible late arrivals. Other reporting airlines are pooled within each month.",
+  "limitationHeading": "Possible air-return exemption",
+  "exampleHeading": "One flight, two measures",
+  "missingNote": "Missing cause fields are counted separately. Southwest had 0 such records. Other reporting airlines had 1.",
   "result": "Of 268,927 Southwest arrivals at least 15 minutes late, 165 (0.061%) had a zero in all five delay-cause fields. Across other reporting airlines, 0 of 862,818 eligible late arrivals showed that pattern.",
   "example": "On June 1, 2026, WN 247 from LAS to SNA recorded an arrival delay of 127 minutes. All five cause fields were zero.",
   "figureAlt": "Monthly explicit-zero cause records per 1,000 eligible late arrivals, Southwest and reporting peers, March through October 2026. 2026-03: Southwest 0.650, peers 0.000; 2026-04: Southwest 0.762, peers 0.000; 2026-05: Southwest 0.543, peers 0.000; 2026-06: Southwest 0.466, peers 0.000; 2026-07: Southwest 0.713, peers 0.000; 2026-08: Southwest 0.845, peers 0.000; 2026-09: Southwest 0.405, peers 0.000; 2026-10: Southwest 0.553, peers 0.000.",
@@ -317,7 +322,7 @@
     "README.md": "72b18aeab78b1fa18c2f4760cdd1fdc4d7e9d261e2db2769d08f8207c50f10cc",
     "aviation/analysis.py": "9078a3c0d2bd8bf989513253487a2860cfdaf9e29bfdbebcc4ec9abf5d371987",
     "aviation/archive.py": "93b436022c7c1d49ace4ae2ef0c6f8d864b5ac0bb99f8292ab138080111a5714",
-    "aviation/cli.py": "cfdb74845d2e1b44269f3b285b4b3a8e2d5b9298190e8d87e62cb09af2c922c3",
+    "aviation/cli.py": "5441bee819600caa807802746cc25abcba2000d6fedc21c2215844c93a6cc87b",
     "aviation/demo.py": "2df9649f61b6778d4aff6608431df4de74f2a42851a0e714fe877c6f272de2c4",
     "aviation/flights.py": "339025818d35b5fe643492e197ebfcf00a72a9c2c945525a1fa6fdc4221b07f4",
     "aviation/frozen.py": "5ccfe00bf977672392bea010fed587da73e6f13cdb3d561884d58b3fef3bf400",
@@ -325,7 +330,7 @@
     "aviation/independent.py": "1ddedabd46d18b075ec6f774d23e1281630840403f4102a1bdf5869e786d5b2d",
     "aviation/policy.py": "0b85224663cbcdc34e8bfbdf4f13bd0be2384b06d56f3a971be4a652379753ed",
     "aviation/probe.py": "0ac64007c5adaafff11453497baa1b8d1482b115b83185969f9b13efa4d46431",
-    "aviation/publication.py": "026165558f83edb5b9f2cceb0b402e2ee750ffb358420a09cbd6a69610fb1007",
+    "aviation/publication.py": "488f0c0730c1e9d8dd819802e1c91cf656483b395eed561ab854e3b458484197",
     "aviation/publish.py": "31dead9e6c6f33a13c96e7f1aa123a7039661bfbcdd9a1257a4d5584648a02a8",
     "aviation/record.py": "e6952539e6705541f604d23b556473ac92e29d117a56d42444dede20cac55375",
     "aviation/releases.json": "cd7882159007625d1ba9d3139db067f0c1da0a364d2bb5c020f13a52681cfad4",
@@ -349,8 +354,8 @@
     "research/flight-records.md": "961d83d4ba0057b978bc02c1d99591fd13b9c8df7bdf26b4057d2cee6b0b8cc6",
     "research/ranking.md": "5a42c3aec529d0b3ec875613cb6903179bc2f0e7bda3d8367eb932a0d4fc8cad",
     "uv.lock": "08ecea2f397dd7ca7aef4cb87f0613c7a64dd1cbc7085ecdc8238c4800fe864c",
-    "publication/figure.png": "acac527164a6cdfb4650f5304d5f9338acd3960e0e785967158ed0a3a2674b9c",
+    "publication/figure.png": "706a2a8cfc7961be3912a9815af73b75f0a429708383de53d41a8326d86b712d",
     "publication/evidence.csv": "ac809f56cf6f0acc8705b43cecb0188cd090afe44cf0b8b884efbbc620a36f4e"
   },
-  "claimDigest": "95188386fb0e30ee3e5be555d75265053b3eb3f5db3a9d910fdc5534e9cc6eab"
+  "claimDigest": "9e8fee3e414434ed32ea899dc62aa7510c5cb0349b3cf84d9511c5ab010485f8"
 }

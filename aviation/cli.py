@@ -51,7 +51,9 @@ def summarize(publication):
         or len(publication["coverage"]) < 36
         or any(c["report"] != "available" or c["flights"] != "available" for c in publication["coverage"])
     ):
-        print("Historical study incomplete. Supplied extracts have independent coverage labels.")
+        print(
+            "Some months lack flight archives or reports. Check the frozen study requirements with qualify."
+        )
     print(
         "Replay kit:", DATA / "public" / publication["version"] / "assets" / publication["kit"].split("/")[-1]
     )

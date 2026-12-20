@@ -91,7 +91,16 @@ def validate(manifest, root=ROOT):
         if any(k in manifest for k in (*REVIEW, "files")):
             raise ValueError("Draft cannot contain reviewed claims or files")
         return
-    for key in ("result", "example", "figureAlt"):
+    for key in (
+        "result",
+        "example",
+        "figureAlt",
+        "subject",
+        "figureCaption",
+        "limitationHeading",
+        "exampleHeading",
+        "missingNote",
+    ):
         if not isinstance(manifest.get(key), str) or not manifest[key].strip():
             raise ValueError("Missing claim text")
     if manifest["status"] == "candidate" and "reviewedDate" in manifest:
@@ -149,7 +158,9 @@ def _figure(rows):
     label = ImageFont.load_default(size=33)
     small = ImageFont.load_default(size=27)
     ink, muted, gold, cyan = "#f4f8f9", "#a4bac8", "#ffda60", "#7ed9ed"
-    draw.text((50, 42), "Five zeros per 1,000 late arrivals", font=ImageFont.load_default(size=46), fill=ink)
+    draw.text(
+        (50, 42), "All-zero records per 1,000 late arrivals", font=ImageFont.load_default(size=46), fill=ink
+    )
     draw.text((50, 131), "2026", font=small, fill=muted)
     draw.text((853, 131), "Southwest", anchor="ra", font=small, fill=gold)
     draw.text((1020, 131), "Peers", anchor="ra", font=small, fill=cyan)
@@ -269,6 +280,11 @@ def export(store, publication, metadata, root=ROOT, approve=None):
     manifest.update(
         schema=1,
         status="candidate",
+        subject="Southwest Airlines",
+        figureCaption="Rates per 1,000 eligible late arrivals. Other reporting airlines are pooled within each month.",
+        limitationHeading="Possible air-return exemption",
+        exampleHeading="One flight, two measures",
+        missingNote=f"Missing cause fields are counted separately. Southwest had {sum(r['wn_missing'] for r in rows):,} such records. Other reporting airlines had {totals['peerMissing']:,}.",
         result=result,
         example=example,
         figureAlt=alt,
@@ -292,7 +308,8 @@ def export(store, publication, metadata, root=ROOT, approve=None):
             or previous["files"] != manifest["files"]
         ):
             raise ValueError("Candidate changed; review a new candidate before approval")
-        datetime.date.fromisoformat(approve)
+        if datetime.date.fromisoformat(approve) > datetime.date.today():
+            raise ValueError("Future review date")
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", approve):
             raise ValueError("Invalid review date")
         manifest.update(status="reviewed", reviewedDate=approve)
