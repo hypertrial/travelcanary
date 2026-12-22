@@ -1,5 +1,5 @@
 {
-  "title": "Late arrivals with five zeros",
+  "title": "Where Did the Delay Go?",
   "period": "March–October 2026",
   "interpretation": "A flight can arrive late even when none of the five fields assigns minutes to an airline, weather, the airspace system, security or a late arriving aircraft. Counting delays from those fields alone would overlook these records. This exploratory comparison cannot establish why the fields were zero, how the agency calculated its totals or who was responsible.",
   "limitation": "All 165 records carried code 9, which may indicate an air return. A flight completed after a return may be exempt from cause reporting. We kept these records in the rate because the export marks them as neither canceled nor diverted. It cannot tell us whether the exemption applied.",
@@ -14,6 +14,9 @@
     "Investigation report": "research/flight-records.md",
     "Rounding analysis": "research/feasibility.md",
     "Ranking sensitivity": "research/ranking.md",
+    "Aircraft tracking investigation": "research/tracking.md",
+    "Tracking sources and replay": "aviation/adsb/README.md",
+    "Tracking calculations": "aviation/adsb/publication.py",
     "Monthly evidence (CSV)": "publication/evidence.csv"
   },
   "schema": 1,
@@ -318,8 +321,178 @@
   ],
   "peerMissing": 1,
   "returnCode9": 165,
+  "tracking": {
+    "version": 1,
+    "flights": 165,
+    "minutes": 33806,
+    "returns": [
+      112,
+      5,
+      41,
+      7
+    ],
+    "provisional": 2,
+    "aircraft": [
+      50,
+      106,
+      9
+    ],
+    "releases": 145,
+    "candidates": 377,
+    "unreadable": 5,
+    "events": 660,
+    "examples": [
+      {
+        "flight": "WN247",
+        "times": [
+          "7:13 AM",
+          "7:58 AM",
+          "9:39 AM",
+          "10:19 AM"
+        ],
+        "delay": 127,
+        "changed": true
+      },
+      {
+        "flight": "WN808",
+        "times": [
+          "2:04 PM",
+          "2:50 PM",
+          "4:18 PM",
+          "6:08 PM"
+        ],
+        "delay": 127,
+        "changed": false
+      }
+    ]
+  },
+  "comparison": {
+    "southwest": [
+      165,
+      268927,
+      "0.0614%"
+    ],
+    "peers": [
+      0,
+      862818,
+      "0.0000%"
+    ],
+    "months": [
+      [
+        "Mar",
+        20,
+        30792,
+        0,
+        113239
+      ],
+      [
+        "Apr",
+        20,
+        26258,
+        0,
+        93159
+      ],
+      [
+        "May",
+        18,
+        33126,
+        0,
+        96385
+      ],
+      [
+        "Jun",
+        19,
+        40738,
+        0,
+        112299
+      ],
+      [
+        "Jul",
+        27,
+        37862,
+        0,
+        135599
+      ],
+      [
+        "Aug",
+        29,
+        34312,
+        0,
+        125324
+      ],
+      [
+        "Sep",
+        12,
+        29647,
+        0,
+        99186
+      ],
+      [
+        "Oct",
+        20,
+        36192,
+        0,
+        87627
+      ]
+    ]
+  },
+  "investigation": {
+    "lead": "We found 165 Southwest flights that arrived at least 15 minutes late. Each record listed zero minutes in all five delay categories. We checked aircraft broadcasts to see what happened.",
+    "hours": "563h 26m",
+    "delayNote": "These flights accumulated 33,806 minutes of arrival delay. The total counts each flight once, regardless of how many passengers were aboard.",
+    "provisionalNote": "Two of the 112 matches used unexpected callsigns. Excluding those provisional matches leaves 110.",
+    "returns": [
+      [
+        "Airborne, then on the ground near the origin",
+        "67.9%"
+      ],
+      [
+        "Seen on the ground only later in the stop",
+        "3.0%"
+      ],
+      [
+        "Track found, but ground observations missing",
+        "24.8%"
+      ],
+      [
+        "No matching track for the first departure",
+        "4.2%"
+      ]
+    ],
+    "method": "We looked for a change from airborne to ground status within 5 km of the departure airport and within 10 minutes of the reported return. Gaps in coverage leave some returns unresolved.",
+    "aircraftNote": "We used the reported aircraft registrations and radio callsigns to find the tracks. Agreement with the registrations is a consistency check.",
+    "examples": [
+      [
+        "Las Vegas",
+        "Santa Ana",
+        "LAS",
+        "SNA",
+        "All times Pacific daylight time."
+      ],
+      [
+        "Oakland",
+        "Honolulu",
+        "OAK",
+        "HNL",
+        "Oakland times are Pacific daylight time. The landing is in Hawaii standard time. Tracking has a long gap over the Pacific."
+      ]
+    ],
+    "checks": [
+      "We examined 36 monthly government reports and 12 months of individual flight records. Three mathematical checks agreed on which monthly totals could fit each rounding rule.",
+      "We checked 377 candidate aircraft traces across 145 archive releases, including alternate releases. The indexes logged 5 unreadable entries.",
+      "Replaying the indexed data reproduced all 165 flight summaries and 660 event comparisons, including records with missing observations. This checks repeatability. It cannot establish that the archive captured every flight."
+    ]
+  },
   "files": {
     "README.md": "72b18aeab78b1fa18c2f4760cdd1fdc4d7e9d261e2db2769d08f8207c50f10cc",
+    "aviation/adsb/README.md": "b8bfeafc90e88122cb9ebed3d9d694becb269ab6b87e899d809d4dc5fabcedde",
+    "aviation/adsb/__init__.py": "23661111bd0e3791b48013feefe29d794ba65368a70f46d1ff2e554aaa88a591",
+    "aviation/adsb/__main__.py": "61f19020bd54ebfec4d220eac63439cbdc66e28be1956cc7d38e6593ff5cc084",
+    "aviation/adsb/archive.py": "ccd4818301e4b78bbcd63059b6ec3b32a0028ce64b3d42299cdbe02c595b93dd",
+    "aviation/adsb/publication.py": "632886ded984aca827f32bfa200e594123d907cccc612d2c85fb7b77ca21ef5a",
+    "aviation/adsb/reconstruct.py": "9c33ddd6e7897e71ed5502aa425e0343e584cb17d4cb0cc0338c8c554b039215",
+    "aviation/adsb/source.py": "54ea92f0b7958994585faf19ac02ad274197259991d5db307f3baf01f80acf5c",
+    "aviation/adsb/summary.py": "a02d5b3bfd1852451272c877315eab39f541e8d8b4daa92fdce8559f19da78cf",
     "aviation/analysis.py": "9078a3c0d2bd8bf989513253487a2860cfdaf9e29bfdbebcc4ec9abf5d371987",
     "aviation/archive.py": "93b436022c7c1d49ace4ae2ef0c6f8d864b5ac0bb99f8292ab138080111a5714",
     "aviation/cli.py": "5441bee819600caa807802746cc25abcba2000d6fedc21c2215844c93a6cc87b",
@@ -328,9 +501,10 @@
     "aviation/frozen.py": "5ccfe00bf977672392bea010fed587da73e6f13cdb3d561884d58b3fef3bf400",
     "aviation/gap.py": "bd4e904fc0a52095f3cdf20ec55c5c3ec8dc0c232bb22387d73e44876d16cda3",
     "aviation/independent.py": "1ddedabd46d18b075ec6f774d23e1281630840403f4102a1bdf5869e786d5b2d",
+    "aviation/investigation.py": "aa91473cc12ac5ba40cd9097daa22e3c594e88e6491b6081448d49231bd73be0",
     "aviation/policy.py": "0b85224663cbcdc34e8bfbdf4f13bd0be2384b06d56f3a971be4a652379753ed",
     "aviation/probe.py": "0ac64007c5adaafff11453497baa1b8d1482b115b83185969f9b13efa4d46431",
-    "aviation/publication.py": "00c7e039fc979ac3b2bda9786cc1195a1e90752c8399cf4729df13f7b209dc62",
+    "aviation/publication.py": "ce46113393bbb673204ab5f395a9aa83c561906bf431122efb9c433bf081e032",
     "aviation/publish.py": "31dead9e6c6f33a13c96e7f1aa123a7039661bfbcdd9a1257a4d5584648a02a8",
     "aviation/record.py": "e6952539e6705541f604d23b556473ac92e29d117a56d42444dede20cac55375",
     "aviation/releases.json": "cd7882159007625d1ba9d3139db067f0c1da0a364d2bb5c020f13a52681cfad4",
@@ -349,14 +523,15 @@
     "proofs/lakefile.lean": "5cd3201cb58b2004d3d467b769be715f9c1dfb810289d2ccfea9e19dc4cf5742",
     "proofs/lean-toolchain": "ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c",
     "pyproject.toml": "e1465a7e8d6f10b7568ba33fee6cc7e6184fe56061bfb17300cc62643f109ee1",
-    "research/README.md": "e0c15cb44d7f48f18f2553a5769ac2cf513ce4f248e830a41884fca98279d36a",
+    "research/README.md": "b34b022e2fa3b061ccb26a144f382efbdaad09e2c2e4e628ef1b870bf335d8ac",
     "research/feasibility.md": "e5ded761610d7cab2763bb2e0f232a5452337cbd55f98bb605a707bd72b5f4fa",
     "research/flight-records.md": "961d83d4ba0057b978bc02c1d99591fd13b9c8df7bdf26b4057d2cee6b0b8cc6",
     "research/ranking.md": "5a42c3aec529d0b3ec875613cb6903179bc2f0e7bda3d8367eb932a0d4fc8cad",
+    "research/tracking.md": "7b7e754d3bb9cc8330ba83173197501e45a2e016ecbfe87d53f94e91cab323a0",
     "uv.lock": "08ecea2f397dd7ca7aef4cb87f0613c7a64dd1cbc7085ecdc8238c4800fe864c",
     "publication/figure.png": "706a2a8cfc7961be3912a9815af73b75f0a429708383de53d41a8326d86b712d",
     "publication/evidence.csv": "ac809f56cf6f0acc8705b43cecb0188cd090afe44cf0b8b884efbbc620a36f4e"
   },
-  "claimDigest": "a8606833ef5c65b4f36bc147a06b5b7d3f626145a4274a049f232bb013746723",
-  "reviewedDate": "2026-12-20"
+  "claimDigest": "9d5385d8a8beda7ebf0b14c7af883214ef160930e83eabf3256e3e90a2419e43",
+  "reviewedDate": "2026-12-22"
 }

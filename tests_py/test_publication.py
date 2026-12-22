@@ -120,3 +120,38 @@ def test_qualification_failure_writes_nothing(tmp_path):
 def test_rejects_escaping_link():
     with pytest.raises(ValueError):
         publication._path(Path("/tmp"), "../secret")
+
+
+def test_supplement_matches_evidence_and_rejects_resealed_edits():
+    import copy
+    import csv
+
+    from aviation import investigation
+    from aviation.adsb.publication import EXPECTED
+
+    with (publication.ROOT / "publication/evidence.csv").open(newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    valid = dict(
+        tracking=EXPECTED,
+        comparison=investigation.comparison(rows),
+        investigation=investigation.narrative(EXPECTED),
+        links=investigation.LINKS,
+        files=dict.fromkeys(investigation.INPUTS),
+    )
+    investigation.validate(valid, rows)
+    assert valid["comparison"]["southwest"] == [165, 268927, "0.0614%"]
+    assert valid["investigation"]["hours"] == "563h 26m"
+    for change in (
+        lambda m: m["tracking"].update(version=True),
+        lambda m: m["tracking"]["examples"][0].update(registration="private"),
+        lambda m: m["tracking"]["returns"].reverse(),
+        lambda m: m["comparison"]["months"].reverse(),
+        lambda m: m.pop("investigation"),
+        lambda m: m["files"].pop("aviation/adsb/archive.py"),
+        lambda m: m["links"].pop("Aircraft tracking investigation"),
+    ):
+        altered = copy.deepcopy(valid)
+        change(altered)
+        altered["claimDigest"] = publication._claim_digest(altered)
+        with pytest.raises(ValueError, match="supplement"):
+            investigation.validate(altered, rows)

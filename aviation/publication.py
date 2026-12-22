@@ -10,6 +10,8 @@ import re
 from decimal import Decimal
 from pathlib import Path
 
+from . import investigation
+
 ROOT = Path(__file__).resolve().parents[1]
 INPUTS = tuple(
     f"aviation/{name}.py"
@@ -88,7 +90,7 @@ def validate(manifest, root=ROOT):
         if not _path(root, name).is_file():
             raise ValueError("Missing link")
     if manifest["status"] == "draft":
-        if any(k in manifest for k in (*REVIEW, "files")):
+        if any(k in manifest for k in (*REVIEW, "files", "tracking", "comparison", "investigation")):
             raise ValueError("Draft cannot contain reviewed claims or files")
         return
     for key in (
@@ -146,6 +148,12 @@ def validate(manifest, root=ROOT):
             raise ValueError("Unmatched return codes")
     if (manifest["result"], manifest["example"], manifest["figureAlt"]) != _derived_full(rows, manifest):
         raise ValueError("Publication text differs from evidence")
+    if {
+        "tracking",
+        "comparison",
+        "investigation",
+    } & manifest.keys() or "research/tracking.md" in links.values():
+        investigation.validate(manifest, rows)
     if not _same_figure(_path(root, OUTPUTS[0]).read_bytes(), _figure(rows)):
         raise ValueError("Publication figure differs from evidence")
 
@@ -236,12 +244,14 @@ def _derived_full(rows, manifest):
     return result, example, alt
 
 
-def export(store, publication, metadata, root=ROOT, approve=None):
+def export(store, publication, metadata, root=ROOT, approve=None, tracking_root=None):
     """Recheck originals and produce a candidate, or approve an unchanged candidate."""
     from . import independent, study
 
     study.qualify(store, publication)
     totals = independent.crosscheck(store, publication)
+    if "tracking" in metadata and tracking_root is None:
+        raise ValueError("A tracking edition requires --tracking-root")
     manifest = {k: metadata[k] for k in (*TEXT, "links")}
     manifest["links"] = {k: v for k, v in manifest["links"].items() if v not in OUTPUTS}
     validate(dict(manifest, schema=1, status="draft"), root)
@@ -318,6 +328,23 @@ def export(store, publication, metadata, root=ROOT, approve=None):
         returnCode9=totals["zero"],
     )
     names = set(INPUTS) | (set(manifest["links"].values()) - set(OUTPUTS))
+    if tracking_root is not None:
+        from .adsb.__main__ import run
+        from .adsb.publication import project
+
+        if metadata["sources"] != sources:
+            raise ValueError("Tracking requires the original study editions")
+        tracking = project(run(tracking_root, check=True))
+        if (tracking["minutes"], tracking["flights"]) != (publication["feature"]["minutes"], totals["zero"]):
+            raise ValueError("Tracking population differs from the study")
+        manifest.update(
+            title="Where Did the Delay Go?",
+            tracking=tracking,
+            comparison=investigation.comparison(rows),
+            investigation=investigation.narrative(tracking),
+        )
+        manifest["links"].update(investigation.LINKS)
+        names.update(investigation.INPUTS, investigation.LINKS.values())
     manifest["files"] = {name: _hash(_path(root, name)) for name in sorted(names)}
     manifest["files"].update(
         {OUTPUTS[0]: hashlib.sha256(figure).hexdigest(), OUTPUTS[1]: hashlib.sha256(csv_bytes).hexdigest()}
@@ -352,14 +379,17 @@ def main():
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--candidate", action="store_true")
     group.add_argument("--approve", metavar="YYYY-MM-DD")
+    parser.add_argument("--tracking-root", type=Path, help="External study root for a checked ADS-B replay")
     args = parser.parse_args()
+    if args.tracking_root and not (args.candidate or args.approve):
+        parser.error("--tracking-root requires --candidate or --approve")
     manifest = json.loads((ROOT / "publication/manifest.json").read_text(encoding="utf-8"))
     if args.candidate or args.approve:
         from .archive import Store
         from .study import current
 
         with Store() as store:
-            export(store, current(store), manifest, approve=args.approve)
+            export(store, current(store), manifest, approve=args.approve, tracking_root=args.tracking_root)
         print("Publication", "reviewed" if args.approve else "candidate")
     else:
         validate(manifest)
