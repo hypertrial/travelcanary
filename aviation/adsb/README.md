@@ -46,3 +46,45 @@ change the frozen study or authorize publication.
 
 Run the synthetic tests without the archive using
 `.venv/bin/python -m pytest -q tests_py/test_adsb.py`.
+
+## Exploratory results for March through October 2026
+
+The 165 selected Southwest arrivals accumulated 33,806 minutes of delay.
+Each had an arrival delay of at least 15 minutes and explicit zeros in all
+five delay-cause fields. The records also indicated a return to the origin.
+We checked how often aircraft tracking supported that interpretation.
+
+| Evidence for the first return | June | Other seven months | Total |
+| --- | ---: | ---: | ---: |
+| Airborne to ground near the origin within the time window | 12 | 100 | 112 |
+| Ground sighting only later in the stop | 1 | 4 | 5 |
+| First track matched but ground evidence missing | 6 | 35 | 41 |
+| No matching first track | 0 | 7 | 7 |
+| Total | 19 | 146 | 165 |
+
+The first row requires a change to ground status within 5 km of the origin
+and 10 minutes of the reported return. Two of those 112 matches used
+unexpected callsigns. Excluding those provisional identities leaves 110.
+A gap between observations limits how closely we can place touchdown.
+Missing observations leave the return unresolved.
+
+In a separate comparison, 50 flights changed aircraft, 106 used the same
+aircraft and 9 lacked enough evidence to decide. The search used the reported
+registrations as well as callsigns, so agreement with those registrations
+provides only a consistency check.
+
+These selected cases cannot establish an airline-wide error rate. The tracks
+support a return to the airport in many cases but cannot explain why the
+aircraft returned, why the cause fields were zero or what happened to passengers.
+
+### Evidence and verification
+
+The offline replay matched all 165 flight summaries and 660 event rows from
+the saved analysis. The indexed check covered 377 candidate traces across
+145 releases, including alternate releases. Five unreadable members were
+logged. Rechecking the same archives cannot resolve gaps in receiver coverage.
+
+Sources include [BTS flight records](https://www.transtats.bts.gov/PREZIP/),
+[ADSB.lol contributors](https://www.adsb.lol/docs/open-data/historical)
+under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), and
+[OurAirports coordinates](https://davidmegginson.github.io/ourairports-data/airports.csv).
