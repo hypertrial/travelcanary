@@ -25,3 +25,9 @@ preview-data
 *.zip
 *.pdf
 *.pkl
+
+# Private ADS-B archives and replay output
+travelcanary-data/
+replay-*/
+*.tar.??
+*.json.gz
