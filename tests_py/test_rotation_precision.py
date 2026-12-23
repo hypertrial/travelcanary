@@ -1,5 +1,6 @@
 from decimal import Decimal
 from fractions import Fraction
+from shutil import copytree
 
 import duckdb
 import pytest
@@ -61,10 +62,16 @@ def test_audit_rejects_changed_sign_and_material_error(tmp_path):
     exact["pairwise"][("2024", "AA", "BB")]["observed_a"] = Fraction(1, 2) - Fraction(1, 10**14)
     exact["pairwise"][("2024", "AA", "BB")]["observed_b"] = Fraction(1, 2) - Fraction(2, 10**14)
     # Use values near the exact tie so the sign check, rather than the error limit, is exercised.
+    # Separate paths avoid stale metadata when both Parquets share a timestamp.
+    left, right = (
+        copytree(
+            d, d.parent / "tie", ignore=lambda *_: ["schedule_pairwise.csv", "schedule_pairwise.parquet"]
+        )
+        for d in (left, right)
+    )
     for directory in (left, right):
         for ext, options in (("csv", "format csv, header"), ("parquet", "format parquet")):
             path = directory / f"schedule_pairwise.{ext}"
-            path.unlink()
             db.execute(
                 f"copy (select 2024 AS \"year\", 'AA' carrier_a, 'BB' carrier_b, 0.5 observed_a, 0.5 observed_b, 0.25 counterfactual_a, 0.5 counterfactual_b) to ? ({options})",
                 [str(path)],
