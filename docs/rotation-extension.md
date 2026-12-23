@@ -55,3 +55,30 @@ For a new replay, follow the [base rebuild](rotations.md) in a fresh private dir
 ```
 
 Open rotation-supplement/index.html offline. Preserve its manifest and the supporting receipts. The [prospective protocol](rotation-confirmation.md) must be locked before inspecting any future outcomes. Never replace an existing lock. Missing months, unsupported reporting schemas, incomplete evidence, failed checks and unapproved claims keep the research release blocked. The launch-v1 release check exercises a different study.
+
+## Supplemental replay checks
+
+The April replay uses a separate directory containing only the three UTC days surrounding the two service dates. Run this after the expanded extraction. It reopens original trace members and independently checks the clocks, numerical callsigns, aircraft addresses and two airport proximity tests for the reported positive matches. It does not repeat the search for competing candidates.
+
+```sh
+mkdir "$D/rotation-april-utc"
+for day in 0421 0422 0423; do
+  ln -s "$(cd "$X/raw/$day" && pwd -P)" "$D/rotation-april-utc/$day"
+done
+"$P" -m scripts.rotation_island "$W" "$D/rotation-april-utc" "$D/rotation-april-island"
+"$P" -m scripts.rotation_island_replay "$D/rotation-april-island" "$D/rotation-april-utc" "$D/adsb" "$D/rotation-extra" "$W" "$D/rotation-april-replay"
+```
+
+The strict reproduction comparator stops at the first discrepancy. Retain its log even if the following diagnostic succeeds. Parallel aggregation can change the final bits of floating-point sums. After confirming exact history and benchmark comparisons, separately check both schedule exports against rationally weighted rates and date-cluster standard errors calculated with exact variances and 60-digit square roots.
+
+```sh
+"$P" -m scripts.rotation_precision "$D/rotation-reproduction" "$D/rotation-schedule-rebuilt" "$D/rotation-precision"
+```
+
+The diagnostic checks keys and all other fields exactly. It reports every floating field difference in aggregate, rejects absolute errors above 1e-12 and rejects changed pairwise signs or ties. This threshold is an exploratory diagnostic chosen after examining replay discrepancies. Passing it cannot convert a strict equality failure into a pass. A schedule table with no common support supplies no standardized ranking.
+
+The v2 protocol helper rejects duplicate calendar dates even when encoded differently and negative proportions. Preserve any previous helper and lock alongside the new edition. For synthetic exercises only, run the following command using the normalized input contract in scripts/rotation_confirm.py. The inputs require a local-date marker for every day. The helper does not infer a future file layout or authorize a confirmatory claim.
+
+```sh
+"$P" -m scripts.rotation_confirm "$D/rotation-prospective-v2/protocol-lock.json" "$D/synthetic-receipts.json" "$D/synthetic-days.jsonl" "$D/rotation-confirm-synthetic"
+```

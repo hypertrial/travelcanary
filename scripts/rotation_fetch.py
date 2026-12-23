@@ -57,7 +57,7 @@ def fetch(root, day):
         target = folder / name
         partial = target.with_suffix(target.suffix + ".partial")
         if not target.exists():
-            if shutil.disk_usage(folder).free < asset["size"] + 6_000_000_000:
+            if shutil.disk_usage(folder).free < asset["size"] + 5_000_000_000:
                 raise ValueError("insufficient free disk")
             if not partial.exists() or partial.stat().st_size != asset["size"]:
                 subprocess.run(
