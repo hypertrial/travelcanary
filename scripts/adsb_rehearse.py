@@ -5,15 +5,22 @@ import csv
 import gzip
 import io
 import json
+import re
 import tarfile
 import zlib
 from collections import defaultdict
 from datetime import UTC, datetime
 from pathlib import Path
 
-from aviation.adsb.archive import SplitReader, folders, indexed, parts_for, rows, scan
+from aviation.adsb.archive import SplitReader, folders, indexed, parts_for, rows
 from aviation.adsb.source import cases, digest, events
 from scripts.adsb_restore import independent
+
+SCAN_CHUNK = 1024 * 1024
+MAX_INDEXED = 16 * 1024 * 1024
+MAX_COMPRESSED = 64 * 1024 * 1024
+MAX_DECODED = 2 * 1024 * 1024 * 1024
+MAX_CANDIDATE = 64 * 1024 * 1024
 
 KEYS = ("0401", "alternate/0401", "0421", "0423", "0602", "0603")
 SNAPSHOT = Path("adsb/2026-12-21")
@@ -28,6 +35,69 @@ SNAPSHOT_FIELDS = (
     "joined_offset_bytes",
     "gzip_bytes",
 )
+
+
+def scan(parts, selected):
+    """Independently rescan restored releases without changing the frozen publication scanner."""
+    tails = {r[k].encode() for r in selected for k in ("Tail_Number", "Div1TailNum")}
+    numbers = [re.escape(r["Flight_Number_Reporting_Airline"].encode()) for r in selected]
+    pattern = re.compile(rb"SWA0?(?:" + b"|".join(numbers) + rb")(?![0-9])")
+    # Retain enough bytes for a whole flight number and its lookahead.
+    overlap = 4 + max(map(len, numbers), default=0) + 1
+    found = {}
+    bad = []
+    count = 0
+    stream = SplitReader(parts)
+    try:
+        with tarfile.open(fileobj=stream, mode="r|", bufsize=1048576) as archive:
+            for m in archive:
+                if not m.isfile() or "traces/" not in m.name or not m.name.endswith(".json"):
+                    continue
+                count += 1
+                if m.size > MAX_COMPRESSED:
+                    raise ValueError("Oversized trace member")
+                data = archive.extractfile(m).read()
+                try:
+                    decoded = bytearray()
+                    prefix = bytearray()
+                    window = b""
+                    total = 0
+                    matched = False
+                    with gzip.GzipFile(fileobj=io.BytesIO(data)) as gz:
+                        while chunk := gz.read(SCAN_CHUNK):
+                            total += len(chunk)
+                            if total > MAX_DECODED:
+                                raise ValueError("Oversized decoded trace")
+                            if len(prefix) < 512:
+                                prefix.extend(chunk[: 512 - len(prefix)])
+                            if total <= MAX_CANDIDATE:
+                                decoded.extend(chunk)
+                            else:
+                                decoded.clear()
+                            if not matched:
+                                window += chunk
+                                match = pattern.search(window)
+                                # A match at the end needs its next byte to evaluate
+                                # the negative lookahead correctly.
+                                matched = bool(match and match.end() < len(window))
+                                window = window[-overlap:]
+                        if not matched:
+                            matched = bool(pattern.search(window))
+                    matched = matched or any(t in prefix for t in tails)
+                except (EOFError, gzip.BadGzipFile, zlib.error):
+                    bad.append(m.name)
+                    continue
+                if not matched:
+                    continue
+                if total > MAX_CANDIDATE or m.size > MAX_INDEXED:
+                    raise ValueError("Oversized candidate trace")
+                ident = json.loads(decoded)["icao"]
+                if ident in found:
+                    raise ValueError("Duplicate trace")
+                found[ident] = data
+    finally:
+        stream.close()
+    return found, count, bad
 
 
 def restored_parts(data, scratch, raw, original, meta):
