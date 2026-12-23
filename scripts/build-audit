@@ -1,0 +1,37 @@
+#!/bin/sh
+set -eu
+root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+case "$(uname -s):$(uname -m)" in
+  Darwin:arm64) platform=darwin_aarch64 ;;
+  Linux:x86_64) platform=linux ;;
+  Linux:aarch64|Linux:arm64) platform=linux_aarch64 ;;
+  *) printf '%s\n' 'Unsupported Lean platform.' >&2; exit 1 ;;
+esac
+"$root/scripts/lean-toolchain"
+export PATH="$root/.tools/lean/lean-4.35.0-$platform/bin:$PATH"
+mkdir -p "$root/proofs/.lake/build/bin" "$root/proofs/.lake/build/ir" "$root/proofs/.lake/build/lib/lean"
+cd "$root/proofs"
+lean -o .lake/build/lib/lean/Audit.olean -c .lake/build/ir/Audit.c Audit.lean
+output=$(printf '%s\n' 'import Audit' '#print axioms Audit.classify_cancelled' '#print axioms Audit.classify_diverted' '#print axioms Audit.classify_on_time' '#print axioms Audit.classify_late' '#print axioms Audit.classify_unknown' '#print axioms Audit.conservation' '#print axioms Audit.merge' '#print axioms Audit.delay_pass' '#print axioms Audit.elapsed_pass' '#print axioms Audit.cause_pass' | LEAN_PATH=.lake/build/lib/lean lean --stdin)
+printf '%s\n' "$output"
+printf '%s\n' "$output" | python3 -c '
+import re, sys
+lines = sys.stdin.read().splitlines()
+if len(lines) != 10:
+    raise SystemExit("Expected ten theorem axiom reports")
+for line in lines:
+    match = re.fullmatch(r"\x27Audit\.[A-Za-z_]+\x27 (?:does not depend on any axioms|depends on axioms: \[(.*)\])", line)
+    if not match:
+        raise SystemExit("Unexpected axiom output: " + line)
+    axioms = {x.strip() for x in (match.group(1) or "").split(",") if x.strip()}
+    if not axioms <= {"propext", "Quot.sound", "Classical.choice"}:
+        raise SystemExit("Unapproved axiom: " + line)
+'
+leanc -O2 -o .lake/build/bin/audit .lake/build/ir/Audit.c
+cd "$root"
+.venv/bin/python - <<'PY'
+from aviation.audit import build_identity
+from aviation.audit_sources import save
+from pathlib import Path
+save(Path("proofs/.lake/build/audit-build.json"), build_identity())
+PY
