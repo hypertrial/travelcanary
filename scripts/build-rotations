@@ -1,0 +1,36 @@
+#!/bin/sh
+set -eu
+root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+case "$(uname -s):$(uname -m)" in
+  Darwin:arm64) platform=darwin_aarch64 ;;
+  Linux:x86_64) platform=linux ;;
+  Linux:aarch64|Linux:arm64) platform=linux_aarch64 ;;
+  *) printf '%s\n' 'Unsupported Lean platform.' >&2; exit 1 ;;
+esac
+"$root/scripts/lean-toolchain" --install-only
+export PATH="$root/.tools/lean/lean-4.35.0-$platform/bin:$PATH"
+mkdir -p "$root/proofs/.lake/build/bin" "$root/proofs/.lake/build/ir" "$root/proofs/.lake/build/lib/lean"
+cd "$root/proofs"
+lean -o .lake/build/lib/lean/Rotations.olean -c .lake/build/ir/Rotations.c Rotations.lean
+output=$(printf '%s\n' 'import Rotations' '#print axioms Rotations.feasibility' '#print axioms Rotations.threshold_minimum' '#print axioms Rotations.interval_conflict' '#print axioms Rotations.excess_identity' '#print axioms Rotations.bound_nonnegative' '#print axioms Rotations.sum_nonnegative' '#print axioms Rotations.aggregate' '#print axioms Rotations.incompatible' '#print axioms Rotations.crossing' | LEAN_PATH=.lake/build/lib/lean lean --stdin)
+printf '%s\n' "$output"
+printf '%s\n' "$output" | python3 -c '
+import re, sys
+lines = sys.stdin.read().splitlines()
+if len(lines) != 9:
+    raise SystemExit("Expected nine theorem axiom reports")
+for line in lines:
+    match = re.fullmatch(r"\x27Rotations\.[A-Za-z_]+\x27 (?:does not depend on any axioms|depends on axioms: \[(.*)\])", line)
+    if not match:
+        raise SystemExit("Unexpected axiom output: " + line)
+    axioms = {x.strip() for x in (match.group(1) or "").split(",") if x.strip()}
+    if not axioms <= {"propext", "Quot.sound", "Classical.choice"}:
+        raise SystemExit("Unapproved axiom: " + line)
+'
+leanc -O2 -o .lake/build/bin/rotations .lake/build/ir/Rotations.c
+cd "$root"
+.venv/bin/python - <<'PY'
+from scripts.rotation_verify import build_files,RECEIPT
+from aviation.audit_sources import save
+save(RECEIPT,build_files())
+PY
