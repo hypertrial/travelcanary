@@ -112,3 +112,13 @@ def test_manifest_never_overwrites_existing(tmp_path):
     with pytest.raises(FileExistsError):
         evidence.write_manifest(path, {})
     assert path.read_text() == "original"
+
+
+def test_replay_logs_included_ci_and_launch_excluded(stores):
+    data, proofs = stores
+    for name in ("rotation-replay.log", "rotation-ci.log", "rotation-launch-current.log"):
+        (data / name).write_text(name)
+    entries = evidence.inventory(data, proofs)["entries"]
+    assert "data/rotation-replay.log" in entries
+    assert "data/rotation-ci.log" not in entries
+    assert "data/rotation-launch-current.log" not in entries

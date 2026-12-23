@@ -3,7 +3,7 @@
 
 The snapshot covers adsb, rotation-* directories, rotations-v1, tracking-release-*, audit36*, output, and top-level
 Lean sources. It excludes raw ADS-B release and pilot snapshot tar archives, temporary files,
-tmp/__pycache__ directories, top-level rotation logs, and the recovery store.
+tmp/__pycache__ directories, top-level CI/launch logs, and the recovery store.
 Symlink receipts record their exact targets; targets must resolve within a
 covered data directory so that their contents are independently inventoried.
 """
@@ -21,10 +21,10 @@ TAR = re.compile(r"^(?:v[0-9]{4}\.[0-9]{2}\.[0-9]{2}-planes-readsb-.+|snapshot)\
 TEMP_SUFFIXES = (".part", ".partial", ".tmp", ".lock", "-wal", "-shm")
 EXCLUDED_DIRS = {"tmp", "__pycache__"}
 SCOPE = {
-    "data": "adsb, rotation-* directories, rotations-v1, tracking-release-*, audit36*, output",
+    "data": "adsb, rotation-* directories and logs, rotations-v1, tracking-release-*, audit36*, output",
     "proofs": "top-level *.lean",
     "excluded": "ADS-B release/pilot snapshot tar files and parts, tmp and __pycache__ directories, "
-    "temporary suffixes .part/.partial/.tmp/.lock/-wal/-shm, top-level logs and recovery store",
+    "temporary suffixes .part/.partial/.tmp/.lock/-wal/-shm, top-level CI/launch logs and recovery store",
     "symlinks": "record link text, do not follow; target must be in a covered data directory",
 }
 
@@ -94,6 +94,12 @@ def inventory(data, proofs):
                         dirs.remove(name)
                 elif not TAR.search(name) and not name.endswith(TEMP_SUFFIXES):
                     entries[f"data/{rel}"] = digest(path)
+    for path in sorted(data.glob("rotation-*.log")):
+        if path.name.startswith(("rotation-ci", "rotation-launch")):
+            continue
+        if path.is_symlink():
+            raise ValueError(f"top-level log symlink not supported: {path}")
+        entries[f"data/{path.name}"] = digest(path)
     if not proofs.is_dir():
         raise ValueError("proofs directory missing")
     for path in sorted(proofs.glob("*.lean")):
