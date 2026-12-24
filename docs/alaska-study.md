@@ -25,6 +25,8 @@ For new April tracking evidence, run the following with December traffic taking 
 "$P" -m scripts.alaska_study "$D" "$B/expanded" --supplement "$B/supplement"
 ```
 
+For the default callsign scan without a tail list, the extractor can rule out a trace larger than 128 MiB by reading through the gzip integrity check in bounded chunks. A possible callsign prefix, a Unicode escape or expansion beyond 2 GiB stops this fallback. Tail, broad and exact-callsign scans retain the 128 MiB limit. The collector still requires a separate archive rescan with zero gaps before pinning the day.
+
 A running job started from a private copy of the scripts retains that version. To apply review fixes after collection, rerun the integrated command from the reviewed checkout with the same stable supplement and a fresh output directory. Compare the code hashes in manifest.json.
 
 Open index.html locally. Review results.md, manifest.json, pairs.csv, screened.csv, the registry comparison, per-day evidence and generated Lean certificates. Never place these files in Git or update approved publication claims from this study. Preserve all editions. Replay on a frozen copy of the same inputs and compare output hashes before drawing conclusions.

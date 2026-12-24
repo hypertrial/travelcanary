@@ -27,6 +27,24 @@ SELECTION = "ASA HAL MHO FDY AAH TSK callsigns or Alaska overlap tails"
 BROAD_SELECTION = "ASA HAL SWA MHO FDY AAH TSK callsigns or Alaska overlap tails"
 IDENT = re.compile(r"~?[a-f0-9]{6}\Z")
 LIMIT = 15 * 1000**3
+TRACE_LIMIT = 128 * 1024**2
+SCAN_LIMIT = 2 * 1024**3
+
+
+def _exclude_oversized(stream, first):
+    """Only for the default callsign scan without tails. Require literal prefix absence."""
+    size = 0
+    overlap = b""
+    chunk = first
+    while chunk:
+        size += len(chunk)
+        if size > SCAN_LIMIT:
+            raise ValueError("trace expansion limit")
+        block = overlap + chunk
+        if any(token in block for token in (b"ASA", b"HAL", b"MHO", b"FDY", b"AAH", b"TSK", b"\\u")):
+            raise ValueError("oversized possible candidate")
+        overlap = block[-2:]
+        chunk = stream.read(1024**2)
 
 
 def population(work):
@@ -84,9 +102,12 @@ def extract_day(root, output, day, tails, budget, lock, broad=False, *, callsign
                 data = archive.extractfile(member).read()
                 try:
                     with gzip.GzipFile(fileobj=io.BytesIO(data)) as stream_in:
-                        trace_bytes = stream_in.read(128 * 1024**2 + 1)
-                    if len(trace_bytes) > 128 * 1024**2:
-                        raise ValueError("expanded trace too large")
+                        trace_bytes = stream_in.read(TRACE_LIMIT + 1)
+                        if len(trace_bytes) > TRACE_LIMIT:
+                            if tails or flight is not FLIGHT:
+                                raise ValueError("expanded trace too large")
+                            _exclude_oversized(stream_in, trace_bytes)
+                            continue
                 except (EOFError, gzip.BadGzipFile, zlib.error):
                     bad.append(member.name)
                     continue

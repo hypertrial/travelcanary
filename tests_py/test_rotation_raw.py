@@ -50,6 +50,30 @@ def test_extract_preserves_selected_originals_and_reports_bad_members(tmp_path, 
     assert budget[0] == sum(p.stat().st_size for p in (out / "0301").iterdir())
 
 
+def test_oversized_exclusion_only_for_default_scan(tmp_path, monkeypatch):
+    blob = gzip.compress(b'{"icao":"abcdef","trace":[]}')
+    part = tmp_path / "archive.tar"
+    with tarfile.open(part, "w") as archive:
+        info = tarfile.TarInfo("traces/a.json")
+        info.size = len(blob)
+        archive.addfile(info, io.BytesIO(blob))
+    monkeypatch.setattr(rotation_raw, "TRACE_LIMIT", 8)
+    monkeypatch.setattr(rotation_raw, "folders", lambda root, day: (root, root))
+    monkeypatch.setattr(
+        rotation_raw, "parts_for", lambda raw, day, full: ([part], {"html_url": "release", "assets": []})
+    )
+    out = tmp_path / "out"
+    out.mkdir()
+    for tails, options in [({"N999"}, {}), (set(), {"broad": True}), (set(), {"callsigns": {"ASA1"}})]:
+        with pytest.raises(ValueError, match="expanded trace too large"):
+            rotation_raw.extract_day(tmp_path, out, "0402", tails, [0], threading.Lock(), **options)
+        assert not list(out.iterdir())
+    rotation_raw.extract_day(tmp_path, out, "0402", set(), [0], threading.Lock())
+    receipt = json.loads((out / "0402/receipt.json").read_bytes())
+    assert receipt["trace_count"] == 1
+    assert receipt["unreadable"] == receipt["selected"] == []
+
+
 def test_limit_cleans_incomplete_day(tmp_path, monkeypatch):
     blob = gzip.compress(b'{"icao":"abcdef","r":"N999","trace":[]}')
     part = tmp_path / "archive.tar"
@@ -95,3 +119,20 @@ def test_legacy_broad_receipt_is_reused_and_tampering_is_rejected(tmp_path, monk
     (out / "0301" / "abcdef.json.gz").write_bytes(b"tampered")
     with pytest.raises(ValueError, match="Changed output"):
         rotation_raw.completed(tmp_path, out, "0301", {"N999"}, broad=True)
+
+
+@pytest.mark.parametrize("token", [b"ASA", b"HAL", b"MHO", b"FDY", b"AAH", b"TSK", b"\\u"])
+def test_oversize_cross_chunk_candidate(token):
+    for split in range(1, len(token)):
+        with pytest.raises(ValueError, match="possible candidate"):
+            rotation_raw._exclude_oversized(io.BytesIO(token[split:]), b"x" + token[:split])
+
+
+def test_oversize_integrity_and_limit(monkeypatch):
+    monkeypatch.setattr(rotation_raw, "SCAN_LIMIT", 10)
+    rotation_raw._exclude_oversized(io.BytesIO(b"x" * 9), b"x")
+    with pytest.raises(ValueError, match="expansion limit"):
+        rotation_raw._exclude_oversized(io.BytesIO(b"x" * 10), b"x")
+    with gzip.GzipFile(fileobj=io.BytesIO(gzip.compress(b"abc")[:-2])) as stream:
+        with pytest.raises(EOFError):
+            rotation_raw._exclude_oversized(stream, b"x")
