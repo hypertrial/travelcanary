@@ -6,7 +6,7 @@ This record holds the bounded evidence packet sent after publication and the
 responses requested. It will be updated with the send date, recipients, and any
 substantive reply. No private flight-level records are included.
 
-## Packet sent to Alaska Air Group / Hawaiian Airlines
+## Packet for Alaska Air Group / Hawaiian Airlines
 
 - To: newsroom@alaskaair.com
 - Copy: news@hawaiianair.com
@@ -40,7 +40,7 @@ substantive reply. No private flight-level records are included.
 > We will update the public investigation, with a dated revision note, if
 > material evidence shows that any published count or interpretation is wrong.
 
-## Packet sent to the Bureau of Transportation Statistics
+## Packet for the Bureau of Transportation Statistics
 
 - To: OnTime.Support@dot.gov
 - Copy: answers@dot.gov
