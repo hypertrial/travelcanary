@@ -51,6 +51,7 @@ LINKS = {
     "Research index": "research/README.md",
     "Alaska registrations": "docs/alaska-registrations.md",
     "Rotation cutover": "docs/rotation-cutover.md",
+    "Publication generator": "aviation/alaska_publication.py",
     "Monthly evidence (CSV)": "publication/alaska-evidence.csv",
 }
 
