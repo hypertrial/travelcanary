@@ -9,3 +9,7 @@ The proof `feasible_iff_attainable` gives an inductive equivalence between the e
 The executable checks an encoded mathematical problem. These proofs do not establish the correctness of parsing, source authentication, classification, population selection, the choice of rounding assumptions or the connection between original observations and the encoded intervals. Independent checks of those boundaries are required.
 
 The pinned bootstrap also supports Linux AMD64 and ARM64. Six further checks cover the incompatibility of a conserved late delay with all-zero minutes, the conditional interpretation of code 9, and June 2026 ranking sensitivity. Run the axiom check for all 18 named theorems. The numerical June proof is specific to the recorded denominators, counts and peer list. It gives no evidence that any flight should be recategorized.
+
+## Alaska registration study
+
+The [private study runner](../docs/alaska-study.md) uses [Model.lean](alaska/Model.lean) to check pair classifications, adverse bounds and feasible transition days. Generated certificates stay in the private edition. The proofs depend on supplied classifications and do not establish aircraft identity.

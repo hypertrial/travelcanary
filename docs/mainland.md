@@ -48,3 +48,5 @@ The [ADS-B Exchange evaluation samples](https://adsbexchange.com/data-products/s
 The one-sided 95% limit pertains to wrong assignments among distinct accepted mainland flights in the frozen frame. For stratified simple random samples without replacement, invert the lower hypergeometric tail using 0.05 divided by the number of nonempty strata. Sum upper counts and compare 100 times that sum to the total population using strict inequality. Require a nonempty frame. The current review counts all missing independent labels adversely. A full adverse bound indicates lack of evidence. It does not estimate an error rate of 100%.
 
 Lean checks arithmetic implications over normalized inputs. The tests compare the finite bounds with exhaustive small cases and include solver checks. Neither the source data nor the reference labels are proven by these checks. Withhold strong claims until independent evidence and release review support them.
+
+See the [private Alaska follow-up](alaska-study.md) for the April comparison, registry checks and conditional proofs.
