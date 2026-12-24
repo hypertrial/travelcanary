@@ -13,3 +13,7 @@ The pinned bootstrap also supports Linux AMD64 and ARM64. Six further checks cov
 ## Alaska registration study
 
 The [private study runner](../docs/alaska-study.md) uses [Model.lean](alaska/Model.lean) to check pair classifications, adverse bounds and feasible transition days. Generated certificates stay in the private edition. The proofs depend on supplied classifications and do not establish aircraft identity.
+
+## Conditional delay bounds
+
+Run `lean Attribution.lean` from this directory. [Attribution.lean](Attribution.lean) proves how excess minutes vary across candidate bounds and why a feasible witness defeats a universal exclusion. The [impact study](../docs/impact-study.md) checks additional examples in its private edition. These proofs assume the supplied observations and model.
