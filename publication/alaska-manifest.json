@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "status": "preliminary",
+  "slug": "alaska-hawaiian-registrations",
+  "title": "Alaska–Hawaiian Aircraft Registrations",
+  "period": "January–October 2026",
+  "issuedDate": "2026-12-24",
+  "subject": "Alaska and Hawaiian Airlines · Aircraft Registrations",
+  "lead": "Hawaiian aircraft repeatedly appeared in BTS records with Alaska-suffix registrations before 22 April 2026. The manufacturer-screen failures then disappeared abruptly.",
+  "result": "Before 22 April, 7,304 of 13,257 nonblank Alaska-coded mainland records failed the manufacturer screen as reported and passed after changing AS to HA. From 22 April, 0 of 22,955 failed. AS-coded interisland records changed from 128 AS and 0 HA on 21 April to 0 AS and 133 HA on 22 April.",
+  "interpretation": "A systematic upstream transformation during Alaska–Hawaiian integration is the leading hypothesis. The available records cannot establish whether it arose in airline reporting software, a temporary fleet-identification mapping, or later BTS processing, and they do not establish deliberate manipulation.",
+  "limitation": "The change date was selected after inspecting the records. Registry extracts, selective tracking coverage, dual-plausible suffixes, and possible staggered switches limit the conclusion. No independent operational labels or prospective validation results are yet available, and the responsible processing stage is unknown.",
+  "limitationHeading": "What Remains Unknown",
+  "banner": "Preliminary investigation · Root cause and processing stage under review",
+  "figureCaption": "Top: flagged share of nonblank Alaska-coded mainland records. Bottom: AS and HA suffix counts for AS-coded interisland records on 21–22 April 2026.",
+  "figureAlt": "Before 22 April 2026, 7,304 of 13,257 nonblank Alaska-coded mainland records failed the manufacturer screen as reported (55.1%). From 22 April, 0 of 22,955 failed. For AS-coded interisland records, 21 April had 128 AS and 0 HA registrations; 22 April had 0 AS and 133 HA registrations.",
+  "counts": {
+    "mainland": {
+      "before": {
+        "flagged": 7304,
+        "total": 13257
+      },
+      "after": {
+        "flagged": 0,
+        "total": 22955
+      }
+    },
+    "interislandAdjacent": {
+      "2026-04-21": {
+        "AS": 128,
+        "HA": 0
+      },
+      "2026-04-22": {
+        "AS": 0,
+        "HA": 133
+      }
+    },
+    "interislandPeriods": {
+      "before": {
+        "AS": 15724,
+        "HA": 1,
+        "missing": 318
+      },
+      "after": {
+        "AS": 174,
+        "HA": 27110,
+        "missing": 0
+      }
+    },
+    "tracking": {
+      "accepted": 1298,
+      "agrees": 1298,
+      "flagged": 649
+    },
+    "ambiguity": {
+      "dualPlausible": 678,
+      "dualEligible": 669,
+      "errorLow": 0,
+      "errorHigh": 669
+    },
+    "monthlyFiles": {
+      "agree": 27211,
+      "blankComparisons": 11
+    },
+    "impact": {
+      "predecessorsChanged": 511,
+      "thresholdCrossers": 5,
+      "evaluableRecords": 4899,
+      "modeledExcessMinutes": 5262,
+      "recordsChanged": 0,
+      "registryCovered": 244,
+      "registryTargets": 511
+    },
+    "search": {
+      "resolved": 0,
+      "total": 2949
+    }
+  },
+  "mainlandBeforeShare": "55.1%",
+  "checks": [
+    "Screen every nonblank reported registration against dated Airbus and Boeing manufacturer entries.",
+    "Repeat the screen with the 21 April and 22 April registries each held fixed across April.",
+    "Compare flagged registrations with accepted ADS-B tracking associations and preserve unmatched cases separately.",
+    "Test whether corrected predecessor links change modeled excess delay on consistently evaluable records."
+  ],
+  "timeline": [
+    {
+      "date": "29 October 2025",
+      "text": "Alaska and Hawaiian begin operating under a single operating certificate and operational call sign.",
+      "url": "https://news.alaskaair.com/company/Alaska-Airlines-and-Hawaiian-Airlines-Reach-Major-Integration-Milestone-A-Single-Operating-Certificate/"
+    },
+    {
+      "date": "22 April 2026",
+      "text": "Hawaiian moves to the shared Alaska passenger service system.",
+      "url": "https://news.alaskaair.com/company/alaska-airlines-hawaiian-airlines-transition-to-shared-passenger-service-system-to-deliver-a-more-seamless-guest-experience/"
+    }
+  ],
+  "recordsNeeded": [
+    "Alaska’s original monthly BTS submissions and revision history",
+    "Registration-mapping specifications before and after 22 April 2026",
+    "Historical dispatch and aircraft-assignment records for sampled legs",
+    "BTS ingestion, validation, and normalization logs"
+  ],
+  "links": {
+    "Research index": "research/README.md",
+    "Alaska registrations": "docs/alaska-registrations.md",
+    "Rotation cutover": "docs/rotation-cutover.md",
+    "Monthly evidence (CSV)": "publication/alaska-evidence.csv"
+  },
+  "sources": [
+    {
+      "label": "Alaska single operating certificate announcement",
+      "url": "https://news.alaskaair.com/company/Alaska-Airlines-and-Hawaiian-Airlines-Reach-Major-Integration-Milestone-A-Single-Operating-Certificate/",
+      "sha256": "342db4b60d9636f070d2d3d043b0e6f0e65ec875326a44786a1f73c7150cef2f",
+      "retrieved": "2026-12-24",
+      "note": "SHA-256 of the retrieved HTML page."
+    },
+    {
+      "label": "Alaska shared passenger service system announcement",
+      "url": "https://news.alaskaair.com/company/alaska-airlines-hawaiian-airlines-transition-to-shared-passenger-service-system-to-deliver-a-more-seamless-guest-experience/",
+      "sha256": "4f772c650dc765680808220cc78fa7240c8f91dfdd2b5ddb28fa2761f48dd20d",
+      "retrieved": "2026-12-24",
+      "note": "SHA-256 of the retrieved HTML page."
+    }
+  ],
+  "files": {
+    "aviation/alaska_publication.py": "08e1936d7168c5bbcdd12c6868346228cbce2e0770160907ccee34a74355b73d",
+    "docs/alaska-registrations.md": "0a2fe83547a6bba35eaf1fbe4145630f45bdf8eb63ba54e2000551f0f33b4c0b",
+    "docs/rotation-cutover.md": "43d47e954401e080232e6d8af89fcf0f99a29b08f7ab8bc2817039ec02a44b23",
+    "publication/alaska-evidence.csv": "e8c1899198558fa53f2fe213df4559107e09cc0bafcdebe4b6d393c1038f0401",
+    "publication/alaska-figure.png": "491ba8123292d27ba99dcf44a6b4cf88fad50ec0736a19e3e93baaf48d3cfc6d",
+    "research/README.md": "ceedea64e8394b5d7f2c41e0c12f9870aaaf7afd8c253cfa4cfa79fdc63ba953"
+  },
+  "claimDigest": "8811e886fa747689f622948da7903ae886ea1cf329897fb752971568fc7b8002"
+}

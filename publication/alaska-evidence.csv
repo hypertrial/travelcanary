@@ -1,0 +1,27 @@
+section,period,label,count,denominator,share
+mainland_flagged,before_2026-04-22,Flagged after AS-to-HA correction,7304,13257,55.1%
+mainland_flagged,from_2026-04-22,Flagged after AS-to-HA correction,0,22955,0.0%
+interisland_adjacent,2026-04-21,AS suffix,128,128,100.0%
+interisland_adjacent,2026-04-21,HA suffix,0,128,0.0%
+interisland_adjacent,2026-04-22,AS suffix,0,133,0.0%
+interisland_adjacent,2026-04-22,HA suffix,133,133,100.0%
+interisland_period,2026-01-01_to_2026-04-21,AS suffix,15724,16043,98.0%
+interisland_period,2026-01-01_to_2026-04-21,HA suffix,1,16043,0.0%
+interisland_period,2026-01-01_to_2026-04-21,Missing tail,318,16043,2.0%
+interisland_period,2026-04-22_to_2026-10-31,AS suffix,174,27284,0.6%
+interisland_period,2026-04-22_to_2026-10-31,HA suffix,27110,27284,99.4%
+tracking_agreement,2026-01-01_to_2026-10-31,Accepted associations agreeing after flagged-prefix correction,1298,1298,100.0%
+tracking_agreement,2026-01-01_to_2026-10-31,Flagged accepted associations,649,1298,50.0%
+ambiguity,2026-01-01_to_2026-10-31,Dual-plausible records,678,,
+ambiguity,2026-01-01_to_2026-10-31,Eligible dual candidates,669,,
+ambiguity,2026-01-01_to_2026-10-31,Minimum possible assignment errors,0,669,0.0%
+ambiguity,2026-01-01_to_2026-10-31,Maximum possible assignment errors,669,669,100.0%
+monthly_files,2026-04,Agreeing nonblank registrations,27211,,
+monthly_files,2026-04,Blank comparisons,11,,
+impact,2026-01-01_to_2026-10-31,Changed predecessor relationships,511,,
+impact,2026-01-01_to_2026-10-31,Threshold crossers,5,511,1.0%
+impact,2026-01-01_to_2026-10-31,Consistently evaluable records,4899,,
+impact,2026-01-01_to_2026-10-31,"Modeled excess minutes, each scenario",5262,,
+impact,2026-01-01_to_2026-10-31,Records with changed modeled excess,0,4899,0.0%
+impact,2026-01-01_to_2026-10-31,Dated-registry-covered targets,244,511,47.7%
+search,2026-01-01_to_2026-10-31,Records with qualifying independent decisions,0,2949,0.0%

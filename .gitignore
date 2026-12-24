@@ -35,6 +35,7 @@ proofs/.lake/
 *.safetensors
 *.csv
 !publication/evidence.csv
+!publication/alaska-evidence.csv
 
 # Private ADS-B archives and replay output
 travelcanary-data/
