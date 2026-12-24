@@ -35,6 +35,12 @@ lean proofs/mainland/MainlandBound.lean
 "$P" -m scripts.mainland_report "$B"
 ```
 
+## Resuming and checking a review
+
+The rescan verifies the frozen protocol before it reads the catalog or requests any download. To resume an interrupted rescan, repeat the same command with the same store. Cached days must match the receipt digest, date, release tag, total traces and selected count. A day with recorded gaps stays ineligible. If a cached day fails validation, preserve the old store and replay the affected release in a fresh copy. A cache check does not repeat the original download.
+
+Reconciliation writes `review/review-pins.json` with the source tables, rescan reports, reconciliation code, proof model and generated evidence hashes. Rendering checks those hashes before writing the dashboard. For an older review without this file, or when an input changes, preserve the old review and run reconciliation and rendering in a separate copy with a fresh `review` directory. Regenerate upstream tables first if their code or sources changed. Do not copy pins between editions.
+
 ## Interpretation
 
 The [ADS-B Exchange evaluation samples](https://adsbexchange.com/data-products/sample-data/) use the first of each month. Keep the original URL list and sample bytes. Match on callsign, directed route and both event times interpreted as UTC. Compare identifiers only after selecting a unique event. The primary tolerance is five minutes with three and ten minute sensitivity checks. The providers may share aircraft broadcasts. Agreement is useful corroboration but cannot independently adjudicate the error rate.

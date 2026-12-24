@@ -7,7 +7,7 @@ from html import escape
 from pathlib import Path
 
 from aviation.archive import ROOT, filehash
-from scripts.mainland_release import load, read, require
+from scripts.mainland_release import load, read, require, review_pins
 
 
 def verify_summary(base):
@@ -46,6 +46,7 @@ def verify_summary(base):
 def render(base):
     out = base / "review"
     require(not base.is_relative_to(ROOT) and not out.is_symlink(), "private output required")
+    require(load(out / "review-pins.json") == review_pins(base, out), "stale review evidence")
     verify_summary(base)
     result = load(out / "summary.json")
     provider = load(base / "provider/summary.json")["results"]["300"]
@@ -83,6 +84,8 @@ def render(base):
         group = [r for r in common if r["era"] == era and r["origin"] + "-" + r["destination"] in shared]
         return f"{sum(int(r['suffix']) for r in group)} of {sum(int(r['accepted']) for r in group)}"
 
+    records = sum(r["records"] for r in result["periods"].values())
+    disputed = result["screens"].get("source_clock_discrepancy", 0)
     intro = f"""# Alaska registration study
 Private exploratory results · January through October 2026
 
@@ -94,7 +97,7 @@ Private exploratory results · January through October 2026
 
 **Comparable routes.** Across {len(shared)} directed routes with screened flights in both periods, {paired("before")} showed the suffix pattern before the change and {paired("after")} afterward. Both providers supplied comparable matches for {len(overlap)} screened flights and agreed on registration and address for {matches}. Of the comparable flights, {sum(r["era"] == "before" for r in overlap)} were before April 22. Among the agreements, {sum(r["comparison"] == "agree" and r["classification"] == "suffix" for r in overlap)} showed the suffix pattern.
 
-**Coverage.** The original flight records and the route census agree on 36,284 flight identities. Two disputed clocks remain excluded. All 24 original discoveries reproduced in the initial comparison, 14 with both endpoints. After requiring complete archive checks, {result["discovery"]["accepted"]} meet the stricter screen. The second provider covers first-of-month samples only.
+**Coverage.** The original flight records and the route census agree on {records:,} flight identities. Flights excluded for clock discrepancies total {disputed}. All 24 original discoveries reproduced in the initial comparison, 14 with both endpoints. After requiring complete archive checks, {result["discovery"]["accepted"]} meet the stricter screen. The second provider covers first-of-month samples only.
 
 **Reliability withheld.** Independent operational labels remain unavailable for the {gate["population"]:,} accepted flights. Treating every unresolved assignment as potentially wrong leaves no useful upper limit below 1%. This worst case is not an observed error rate. The 952 position certificates remain conditional on their original associations.
 

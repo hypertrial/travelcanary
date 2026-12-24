@@ -63,3 +63,91 @@ def test_report_rejects_stale_challenge(tmp_path):
     (tmp_path / "challenge/summary.json").write_text('{"script_sha256":"old"}')
     with pytest.raises(ValueError, match="stale challenge"):
         verify_summary(tmp_path)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"complete": "false"},
+        {"gaps": ["missing"]},
+        {"tag": "other"},
+        {"selected": 2},
+        {"traces": 1},
+        {"day": "0102"},
+    ],
+)
+def test_cached_rescan_requires_consistent_edition_and_coverage(tmp_path, change):
+    import json
+
+    from scripts.mainland_rescan import checked_rescan
+
+    receipt = dict(day="0101", release="https://example.org/tag/edition", selected=[{}], trace_count=12)
+    record = dict(day="0101", tag="edition", selected=1, traces=12, receipt="pin", gaps=[], complete=True)
+    target = tmp_path / "0101.json"
+    target.write_text(json.dumps(record))
+    assert checked_rescan(target, "0101", receipt, "pin") == record
+    target.write_text(json.dumps(record | change))
+    with pytest.raises(ValueError, match="inconsistent rescan"):
+        checked_rescan(target, "0101", receipt, "pin")
+
+
+@pytest.mark.parametrize(
+    "changed",
+    [
+        "routes/flights.csv",
+        "rescans/0101.json",
+        "review/routes.csv",
+        "review/Accounting.lean",
+        "scripts/mainland_bound.py",
+        "paired_replacement",
+    ],
+)
+def test_report_rejects_mixed_editions_before_writing(tmp_path, changed):
+    import json
+
+    from scripts.mainland_release import review_pins
+    from scripts.mainland_report import render
+
+    out = tmp_path / "review"
+    for name in (
+        "protocol.json",
+        "challenge/certificates.csv",
+        "challenge/perturbation_hits.json",
+        "challenge/summary.json",
+        "recurring/summary.json",
+        "recurring/services.csv",
+        "original/summary.json",
+        "original/discrepancies.json",
+        "routes/flights.csv",
+        "rescans/0101.json",
+        "review/Accounting.lean",
+        "review/summary.json",
+        "review/review.csv",
+        "review/routes.csv",
+        "review/reassessment.csv",
+    ):
+        path = tmp_path / name
+        path.parent.mkdir(exist_ok=True)
+        path.write_text("original")
+    pins = review_pins(tmp_path, out)
+    if changed == "paired_replacement":
+        for path in ("challenge/perturbation_hits.json", "recurring/summary.json", "recurring/services.csv"):
+            (tmp_path / path).write_text("earlier edition")
+    elif changed.startswith("scripts/"):
+        assert changed in pins["code"]
+        pins["code"][changed] = "earlier edition"
+    else:
+        (tmp_path / changed).write_text("different")
+    (out / "review-pins.json").write_text(json.dumps(pins))
+    with pytest.raises(ValueError, match="stale review evidence"):
+        render(tmp_path)
+    assert not (out / "manifest.json").exists()
+
+
+def test_rescan_rejects_changed_protocol_before_network(tmp_path):
+    from scripts.mainland_rescan import run
+
+    (tmp_path / "mainland-v1").mkdir()
+    (tmp_path / "mainland-v1/protocol.json").write_text("{}")
+    with pytest.raises(ValueError, match="protocol changed"):
+        run(tmp_path)

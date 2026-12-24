@@ -19,6 +19,32 @@ from aviation.adsb.archive import SplitReader
 from aviation.archive import ROOT, filehash
 from scripts.adsb_restore import read_catalog, stream
 
+PROTOCOL_SHA256 = "af7f311b8a6cadc9eec1729ae5e779b8b78da2b5afa34cce06e35054dbeb2644"
+
+
+def frozen_protocol(base):
+    data = (base / "protocol.json").read_bytes()
+    if hashlib.sha256(data).hexdigest() != PROTOCOL_SHA256:
+        raise ValueError("protocol changed")
+    return json.loads(data)
+
+
+def checked_rescan(target, day, receipt, digest):
+    record = json.loads(target.read_bytes())
+    gaps = record["gaps"]
+    if (
+        receipt["day"] != day
+        or record["day"] != day
+        or record["tag"] != receipt["release"].split("/")[-1]
+        or record["receipt"] != digest
+        or record["traces"] != receipt["trace_count"]
+        or record["selected"] != len(receipt["selected"])
+        or not isinstance(gaps, list)
+        or record["complete"] is not (len(gaps) == 0)
+    ):
+        raise ValueError(f"stale or inconsistent rescan for {day}")
+    return record
+
 
 def inspect_parts(parts, receipt):
     indexed = {item["member"]: item["sha256"] for item in receipt["selected"]}
@@ -101,7 +127,7 @@ def run(data):
     if data.is_relative_to(ROOT):
         raise ValueError("private storage required")
     base = data / "mainland-v1"
-    protocol = json.loads((base / "protocol.json").read_bytes())
+    protocol = frozen_protocol(base)
     catalog = "adsb-recovery/catalog.json"
     rows = read_catalog(data / catalog, protocol["sha256"][catalog])
     dest = base / "rescans"
@@ -119,8 +145,7 @@ def run(data):
             raise ValueError("wrong edition")
         target = dest / f"{day}.json"
         if target.exists():
-            if json.loads(target.read_bytes())["receipt"] != protocol["sha256"][name]:
-                raise ValueError("stale rescan")
+            checked_rescan(target, day, receipt, protocol["sha256"][name])
             continue
         need = sum(r["size"] for r in group)
         if need > 8 * 1024**3 or shutil.disk_usage(base).free < need + 10 * 1024**3:

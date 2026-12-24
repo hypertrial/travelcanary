@@ -12,6 +12,7 @@ from pathlib import Path
 from aviation.adsb.source import address
 from aviation.archive import ROOT, filehash
 from scripts.mainland_bound import evaluate
+from scripts.mainland_rescan import checked_rescan, frozen_protocol
 from scripts.rotation_alaska import candidates, checked_hits, read
 
 
@@ -89,32 +90,54 @@ def proof(out, summary):
     subprocess.run(["lean", str(path)], check=True)
 
 
+def review_pins(base, out):
+    """Bind the reconciliation to its source edition and generated evidence."""
+    inputs = [base / "protocol.json"]
+    for folder in ("routes", "rescans", "challenge", "original", "provider", "recurring", "sensitivity"):
+        inputs.extend((base / folder).glob("*.json"))
+        inputs.extend((base / folder).glob("*.csv"))
+    return {
+        "inputs": {str(p.relative_to(base)): filehash(p) for p in sorted(inputs)},
+        "outputs": {
+            name: filehash(out / name)
+            for name in ("Accounting.lean", "summary.json", "review.csv", "routes.csv", "reassessment.csv")
+        },
+        "code": {
+            name: filehash(ROOT / name)
+            for name in (
+                "scripts/mainland_release.py",
+                "scripts/mainland_bound.py",
+                "scripts/mainland_rescan.py",
+                "scripts/mainland_routes.py",
+                "scripts/mainland_original.py",
+                "scripts/mainland_provider.py",
+                "scripts/mainland_recurring.py",
+                "scripts/mainland_sensitivity.py",
+                "scripts/mainland_challenge.py",
+                "scripts/rotation_alaska.py",
+                "scripts/rotation_associate.py",
+                "aviation/adsb/source.py",
+                "proofs/mainland/MainlandBound.lean",
+            )
+        },
+    }
+
+
 def build(data, out):
     base = data / "mainland-v1"
     require(not out.exists() and not out.is_relative_to(ROOT), "fresh private output required")
-    require(
-        filehash(base / "protocol.json")
-        == "af7f311b8a6cadc9eec1729ae5e779b8b78da2b5afa34cce06e35054dbeb2644",
-        "protocol changed",
-    )
-    protocol = load(base / "protocol.json")
+    protocol = frozen_protocol(base)
     for key, pin in protocol["sha256"].items():
         require(filehash(data / key) == pin, key)
     raw = data / "rotation-extended/raw"
     routes = base / "routes"
     source = load(routes / "sources.json")
+    require(source["code"] == filehash(ROOT / "scripts/mainland_routes.py"), "stale route analysis")
     full = set()
     for day in protocol["dates"]:
-        rec = load(base / "rescans" / f"{day}.json")
         receipt = raw / day / "receipt.json"
-        require(
-            rec["day"] == day
-            and rec["receipt"] == filehash(receipt)
-            and rec["traces"] == load(receipt)["trace_count"]
-            and rec["selected"] == len(load(receipt)["selected"]),
-            "rescan mismatch",
-        )
-        if rec["complete"] and not rec["gaps"]:
+        rec = checked_rescan(base / "rescans" / f"{day}.json", day, load(receipt), filehash(receipt))
+        if rec["complete"]:
             full.add("2026" + day)
     hits = defaultdict(list)
     for day, legs in candidates(read(routes / "legs.csv")).items():
@@ -234,6 +257,7 @@ def build(data, out):
     )
     proof(out, summary)
     (out / "summary.json").write_text(json.dumps(summary, indent=2))
+    (out / "review-pins.json").write_text(json.dumps(review_pins(base, out), indent=2))
     print(json.dumps(summary))
 
 
