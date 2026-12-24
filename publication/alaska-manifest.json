@@ -124,12 +124,11 @@
     }
   ],
   "files": {
-    "aviation/alaska_publication.py": "08e1936d7168c5bbcdd12c6868346228cbce2e0770160907ccee34a74355b73d",
+    "aviation/alaska_publication.py": "36e7aa0a5325e0ace6e0ca3ebd9790add89305482d1a278aae08958998a293c4",
     "docs/alaska-registrations.md": "0a2fe83547a6bba35eaf1fbe4145630f45bdf8eb63ba54e2000551f0f33b4c0b",
     "docs/rotation-cutover.md": "43d47e954401e080232e6d8af89fcf0f99a29b08f7ab8bc2817039ec02a44b23",
     "publication/alaska-evidence.csv": "e8c1899198558fa53f2fe213df4559107e09cc0bafcdebe4b6d393c1038f0401",
-    "publication/alaska-figure.png": "491ba8123292d27ba99dcf44a6b4cf88fad50ec0736a19e3e93baaf48d3cfc6d",
-    "research/README.md": "ceedea64e8394b5d7f2c41e0c12f9870aaaf7afd8c253cfa4cfa79fdc63ba953"
+    "publication/alaska-figure.png": "491ba8123292d27ba99dcf44a6b4cf88fad50ec0736a19e3e93baaf48d3cfc6d"
   },
-  "claimDigest": "8811e886fa747689f622948da7903ae886ea1cf329897fb752971568fc7b8002"
+  "claimDigest": "213fa1ed50e1d056e57f1bd650351e160b33533caa0a951bb23d55df37234acd"
 }

@@ -449,7 +449,6 @@ def build(root=ROOT):
         "docs/rotation-cutover.md",
         "publication/alaska-evidence.csv",
         "publication/alaska-figure.png",
-        "research/README.md",
     ]
     manifest = build_manifest(file_hashes={name: _hash(root / name) for name in input_paths})
     (publication / "alaska-manifest.json").write_text(
