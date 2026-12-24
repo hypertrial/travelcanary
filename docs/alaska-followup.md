@@ -29,3 +29,5 @@ Open index.html locally. Preserve the inputs if any check fails. The last comman
 - **Verification.** SQL checks aggregation and membership alongside Python. [Lean](../proofs/alaska/Followup.lean) checks consequences of normalized inputs. Z3 checks agreement with the encoded alternatives and bounds. Neither establishes source truth. Without a defensible sample or a tight census bound, withhold the 95% reliability claim.
 
 The prospective protocol fixes January–March 2027 as the first calendar window. Record non-exposure and acquisition hashes before inspecting each new month. Report missing months as missing. Keep December sealed and all April replays retrospective. No publication or external requests are part of this workflow.
+
+See the [April boundary and independent evidence replay](alaska-evidence.md) for the separate May 1 edition, blinded review packets and synthetic prospective checks.
