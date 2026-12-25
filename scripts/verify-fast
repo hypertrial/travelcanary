@@ -2,7 +2,6 @@
 set -eu
 cd "$(dirname "$0")/.."
 . scripts/node-env
-export NEXT_TELEMETRY_DISABLED=1
 make protocol-check
 node --test scripts/release-sources.test.mjs
 .venv/bin/python -m aviation.publication
@@ -10,6 +9,5 @@ scripts/lean-toolchain
 .venv/bin/ruff check aviation tests_py scripts/*.py
 .venv/bin/ruff format --check aviation tests_py scripts/*.py
 .venv/bin/python -m pytest -q
-npm run lint
 npm run typecheck
 npm test

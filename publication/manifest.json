@@ -10,14 +10,14 @@
     "Reproduction script": "aviation/reproduce.py",
     "Independent SQL check": "aviation/independent.py",
     "Figure and table code": "aviation/publication.py",
-    "Local dashboard instructions": "README.md",
     "Investigation report": "research/flight-records.md",
     "Rounding analysis": "research/feasibility.md",
     "Ranking sensitivity": "research/ranking.md",
     "Aircraft tracking investigation": "research/tracking.md",
     "Tracking sources and replay": "aviation/adsb/README.md",
     "Tracking calculations": "aviation/adsb/publication.py",
-    "Monthly evidence (CSV)": "publication/evidence.csv"
+    "Monthly evidence (CSV)": "publication/evidence.csv",
+    "Repository guide": "README.md"
   },
   "schema": 1,
   "status": "reviewed",
@@ -484,7 +484,7 @@
     ]
   },
   "files": {
-    "README.md": "72b18aeab78b1fa18c2f4760cdd1fdc4d7e9d261e2db2769d08f8207c50f10cc",
+    "README.md": "a53451f8e782208a9f4d14906b55332f43aaecc947a299bc0f5437bc2f9387db",
     "aviation/adsb/README.md": "b8bfeafc90e88122cb9ebed3d9d694becb269ab6b87e899d809d4dc5fabcedde",
     "aviation/adsb/__init__.py": "23661111bd0e3791b48013feefe29d794ba65368a70f46d1ff2e554aaa88a591",
     "aviation/adsb/__main__.py": "61f19020bd54ebfec4d220eac63439cbdc66e28be1956cc7d38e6593ff5cc084",
@@ -532,6 +532,6 @@
     "publication/figure.png": "706a2a8cfc7961be3912a9815af73b75f0a429708383de53d41a8326d86b712d",
     "publication/evidence.csv": "ac809f56cf6f0acc8705b43cecb0188cd090afe44cf0b8b884efbbc620a36f4e"
   },
-  "claimDigest": "9d5385d8a8beda7ebf0b14c7af883214ef160930e83eabf3256e3e90a2419e43",
+  "claimDigest": "ade9fb5ef3bba9908e6469290f23ac0f0b657e378151f40965146fc54d64d694",
   "reviewedDate": "2026-12-22"
 }

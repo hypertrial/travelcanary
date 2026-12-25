@@ -1,6 +1,6 @@
-# Local reader and static publication
+# Research repository and static publication
 
-Run the dashboard on loopback with `bin/travelcanary serve`. The reader uses a local edition. Leave `TRAVELCANARY_BLOB_ORIGIN` unset. The read-only historical adapter exists to inspect old editions. No hosted worker, Vercel project or storage credential is needed for local research. The manual container workflow produces an optional self-hosting image and never deploys the reader.
+This repository owns acquisition, analysis, proofs and verification. No hosted worker, Vercel project or storage credential is needed for local research. The manual container workflow produces an optional self-hosting image for the demo and worker commands and never deploys anything.
 
 The independent private `travelcanary-vercel` repository owns the public static website. It records an explicit public research commit in `publication/research-commit.txt` and keeps the reviewed manifest and figure in its own `publication/` directory. There is no Git submodule between the repositories. Its release build checks the commit's public ancestry or release tag, compares the manifest and figure with that commit, and verifies the linked evidence and file digests. Only the generated article, chart, styles, fonts and mark reach visitors.
 
