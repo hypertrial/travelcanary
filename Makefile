@@ -1,4 +1,4 @@
-# Hypertrial Make v0.1.0: https://github.com/hypertrial/standards/blob/v0.1.0/standards/make.md
+# Hypertrial Make v1.0.0: https://github.com/hypertrial/standards/blob/v1.0.0/standards/make.md
 .DEFAULT_GOAL := help
 .PHONY: help setup test lint format format-check typecheck prove baseline check require-clean protocol-check verify audit ci clean
 
