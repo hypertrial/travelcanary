@@ -16,6 +16,22 @@ The run prints the path to the edition. Open index.html there. The dashboard wor
 
 A single writer can resume interrupted work with the same command. An altered checkpoint, changed build or new source requires a separate directory. Compare new and previous editions by month, carrier, table, metric, airport and time slot. Preserve unchanged and revised sources side by side. The registered release pairs exactly one hash per kind and month. New months and competing revisions need a separately reviewed inventory. No scheduler runs here.
 
+## Prepare offline delay audit inputs
+
+Run `make prove` after setup. From the repository root, use the retained recovery store and a fresh destination outside the checkout. The command uses the locked TravelCanary environment and Poppler. It does not install Bettong or contact a provider.
+
+```sh
+.venv/bin/python -B -m aviation.delay_inputs "$RECOVERY" "$NEW_DIRECTORY"
+```
+
+The [source inventory](../aviation/audit_sources.py) checks the recovery receipts in `restore-live/evidence`, the digest-named originals in `restored-worker/originals` and the overlap with the frozen study. Every month needs its report and flight file. The exporter requires matching operating-carrier keys, agreement between both PDF readers and conclusive agreement between Python, Z3 and Lean. It preserves any differences in the reported measures.
+
+- `table7a.csv` supplies the exact count and percentage operands for a separate Bettong reader. `source-check.csv` gives PDF pages and the three policy decisions.
+- `carrier_month.csv` counts archive rows without deduplication. Late arrivals require both completion flags to be zero, at least 15 minutes of delay and an affirmative delay indicator. Ambiguous outcomes stay in the population. Missing cause fields take precedence over negative values. Five explicit zeros form a subset of complete nonconserving records. Proration uses only nonnegative complete vectors that sum to arrival delay. Compare floating-point totals with an absolute tolerance of 0.000001.
+- `sources.json` identifies both editions for each month. `sources.csv` records flight archive hashes and population counts.
+
+Keep these files local. This command neither updates the frozen publication nor establishes reporting eligibility or a cause for any discrepancy.
+
 ## Proof boundary
 
 The Lean program reads sixteen normalized integer fields, with x for missing. It classifies each row, then checks the two timing equations and cause conservation. Ten theorems characterize the classifier, the passing conditions for those checks, and conservation and merging of outcome lists. The build checks their axioms. The established interval checker separately compares the three Table 7A feasibility models against Z3 and Python.
