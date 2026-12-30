@@ -8,6 +8,7 @@ node --test scripts/release-sources.test.mjs
 scripts/lean-toolchain
 .venv/bin/ruff check aviation tests_py scripts/*.py
 .venv/bin/ruff format --check aviation tests_py scripts/*.py
-.venv/bin/python -m pytest -q
+# Accounting tests invoke Lean in a subprocess, including on clean CI runners.
+scripts/lean-toolchain --exec .venv/bin/python -m pytest -q
 npm run typecheck
 npm test
