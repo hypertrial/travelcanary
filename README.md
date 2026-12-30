@@ -63,7 +63,7 @@ Only attest with --reviewed after checking provenance and edition. Two checksum-
 
 ## Make commands
 
-[Hypertrial Make v1.0.0](https://github.com/hypertrial/standards/blob/v1.0.0/standards/make.md) (Hypertrial Standards `v1.0.0`, commit `e44c167649320672768e64fca5f4fce2982dd09a51a18539b6240d161cfdcd06`) commands are listed by `make help`. Use `make format-check`, `make lint`, `make typecheck`, `make test`, `make prove`, `make check` and `make audit` as needed. The optional `make baseline` needs the separately supplied historical CSV. The clean checkout gate `scripts/verify` uses synthetic data and requires registry access for npm audit. Run `scripts/verify-fast` during development. Original-source checks run separately. Its extension rules and the other v1 standards are not yet assessed here.
+[Hypertrial Make](https://github.com/hypertrial/standards/blob/v0.1.0/standards/make.md) commands are listed by `make help`. Use `make format-check`, `make lint`, `make typecheck`, `make test`, `make prove`, `make check` and `make audit` as needed. The optional `make baseline` needs the separately supplied historical CSV. The clean checkout gate `scripts/verify` uses synthetic data and requires registry access for npm audit. Run `scripts/verify-fast` during development. Original-source checks run separately.
 
 A new import or a discovery gap extends the evidence window by calendar month, retaining the original study within the 120-month limit. A shorter backfill limits acquisition without discarding earlier comparisons.
 

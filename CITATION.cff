@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+type: software
+title: "TravelCanary"
+message: "Use this citation for the software. See PAPERS.md for research citations and evidence."
+authors:
+  - name: Hypertrial Labs
+repository-code: "https://github.com/hypertrial/travelcanary"
+url: "https://travelcanary.org/"
