@@ -1,9 +1,9 @@
 {
  "schema": "bettong.contract/4",
- "investigation": "delay-audit",
- "version": 3,
+ "investigation": "delay-audit-36m-retrospective",
+ "version": 1,
  "mode": "exploratory",
- "question": "Retrospective: which published figures of the airline delay audit follow from the DOT tables and BTS flight records?",
+ "question": "Across all 36 months from November 2023 through October 2026, do the published annual and study totals, excluded share and cumulative Southwest gap reconcile with the full panel of carrier-days, carrier-months, DOT Table 7A and BTS flights, and which component figures disagree?",
  "populations": [
   {
    "id": "carrier-month",
@@ -10714,7 +10714,20 @@
  },
  "extensions": {
   "x_retrospective": true,
-  "x_day_values": "derived: study's first-edition recount.py query grouped by FlightDate"
+  "x_day_values": "derived: study's first-edition recount.py query grouped by FlightDate",
+  "x_prior_exposure": {
+   "investigation": "delay-audit",
+   "version": 3,
+   "november_2025_trial": {
+    "frozen_content_sha256": "33b897565739af1b7d9fc9690a187c37c50628ac85b28cbe0e37f762f42ac4e6",
+    "status": "locally promoted trial only"
+   },
+   "retired_36_month_attempt": {
+    "frozen_content_sha256": "424ac48cc4cff64b0fd63fb6176ed6f8d62a160e4fc91b27012494aea4341338",
+    "status": "stopped after freeze and preparation, before registration"
+   },
+   "scope": "Published results, earlier trial and exploratory analyses including the full panel were known. All trial claims overlap. The gap-zero reading basis changed after the pilot. Some exploratory contract references remain unresolved. No assertion of prospective independence or proof reuse."
+  }
  },
  "documents": [
   {

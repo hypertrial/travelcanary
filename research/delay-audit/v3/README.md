@@ -1,9 +1,32 @@
-# Delay audit v3 (36 months, Bettong 4.2.1), exploratory
+# Delay audit v3, 36-month retrospective proposal on Bettong 4.2.1
 
-Checks DOT Table 7A and the study's claimed values against BTS flight records, November 2023 to October 2026.
-Not frozen yet, and no result here is a study result.
+The edition remains v3. Its proposed investigation is `delay-audit-36m-retrospective`, contract version 1.
+The question covers the entire November 2023 through October 2026 panel. It asks whether annual and
+study totals, the excluded share and the cumulative Southwest gap reconcile across the months.
+The day and carrier-month checks support that question. A single November trial cannot establish those totals.
 
-## Inputs
+## Prior evidence
+
+The November 2025 pilot reached local trial promotion under `delay-audit` version 3. A later 36-month
+attempt reused that identity and stopped after preparation, before registration. Both histories stay
+intact. The contract lists their frozen content digests. The proposal preserves all 38 rules and both
+examples from the retired attempt. Its ledger would carry only its own evidence.
+
+The published audit and earlier exploratory analyses, including the full panel, were already known.
+All 24 pilot claims recur here. The pilot required late flights to equal the cause sum plus the gap.
+The proposed gap-zero reading requires late flights to equal the cause sum. Both separately require
+a zero gap. The reading bases differ and the earlier proofs cannot be reused. Some historical
+exploratory contract references remain unresolved. This proposal makes no claim of unseen results,
+a complete history of individual exposure or a correction of the pilot.
+
+## Synthetic preparation only
+
+Use a fresh private export and the locked environment. Keep real inputs unavailable during these checks.
+Never start the exploratory runner for this investigation. Only after independent review, approval,
+a new example event by the dedicated author and a matching freeze may an operator prepare real inputs
+in the authorized record export. Use one ledger and one data root for this investigation across versions.
+
+## Inputs after freeze
 
 None of these are in Git. Set:
 
@@ -15,9 +38,9 @@ None of these are in Git. Set:
 - `DELAY_AUDIT_PUBLISHED`: the published rows, `claimed-values.csv` as written by `build.py` of the private study
   workspace from that evidence and the article's figures. SHA-256 `7dc2d1aa3a88907e0eec0c87888a1a56c7a0e729c591939117b60d9b7473e447`.
 
-## Files left out of Git
+## Private files
 
-Use a clean private export. From this folder, after `uv sync --locked`, regenerate the following files.
+Use a clean private export. From this folder, after `uv sync --locked`, regenerate only synthetic files before freeze. The two real CSVs require the record procedure after freeze.
 
 | File | Regenerate with | SHA-256 |
 |---|---|---|
@@ -25,34 +48,27 @@ Use a clean private export. From this folder, after `uv sync --locked`, regenera
 | `independent/generated/previous.json` | same build | `9e5969f23789ac079c31ffc3ec603f61873f42d230fce7ac6d9b40761692092f` |
 | `independent/generated/data-sources.json` | same build | `9dc75792b445db1087f526508af04c034ca8b1f3b98fd2b7adc7f78cb75d6348` |
 | `cases/golden.csv` (synthetic; pinned by `contract.json`) | `python3 -I cases/build.py` | `a8e5b75f1b7af60826dbae7c82a7b825baa7341e34c97af415e511ec7e1685e9` |
-| `claimed-values.csv` | `.venv/bin/python -B make.py claimed` | `616e86b997a07e8caa760b925fbf330b76785db7ffec9371446623dd0c4dd2d3` |
-| `percentages-tolerance.csv` | `.venv/bin/python -B make.py tolerance` | `130e60dfc413bcf22cafe3f0987286ba9cdcaa4d76e43cc8a5ad254e10dc5955` |
+| `claimed-values.csv` | post-freeze record preparation | `616e86b997a07e8caa760b925fbf330b76785db7ffec9371446623dd0c4dd2d3` |
+| `percentages-tolerance.csv` | post-freeze record preparation | `130e60dfc413bcf22cafe3f0987286ba9cdcaa4d76e43cc8a5ad254e10dc5955` |
 
-The contract pins `golden.csv`, the method document and the second reader. It does not pin the two other files:
-`make.py` records the digest of `claimed-values.csv` (checked by `make.py claimed` and `run.py`), and
-`percentages-tolerance.csv`, which no run reads, is only recorded above. `run.py` also checks the second reader
-against the contract's pin, and exits non-zero on an audit gate failure or a Lean refusal.
+The contract pins the golden CSV, method document and second reader. The private operator also checks
+the claimed-value and tolerance digests. Only the claimed-value file enters the run.
 
-## Run
+## Synthetic checks
 
     uv sync --locked --project research/delay-audit/v3
     cd research/delay-audit/v3
-    python3 -I cases/build.py && .venv/bin/python -B make.py claimed
-    .venv/bin/python -IB check_examples.py --build    # once in a new private export
-    .venv/bin/python -B run.py NAME [MONTH]    # writes runs/NAME; without MONTH, all 36 months
+    .venv/bin/python -IB cases/build.py
+    .venv/bin/python -IB check_examples.py --build
 
 Supply `DELAY_EXAMPLE_AGENT` and `DELAY_EXAMPLE_SESSION` from the independent author’s private
 record to the build process. Supply `DELAY_PREVIOUS_AGENT`, `DELAY_PREVIOUS_SESSION` and
 `DELAY_SOURCE_REVIEWER` from the retained records. Keep these out of shell history, logs and Git.
 The tracked example manifest and source list are templates. The build reproduces both original
 digests in a private folder and checks the 939 unchanged CSVs in place. Do not substitute identities.
-Both trial sizes use the verified private source list. The full trial also stages the fresh example and its CSVs.
-The exploratory month cut omits the full example because it drops claims and tables. Its checks
-cannot qualify the full study. Do not use the exploratory runner for a record run.
+The prior trial launcher is retained for provenance. It refuses to open this investigation.
 
-An earlier trial of all 36 months took about 105 minutes, 17 GB of memory and 41 GB of disk.
-
-## Readers on their own
+## Readers after freeze
 
 `readers/*/sources.csv` give each file's name in `private/originals/` as `path`, so run from that folder, with
 `<v3>` the full path of this one: `python <v3>/readers/dot-pdf/dot7a.py <v3>/readers/dot-pdf/sources.csv out.csv`
@@ -67,7 +83,7 @@ An earlier trial of all 36 months took about 105 minutes, 17 GB of memory and 41
   `readers/dot-pdf/dot7a.py` `a7e02e4284da19a190bc83cd9d259f1fff6d0a56f240e5588b2226273cba409f`,
   `readers/bts-zip/bts.py` `efd760a2e2519c1b56b58906caa24383944099c16bdb177955a2cc6c0695e8f0`.
   Its unit test stays private (it holds a real row).
-- `contract.json` names the Lean checker by the study machine's path; `run.py` replaces it in each run folder.
+- `contract.json` names the Lean checker by the study machine's path. Verify the executable before use.
 - The builder of `contract.json` and its working inputs are not here; the tracked file is the contract.
 
 ## Folders

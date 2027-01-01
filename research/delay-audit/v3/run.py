@@ -20,6 +20,8 @@ LEAN = Path(bettong.__file__).parent / "bin/bettong-check"
 
 def prepare(folder, month):
     full = json.loads((HERE / "contract.json").read_text())
+    if full["investigation"] == "delay-audit-36m-retrospective":
+        raise SystemExit("Reserved for the retrospective record. Do not open a trial ledger.")
     [pinned] = full["second_reader"]["files"]
     for path, digest in ((HERE / pinned["path"], pinned["sha256"]), (HERE / "claimed-values.csv", make.CLAIMED_SHA256)):
         if study.sha(path) != digest:
