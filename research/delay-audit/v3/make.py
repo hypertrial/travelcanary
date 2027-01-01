@@ -111,5 +111,7 @@ def month_cut(full, rows, month):
 
 
 if __name__ == "__main__":
+    if json.loads((HERE / "contract.json").read_text())["investigation"] == "delay-audit-36m-retrospective":
+        raise SystemExit("Use the private record procedure after a verified freeze.")
     folder_ = Path(sys.argv[2]) if sys.argv[2:] else HERE
     {"claimed": claimed, "tolerance": tolerance}[sys.argv[1]](folder_)
