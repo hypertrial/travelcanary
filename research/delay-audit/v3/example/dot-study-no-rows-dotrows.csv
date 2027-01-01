@@ -1,0 +1,9 @@
+unit_ref,table,row,field,value
+audit,dot_total,1,rows,503
+audit,dot_total,1,scheduled,5023
+audit,dot_total,1,on_time,3514
+audit,dot_total,1,cancelled,502
+audit,dot_total,1,diverted,0
+audit,dot_total,1,late,1007
+audit,dot_total,1,cause_sum,1004
+audit,dot_total,1,gap,3

@@ -1,0 +1,53 @@
+{
+ "schema": "bettong.data-sources/1",
+ "sources": [
+  {
+   "id": "bts",
+   "owner": "US Bureau of Transportation Statistics",
+   "endpoint_hosts": [],
+   "terms_url": "not applicable: local file",
+   "attribution": "US Bureau of Transportation Statistics",
+   "credentials": {
+    "type": "none",
+    "ref": ""
+   },
+   "freshness": "static",
+   "last_reviewed": {
+    "actor": "trial-operator",
+    "at": "2027-01-01T00:00:00Z"
+   }
+  },
+  {
+   "id": "claimed",
+   "owner": "Hypertrial delay audit",
+   "endpoint_hosts": [],
+   "terms_url": "not applicable: local file",
+   "attribution": "Hypertrial delay audit",
+   "credentials": {
+    "type": "none",
+    "ref": ""
+   },
+   "freshness": "static",
+   "last_reviewed": {
+    "actor": "trial-operator",
+    "at": "2027-01-01T00:00:00Z"
+   }
+  },
+  {
+   "id": "dot",
+   "owner": "US Department of Transportation",
+   "endpoint_hosts": [],
+   "terms_url": "not applicable: local file",
+   "attribution": "US Department of Transportation",
+   "credentials": {
+    "type": "none",
+    "ref": ""
+   },
+   "freshness": "static",
+   "last_reviewed": {
+    "actor": "trial-operator",
+    "at": "2027-01-01T00:00:00Z"
+   }
+  }
+ ]
+}

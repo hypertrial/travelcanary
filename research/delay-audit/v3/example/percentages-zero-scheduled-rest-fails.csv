@@ -1,0 +1,15 @@
+unit_ref,table,row,field,value
+audit/2024/2024-07/AA,dot,1,scheduled,0
+audit/2024/2024-07/AA,dot,1,on_time,5
+audit/2024/2024-07/AA,dot,1,cancelled,0
+audit/2024/2024-07/AA,dot,1,diverted,0
+audit/2024/2024-07/AA,dot,1,carrier_delay,0
+audit/2024/2024-07/AA,dot,1,weather,0
+audit/2024/2024-07/AA,dot,1,nas,0
+audit/2024/2024-07/AA,dot,1,security,0
+audit/2024/2024-07/AA,dot,1,late_aircraft,0
+audit/2024/2024-07/AA,dot,1,carrier_delay_pct,0.00
+audit/2024/2024-07/AA,dot,1,weather_pct,0.00
+audit/2024/2024-07/AA,dot,1,nas_pct,0.00
+audit/2024/2024-07/AA,dot,1,security_pct,0.00
+audit/2024/2024-07/AA,dot,1,late_aircraft_pct,0.00

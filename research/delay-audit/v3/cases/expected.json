@@ -1,0 +1,154 @@
+{
+ "boundary-two-flights": {
+  "golden/boundary-two-flights/sat": "SAT",
+  "golden/boundary-two-flights/unsat": "UNSAT"
+ },
+ "cancelled-match": {
+  "golden/cancelled-match/sat": "SAT",
+  "golden/cancelled-match/unsat": "UNSAT"
+ },
+ "case-delta": {
+  "golden/case-delta/sat": "SAT",
+  "golden/case-delta/unsat": "UNSAT"
+ },
+ "case-jetblue": {
+  "golden/case-jetblue/sat": "SAT",
+  "golden/case-jetblue/unsat": "UNSAT"
+ },
+ "case-range": {
+  "golden/case-range/sat": "SAT",
+  "golden/case-range/unsat": "UNSAT"
+ },
+ "case-southwest": {
+  "golden/case-southwest/sat": "SAT",
+  "golden/case-southwest/unsat": "UNSAT"
+ },
+ "case-substitute": {
+  "golden/case-substitute/sat": "SAT",
+  "golden/case-substitute/unsat": "UNSAT"
+ },
+ "case-table4": {
+  "golden/case-table4/sat": "SAT",
+  "golden/case-table4/unsat": "UNSAT"
+ },
+ "case-yx": {
+  "golden/case-yx/sat": "SAT",
+  "golden/case-yx/unsat": "UNSAT"
+ },
+ "cm-counts": {
+  "golden/cm-counts/sat": "SAT",
+  "golden/cm-counts/unsat": "UNSAT"
+ },
+ "cm-late": {
+  "golden/cm-late/sat": "SAT",
+  "golden/cm-late/unsat": "UNSAT"
+ },
+ "cm-zero": {
+  "golden/cm-zero/sat": "SAT",
+  "golden/cm-zero/unsat": "UNSAT"
+ },
+ "counts": {
+  "golden/counts/sat": "SAT",
+  "golden/counts/unsat": "UNSAT"
+ },
+ "counts-net-zeros": {
+  "golden/counts-net-zeros/sat": "SAT",
+  "golden/counts-net-zeros/unsat": "UNSAT"
+ },
+ "day-counts": {
+  "golden/day-counts/sat": "SAT",
+  "golden/day-counts/unsat": "UNSAT"
+ },
+ "day-late": {
+  "golden/day-late/sat": "SAT",
+  "golden/day-late/unsat": "UNSAT"
+ },
+ "day-late-causes": {
+  "golden/day-late-causes/sat": "SAT",
+  "golden/day-late-causes/unsat": "UNSAT"
+ },
+ "day-zero": {
+  "golden/day-zero/sat": "SAT",
+  "golden/day-zero/unsat": "UNSAT"
+ },
+ "diverted-match": {
+  "golden/diverted-match/sat": "SAT",
+  "golden/diverted-match/unsat": "UNSAT"
+ },
+ "dot-study": {
+  "golden/dot-study/sat": "SAT",
+  "golden/dot-study/unsat": "UNSAT"
+ },
+ "dotrows-dot": {
+  "golden/dotrows-dot/sat": "SAT",
+  "golden/dotrows-dot/unsat": "UNSAT"
+ },
+ "excluded-share": {
+  "golden/excluded-share/sat": "SAT",
+  "golden/excluded-share/unsat": "UNSAT"
+ },
+ "gap-1": {
+  "golden/gap-1/sat": "SAT",
+  "golden/gap-1/unsat": "UNSAT"
+ },
+ "gap-10-37": {
+  "golden/gap-10-37/sat": "SAT",
+  "golden/gap-10-37/unsat": "UNSAT"
+ },
+ "gap-2": {
+  "golden/gap-2/sat": "SAT",
+  "golden/gap-2/unsat": "UNSAT"
+ },
+ "gap-zero": {
+  "golden/gap-zero/sat": "SAT",
+  "golden/gap-zero/unsat": "UNSAT"
+ },
+ "percentages": {
+  "golden/percentages/sat": "SAT",
+  "golden/percentages/unsat": "UNSAT"
+ },
+ "period": {
+  "golden/period/sat": "SAT",
+  "golden/period/unsat": "UNSAT"
+ },
+ "rows-match": {
+  "golden/rows-match/sat": "SAT",
+  "golden/rows-match/unsat": "UNSAT"
+ },
+ "southwest-gap-sum": {
+  "golden/southwest-gap-sum/sat": "SAT",
+  "golden/southwest-gap-sum/unsat": "UNSAT"
+ },
+ "study-counts": {
+  "golden/study-counts/sat": "SAT",
+  "golden/study-counts/unsat": "UNSAT"
+ },
+ "study-late": {
+  "golden/study-late/sat": "SAT",
+  "golden/study-late/unsat": "UNSAT"
+ },
+ "study-zero": {
+  "golden/study-zero/sat": "SAT",
+  "golden/study-zero/unsat": "UNSAT"
+ },
+ "subsets": {
+  "golden/subsets/sat": "SAT",
+  "golden/subsets/unsat": "UNSAT"
+ },
+ "table3": {
+  "golden/table3/sat": "SAT",
+  "golden/table3/unsat": "UNSAT"
+ },
+ "tolerance-percentage": {
+  "golden/tolerance-percentage/sat": "SAT",
+  "golden/tolerance-percentage/unsat": "UNSAT"
+ },
+ "tolerance-two-flights": {
+  "golden/tolerance-two-flights/sat": "SAT",
+  "golden/tolerance-two-flights/unsat": "UNSAT"
+ },
+ "wide": {
+  "golden/wide/sat": "SAT",
+  "golden/wide/unsat": "UNSAT"
+ }
+}

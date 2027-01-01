@@ -1,0 +1,5 @@
+unit_ref,table,row,field,value
+audit,study_late,1,late_arrivals,507
+audit,study_late,1,late_code_9,1
+audit,study_late,1,late_missing_any_cause,2
+audit,study_late,1,late_cause_conserving,505
