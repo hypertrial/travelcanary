@@ -32,6 +32,9 @@ def prepare(folder, month):
         contract = full
     make.folder(folder, contract, rows)  # documents, golden.csv, claimed values
     if not month:
+        from check_examples import stage_example
+
+        stage_example(folder, contract)
         shutil.copyfile(HERE / "claimed-values.csv", folder / "claimed-values.csv")
     (folder / "second-reader").mkdir(exist_ok=True)
     reader = folder / "second-reader/second_reader.py"
@@ -44,7 +47,8 @@ def prepare(folder, month):
 
 def main(name, month=None):
     folder = (HERE / "runs" / name).resolve()
-    assert not folder.exists(), f"{folder} exists; a run is not overwritten"
+    if folder.parent != (HERE / "runs").resolve() or folder.exists():
+        raise ValueError("Choose an unused direct child of runs/")
     contract = prepare(folder, month)
     months = [month] if month else MONTHS
     out = {"month": month, "seconds": {}, "phases": {}}

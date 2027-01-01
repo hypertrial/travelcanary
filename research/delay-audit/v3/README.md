@@ -1,7 +1,7 @@
 # Delay audit v3 (36 months, Bettong 4.2.1), exploratory
 
 Checks DOT Table 7A and the study's claimed values against BTS flight records, November 2023 to October 2026.
-Not frozen, and no result here is a study result.
+Not frozen yet, and no result here is a study result.
 
 ## Inputs
 
@@ -17,10 +17,13 @@ None of these are in Git. Set:
 
 ## Files left out of Git
 
-From this folder, after `uv sync --locked`:
+Use a clean private export. From this folder, after `uv sync --locked`, regenerate the following files.
 
 | File | Regenerate with | SHA-256 |
 |---|---|---|
+| `independent/generated/example.json` and its synthetic CSVs | `.venv/bin/python -IB check_examples.py --build` | `5c8e05b6b2744728118479238e40fb0de49ecf3f2e815f7ff8a44289e47e1387` |
+| `independent/generated/previous.json` | same build | `9e5969f23789ac079c31ffc3ec603f61873f42d230fce7ac6d9b40761692092f` |
+| `independent/generated/data-sources.json` | same build | `9dc75792b445db1087f526508af04c034ca8b1f3b98fd2b7adc7f78cb75d6348` |
 | `cases/golden.csv` (synthetic; pinned by `contract.json`) | `python3 -I cases/build.py` | `a8e5b75f1b7af60826dbae7c82a7b825baa7341e34c97af415e511ec7e1685e9` |
 | `claimed-values.csv` | `.venv/bin/python -B make.py claimed` | `616e86b997a07e8caa760b925fbf330b76785db7ffec9371446623dd0c4dd2d3` |
 | `percentages-tolerance.csv` | `.venv/bin/python -B make.py tolerance` | `130e60dfc413bcf22cafe3f0987286ba9cdcaa4d76e43cc8a5ad254e10dc5955` |
@@ -35,9 +38,19 @@ against the contract's pin, and exits non-zero on an audit gate failure or a Lea
     uv sync --locked --project research/delay-audit/v3
     cd research/delay-audit/v3
     python3 -I cases/build.py && .venv/bin/python -B make.py claimed
+    .venv/bin/python -IB check_examples.py --build    # once in a new private export
     .venv/bin/python -B run.py NAME [MONTH]    # writes runs/NAME; without MONTH, all 36 months
 
-All 36 months took about 105 minutes, 17 GB of memory and 41 GB of disk.
+Supply `DELAY_EXAMPLE_AGENT` and `DELAY_EXAMPLE_SESSION` from the independent author’s private
+record to the build process. Supply `DELAY_PREVIOUS_AGENT`, `DELAY_PREVIOUS_SESSION` and
+`DELAY_SOURCE_REVIEWER` from the retained records. Keep these out of shell history, logs and Git.
+The tracked example manifest and source list are templates. The build reproduces both original
+digests in a private folder and checks the 939 unchanged CSVs in place. Do not substitute identities.
+Both trial sizes use the verified private source list. The full trial also stages the fresh example and its CSVs.
+The exploratory month cut omits the full example because it drops claims and tables. Its checks
+cannot qualify the full study. Do not use the exploratory runner for a record run.
+
+An earlier trial of all 36 months took about 105 minutes, 17 GB of memory and 41 GB of disk.
 
 ## Readers on their own
 
@@ -49,19 +62,36 @@ All 36 months took about 105 minutes, 17 GB of memory and 41 GB of disk.
 
 - `second-reader/second_reader.py` is pinned by digest in the contract and unchanged: it imports `bts.py` and
   `dot7a.py` from a fixed workspace folder with its own Python 3.13 environments, so it runs only on the study
-  machine. The copies in `readers/` are the same programs. Its unit test stays private (it holds a real row).
+  machine. The programs it imports are byte-identical to the copies here, and a run for the record must use these
+  bytes (the contract does not pin them, so check the imported files before the run):
+  `readers/dot-pdf/dot7a.py` `a7e02e4284da19a190bc83cd9d259f1fff6d0a56f240e5588b2226273cba409f`,
+  `readers/bts-zip/bts.py` `efd760a2e2519c1b56b58906caa24383944099c16bdb177955a2cc6c0695e8f0`.
+  Its unit test stays private (it holds a real row).
 - `contract.json` names the Lean checker by the study machine's path; `run.py` replaces it in each run folder.
 - The builder of `contract.json` and its working inputs are not here; the tracked file is the contract.
 
 ## Folders
 
 `documents/` method document, `ROWS.md` reader specification, `cases/` synthetic controls, golden and join cases
-with their generator (which reads `EXAMPLE_SHEET.md`), `example/` synthetic worked example.
+with their generator (which reads `EXAMPLE_SHEET.md`), `example/` original 939-case regression and
+`independent/` new worked-example generator and 46 independently authored controls. The generated examples
+contain invented rows. Keep generated files in the private export.
 
 ## Before freezing
 
-`example/example.json` has `PLACEHOLDER-AGENT-ID` and `PLACEHOLDER-SESSION-ID`. The contract is still
-exploratory, does not name the example, and `data-sources.json` names a trial reviewer.
+The operator runs `.venv/bin/python -IB check_examples.py --build` once in a fresh export.
+Omit `--build` to recheck the same bytes. The two sets have independent cases and identifiers.
+Check both against the same contract. The 939-case regression keeps its original digest
+`9e5969f23789ac079c31ffc3ec603f61873f42d230fce7ac6d9b40761692092f`.
+The fresh set has 744 cases. Both sets must pass the file, rule, coverage, arithmetic and verdict checks.
+The 46 controls are additional to the 1,456 existing controls. They include the three missing-value
+boundaries in section 27 and decision i. Reader agreement and record qualification are separate checks.
+
+The contract names `independent/generated/example.json` and its digest. Its author records that file
+(`record_example`) from a session
+that does nothing else in the investigation; the operator, falsifier and verifier each need a session id of their
+own. The file stays `exploratory` until `freeze_contract` seals it.
+`policy.publish: true` permits promotion on the study machine only; delivery off it needs the owner's separate approval.
 
 ## Source files
 

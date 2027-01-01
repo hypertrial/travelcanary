@@ -13,8 +13,8 @@
    },
    "freshness": "static",
    "last_reviewed": {
-    "actor": "trial-operator",
-    "at": "2027-01-01T00:00:00Z"
+    "actor": "PLACEHOLDER-REVIEWER-ID",
+    "at": "2027-01-01T16:05:57Z"
    }
   },
   {
@@ -29,8 +29,8 @@
    },
    "freshness": "static",
    "last_reviewed": {
-    "actor": "trial-operator",
-    "at": "2027-01-01T00:00:00Z"
+    "actor": "PLACEHOLDER-REVIEWER-ID",
+    "at": "2027-01-01T16:05:57Z"
    }
   },
   {
@@ -45,8 +45,8 @@
    },
    "freshness": "static",
    "last_reviewed": {
-    "actor": "trial-operator",
-    "at": "2027-01-01T00:00:00Z"
+    "actor": "PLACEHOLDER-REVIEWER-ID",
+    "at": "2027-01-01T16:05:57Z"
    }
   }
  ]

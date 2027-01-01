@@ -76,8 +76,12 @@ def cut(contract, claim_ids):
 
 
 def folder(path, contract, rows):
+    from check_examples import reviewed_sources
+    sources = reviewed_sources()
     (path / "documents").mkdir(parents=True, exist_ok=True)
-    for name in ("documents/manual.md", "documents/manual.txt", "cases/golden.csv", "data-sources.json"):
+    with (path / "data-sources.json").open("xb") as target:
+        target.write(sources)
+    for name in ("documents/manual.md", "documents/manual.txt", "cases/golden.csv"):
         (path / name).parent.mkdir(exist_ok=True)
         source = HERE / name
         if source != path / name:
@@ -101,7 +105,9 @@ def month_cut(full, rows, month):
             if not any(u.split("/")[2] == month for u in narrow_units(population, rows)):
                 continue
         ids.append(c["id"])
-    return cut(full, ids), rows
+    subset = cut(full, ids)
+    subset["example"] = {"none_because": "Exploratory month cut. The full example covers claims omitted here."}
+    return subset, rows
 
 
 if __name__ == "__main__":

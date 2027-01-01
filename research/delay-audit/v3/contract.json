@@ -10697,7 +10697,7 @@
  },
  "policy": {
   "allowed_hosts": [],
-  "publish": false,
+  "publish": true,
   "requires_verifier_attestation": true
  },
  "promotion": {
@@ -10714,23 +10714,23 @@
  },
  "extensions": {
   "x_retrospective": true,
-  "x_day_values": "derived: study's first-edition recount.py query grouped by FlightDate",
-  "x_trial": "36-month preparation; exploratory; no result is a study result"
+  "x_day_values": "derived: study's first-edition recount.py query grouped by FlightDate"
  },
  "documents": [
   {
    "id": "manual",
    "title": "Delay audit analysis conventions, v3",
    "file": "documents/manual.md",
-   "sha256": "fc73cef58fd9de292e1c82fe7ebcdfef968b47d89c3cfd8d321a9ed7b16c80eb",
+   "sha256": "46845becc315fab1be6dcb99f7ba1d15f0fbbe2be5079805c78f74058972fc40",
    "text": "documents/manual.txt",
-   "text_sha256": "fc73cef58fd9de292e1c82fe7ebcdfef968b47d89c3cfd8d321a9ed7b16c80eb",
+   "text_sha256": "46845becc315fab1be6dcb99f7ba1d15f0fbbe2be5079805c78f74058972fc40",
    "from": null,
    "to": null,
    "open_because": "Retrospective study rule with no stated start or end of applicability."
   }
  ],
  "example": {
-  "none_because": "Exploratory: the 36-month worked example does not pass yet (FOR_AUTHORS.md)."
+  "file": "independent/generated/example.json",
+  "sha256": "5c8e05b6b2744728118479238e40fb0de49ecf3f2e815f7ff8a44289e47e1387"
  }
 }
