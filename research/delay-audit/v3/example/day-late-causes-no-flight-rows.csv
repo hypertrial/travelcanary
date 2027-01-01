@@ -1,0 +1,4 @@
+unit_ref,table,row,field,value
+audit/2024/2024-07/WN/2024-07-22,day_late_causes,1,unit,audit/2024/2024-07/WN/2024-07-22
+audit/2024/2024-07/WN/2024-07-22,day_late_causes,1,late_missing_any_cause,1
+audit/2024/2024-07/WN/2024-07-22,day_late_causes,1,late_cause_conserving,1

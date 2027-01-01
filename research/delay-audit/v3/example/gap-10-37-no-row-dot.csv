@@ -1,0 +1,4 @@
+unit_ref,table,row,field,value
+audit/2024/2024-07/AA,implied,1,late,52
+audit/2024/2024-07/AA,implied,1,cause_sum,16
+audit/2024/2024-07/AA,implied,1,gap,36

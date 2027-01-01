@@ -1,0 +1,11 @@
+# Derived from source files, or built locally: never in Git (see README.md).
+claimed-values.csv
+percentages-tolerance.csv
+golden.csv
+draft/
+runs/
+# holds one real Table 7A row
+test_second_reader.py
+# synthetic example files and the source inventory are tracked despite the root *.csv rule
+!example/*.csv
+!readers/*/sources.csv

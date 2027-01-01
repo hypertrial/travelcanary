@@ -1,0 +1,15 @@
+unit_ref,table,row,field,value
+audit/2026/2026-10/WN,dot,1,scheduled,300
+audit/2026/2026-10/WN,dot,1,on_time,240
+audit/2026/2026-10/WN,dot,1,cancelled,8
+audit/2026/2026-10/WN,dot,1,diverted,2
+audit/2026/2026-10/WN,dot,1,carrier_delay,24
+audit/2026/2026-10/WN,dot,1,weather,3
+audit/2026/2026-10/WN,dot,1,nas,12
+audit/2026/2026-10/WN,dot,1,security,0
+audit/2026/2026-10/WN,dot,1,late_aircraft,11
+audit/2026/2026-10/WN,dot,1,carrier_delay_pct,8.00
+audit/2026/2026-10/WN,dot,1,weather_pct,1.00
+audit/2026/2026-10/WN,dot,1,nas_pct,4.00
+audit/2026/2026-10/WN,dot,1,security_pct,0.00
+audit/2026/2026-10/WN,dot,1,late_aircraft_pct,3.64

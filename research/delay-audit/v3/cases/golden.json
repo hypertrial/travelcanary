@@ -1,0 +1,154 @@
+{
+ "boundary-two-flights": {
+  "golden/boundary-two-flights/sat": "boundary-two-flights/base",
+  "golden/boundary-two-flights/unsat": "boundary-two-flights/term-scheduled"
+ },
+ "cancelled-match": {
+  "golden/cancelled-match/sat": "cancelled-match/base",
+  "golden/cancelled-match/unsat": "cancelled-match/term-cm-counts-cancelled"
+ },
+ "case-delta": {
+  "golden/case-delta/sat": "case-delta/base",
+  "golden/case-delta/unsat": "case-delta/case-scheduled-is-dot-scheduled"
+ },
+ "case-jetblue": {
+  "golden/case-jetblue/sat": "case-jetblue/base",
+  "golden/case-jetblue/unsat": "case-jetblue/case-scheduled-is-dot-scheduled"
+ },
+ "case-range": {
+  "golden/case-range/sat": "case-range/base",
+  "golden/case-range/unsat": "case-range/range-low---half-is-S-pct-100"
+ },
+ "case-southwest": {
+  "golden/case-southwest/sat": "case-southwest/base",
+  "golden/case-southwest/unsat": "case-southwest/case-scheduled-is-dot-scheduled"
+ },
+ "case-substitute": {
+  "golden/case-substitute/sat": "case-substitute/base",
+  "golden/case-substitute/unsat": "case-substitute/term-dot-scheduled"
+ },
+ "case-table4": {
+  "golden/case-table4/sat": "case-table4/base",
+  "golden/case-table4/unsat": "case-table4/case-carrier-delay-is-dot-carrier-delay"
+ },
+ "case-yx": {
+  "golden/case-yx/sat": "case-yx/base",
+  "golden/case-yx/unsat": "case-yx/case-ambiguous-is-cm-counts-ambiguous-outcome"
+ },
+ "cm-counts": {
+  "golden/cm-counts/sat": "cm-counts/base",
+  "golden/cm-counts/unsat": "cm-counts/pub-rows"
+ },
+ "cm-late": {
+  "golden/cm-late/sat": "cm-late/base",
+  "golden/cm-late/unsat": "cm-late/pub-late_arrivals"
+ },
+ "cm-zero": {
+  "golden/cm-zero/sat": "cm-zero/base",
+  "golden/cm-zero/unsat": "cm-zero/pub-late_five_zero"
+ },
+ "counts": {
+  "golden/counts/sat": "counts/base",
+  "golden/counts/unsat": "counts/term-scheduled"
+ },
+ "counts-net-zeros": {
+  "golden/counts-net-zeros/sat": "counts-net-zeros/base",
+  "golden/counts-net-zeros/unsat": "counts-net-zeros/term-scheduled"
+ },
+ "day-counts": {
+  "golden/day-counts/sat": "day-counts/base",
+  "golden/day-counts/unsat": "day-counts/pub-rows"
+ },
+ "day-late": {
+  "golden/day-late/sat": "day-late/base",
+  "golden/day-late/unsat": "day-late/pub-late_arrivals"
+ },
+ "day-late-causes": {
+  "golden/day-late-causes/sat": "day-late-causes/base",
+  "golden/day-late-causes/unsat": "day-late-causes/pub-missing"
+ },
+ "day-zero": {
+  "golden/day-zero/sat": "day-zero/base",
+  "golden/day-zero/unsat": "day-zero/pub-late_five_zero"
+ },
+ "diverted-match": {
+  "golden/diverted-match/sat": "diverted-match/base",
+  "golden/diverted-match/unsat": "diverted-match/term-cm-counts-diverted"
+ },
+ "dot-study": {
+  "golden/dot-study/sat": "dot-study/base",
+  "golden/dot-study/unsat": "dot-study/equation-dot-total-rows"
+ },
+ "dotrows-dot": {
+  "golden/dotrows-dot/sat": "dotrows-dot/base",
+  "golden/dotrows-dot/unsat": "dotrows-dot/row-scheduled"
+ },
+ "excluded-share": {
+  "golden/excluded-share/sat": "excluded-share/base",
+  "golden/excluded-share/unsat": "excluded-share/claimed-eight"
+ },
+ "gap-1": {
+  "golden/gap-1/sat": "gap-1/base",
+  "golden/gap-1/unsat": "gap-1/term-scheduled"
+ },
+ "gap-10-37": {
+  "golden/gap-10-37/sat": "gap-10-37/base",
+  "golden/gap-10-37/unsat": "gap-10-37/term-scheduled"
+ },
+ "gap-2": {
+  "golden/gap-2/sat": "gap-2/base",
+  "golden/gap-2/unsat": "gap-2/term-scheduled"
+ },
+ "gap-zero": {
+  "golden/gap-zero/sat": "gap-zero/base",
+  "golden/gap-zero/unsat": "gap-zero/term-scheduled"
+ },
+ "percentages": {
+  "golden/percentages/sat": "percentages/base",
+  "golden/percentages/unsat": "percentages/term-on_time"
+ },
+ "period": {
+  "golden/period/sat": "period/base",
+  "golden/period/unsat": "period/sum-scheduled-is-outcomes---dot-late"
+ },
+ "rows-match": {
+  "golden/rows-match/sat": "rows-match/base",
+  "golden/rows-match/unsat": "rows-match/term-cm-counts-rows"
+ },
+ "southwest-gap-sum": {
+  "golden/southwest-gap-sum/sat": "southwest-gap-sum/base",
+  "golden/southwest-gap-sum/unsat": "southwest-gap-sum/pub"
+ },
+ "study-counts": {
+  "golden/study-counts/sat": "study-counts/base",
+  "golden/study-counts/unsat": "study-counts/pub-rows"
+ },
+ "study-late": {
+  "golden/study-late/sat": "study-late/base",
+  "golden/study-late/unsat": "study-late/pub-late_arrivals"
+ },
+ "study-zero": {
+  "golden/study-zero/sat": "study-zero/base",
+  "golden/study-zero/unsat": "study-zero/pub-late_five_zero"
+ },
+ "subsets": {
+  "golden/subsets/sat": "subsets/base",
+  "golden/subsets/unsat": "subsets/pub-wn_window_late"
+ },
+ "table3": {
+  "golden/table3/sat": "table3/base",
+  "golden/table3/unsat": "table3/case-late-is-implied-late"
+ },
+ "tolerance-percentage": {
+  "golden/tolerance-percentage/sat": "tolerance-percentage/base",
+  "golden/tolerance-percentage/unsat": "tolerance-percentage/term-on_time"
+ },
+ "tolerance-two-flights": {
+  "golden/tolerance-two-flights/sat": "tolerance-two-flights/base",
+  "golden/tolerance-two-flights/unsat": "tolerance-two-flights/term-scheduled"
+ },
+ "wide": {
+  "golden/wide/sat": "wide/base",
+  "golden/wide/unsat": "wide/term-scheduled"
+ }
+}
